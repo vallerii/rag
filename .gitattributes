@@ -158,3 +158,5 @@ public/recto/* -filter -diff -merge binary
 public/rag-photos/* -filter -diff -merge binary
 public/brands/* -filter -diff -merge binary
 public/rx/* -filter -diff -merge binary
+# Bilder der Ratgeber-Artikel (01.12.2026) ohne LFS ausliefern
+public/ratgeber/** -filter -diff -merge binary

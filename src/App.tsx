@@ -4209,7 +4209,11 @@ type RatgeberSection = {
   ordered?: boolean
   /** Optional: Absätze nach der Liste. */
   after?: string[]
+  /** Optional: Bild am Ende des Abschnitts (Datei in public/ratgeber/<slug>/). */
+  image?: RatgeberImage
 }
+
+type RatgeberImage = { src: string; alt: string; width: number; height: number }
 
 type RatgeberSource = { label: string; url: string; stand: string }
 
@@ -4217,6 +4221,9 @@ type RatgeberArticle = {
   slug: string
   /** H1. Enthält den Hauptsuchbegriff (keyword) wörtlich. */
   title: string
+  /** Optional: <title> und Meta-Description, falls sie vom H1 und vom Teaser abweichen sollen. */
+  metaTitle?: string
+  metaDescription?: string
   /** Hauptsuchbegriff aus der Tabelle «Ключи»: in H1, «Kurz gesagt» und im ersten Absatz. */
   keyword: string
   teaser: string
@@ -4224,6 +4231,8 @@ type RatgeberArticle = {
   /** «Kurz gesagt» unter dem H1: direkte Antwort in 2–3 Sätzen (40–60 Wörter). Diesen Absatz zitieren KI-Assistenten. */
   kurz: string
   intro: string
+  /** Optional: Bild nach der Einleitung; wird auch als Vorschaubild (Article image) genutzt. */
+  introImage?: RatgeberImage
   sections: RatgeberSection[]
   /** 3–5 Fragen, als FAQPage ausgezeichnet. */
   faq: { q: string; a: string }[]
@@ -4248,6 +4257,99 @@ const SRC_GOOGLE_GUIDELINES: RatgeberSource = { label: 'Google: Richtlinien für
 const SRC_GOOGLE_REVIEWS: RatgeberSource = { label: 'Google Maps: Verbotene und eingeschränkt zulässige Inhalte', url: 'https://support.google.com/contributionpolicy/answer/7400114?hl=de', stand: 'November 2026' }
 
 const ratgeberArticles: RatgeberArticle[] = [
+  {
+    slug: 'kunden-gewinnen-als-handwerker',
+    title: 'Als Handwerker Kunden gewinnen: Wo suchen Ihre Kunden heute?',
+    metaTitle: 'Als Handwerker Kunden gewinnen: Wo heute gesucht wird',
+    metaDescription: 'Als Handwerker Kunden gewinnen: was Kunden in Google Maps, der Google-Suche, der KI-Suche und auf Social Media sehen und womit Sie anfangen.',
+    keyword: 'Kunden gewinnen als Handwerker',
+    teaser: 'Vier Orte, die Kunden vor dem Anruf durchlaufen, und was sie dort über Ihren Betrieb finden sollten.',
+    minutes: 6,
+    kurz: 'Als Handwerker Kunden gewinnen bedeutet heute, an vier Orten sichtbar zu sein: in Google Maps, in der Google-Suche, in der KI-Suche und auf Social Media. Meist geht ein Kunde mehrere davon nacheinander durch, auch wenn Sie ihm empfohlen wurden. Überall sollte er dieselben aktuellen Angaben finden: was Sie machen, wo Sie arbeiten und wie er Sie erreicht.',
+    intro: 'Wer als Handwerker Kunden gewinnen will, sollte zuerst wissen, wie Kunden suchen. Samstagvormittag in Siegen, im Haus fliegt immer wieder die Sicherung raus. Die Eigentümerin greift zum Handy und tippt „Elektriker Siegen“ oder „Handwerker in der Nähe“. Eine Minute später sieht sie eine Karte mit mehreren Betrieben, die Website von einem davon, Bewertungen, manchmal ein Instagram-Profil. Anrufen wird sie dort, wo sie mehr und klarere Informationen findet. Manchmal beginnt alles offline. Die Nachbarin sagt: „Rufen Sie Müller an, der hat bei uns den Sicherungskasten erneuert.“ Bevor die Eigentümerin anruft, gibt sie den Firmennamen bei Google ein und schaut, was dort zu finden ist. Überzeugt sie das nicht, bleibt der Tipp der Nachbarin eben ein Tipp.',
+    introImage: { src: '/ratgeber/kunden-gewinnen-als-handwerker/kundenweg-handwerker.webp', alt: 'Schema: Vier Wege zu Ihrem Betrieb. Google Maps, Google-Suche, KI-Antwort und Social Media führen zum Anruf beim Betrieb.', width: 1200, height: 900 },
+    sections: [
+      {
+        h: '1. Google Maps: der erste Blick auf die Karte',
+        p: [
+          'In Google Maps sieht der Kunde mehrere Betriebe in seiner Nähe und entscheidet anhand des Profils, wen er anruft. Bei „Handwerker in der Nähe“ oder „Elektriker Siegen“ zeigt Google einen Kartenblock mit mehreren Unternehmen. Der Kunde vergleicht Name, Sterne, Anzahl der Bewertungen, Öffnungszeiten und Fotos. Viele rufen direkt aus dem Profil an, ohne die Website zu öffnen.',
+          'Ins Profil gehören die passende Hauptkategorie, Leistungen mit kurzer Beschreibung, das Einsatzgebiet, aktuelle Öffnungszeiten und Telefonnummer, Fotos Ihrer Arbeiten und frische Bewertungen. Ein leeres Profil oder eine Nummer, unter der niemand abhebt, deutet der Kunde schnell so: Den Betrieb gibt es wohl nicht mehr.',
+          'Google nennt selbst drei Faktoren für lokale Ergebnisse: Relevanz, Entfernung und Bekanntheit. Auch die Anzahl der Bewertungen und die Durchschnittsbewertung fließen ein. Eine bessere Platzierung lässt sich weder kaufen noch beantragen. Auf die Entfernung zum Kunden haben Sie keinen Einfluss, auf ein vollständiges Profil und Ihre Bewertungen schon. Was Sie im Profil konkret verbessern können, steht im Artikel „Google Maps Ranking verbessern“.',
+        ],
+        image: { src: '/ratgeber/kunden-gewinnen-als-handwerker/google-maps-profil-ortsfuchs.webp', alt: 'Beispiel eines Google-Maps-Profils mit Hinweisen auf Kategorie, Öffnungszeiten, Fotos Ihrer Arbeiten und frische Bewertungen.', width: 1200, height: 900 },
+      },
+      {
+        h: '2. Google-Suche: Wenn Kunden mehr wissen wollen',
+        p: [
+          'In die normale Google-Suche wechselt der Kunde, wenn ihm das Profil nicht reicht und er wissen will, ob Sie seinen Auftrag übernehmen und wie die Arbeit abläuft. Das passiert vor allem vor größeren Aufträgen: neue Elektrik im Altbau, eine Wallbox fürs E-Auto, ein Bad, das komplett saniert werden soll. Dann sucht er nach „Elektriker Siegen“ plus Leistung und öffnet zwei, drei Websites.',
+          'Damit Sie als Handwerker online gefunden werden, muss Ihre Website genau diese Fragen beantworten. Jede wichtige Leistung braucht eine eigene Seite mit Region, ungefährem Ablauf, Fotos von Baustellen und Kontakt. Eine Website, die einmal gebaut und dann vergessen wurde, verliert meist gegen einen Wettbewerber, der für die gesuchte Leistung eine eigene Seite hat.',
+          'Hier landet auch der Kunde, dem Sie empfohlen wurden. Er gibt Ihren Firmennamen ein und sieht auf einen Blick Profil, Website und Bewertungen. Steht auf der Website eine andere Telefonnummer als im Profil und fehlt die gesuchte Leistung, zählt der Tipp der Nachbarin schon weniger.',
+        ],
+        image: { src: '/ratgeber/kunden-gewinnen-als-handwerker/ueberall-dieselben-informationen.webp', alt: 'Google-Maps-Profil und Website nebeneinander: überall dieselbe Telefonnummer und dieselben Öffnungszeiten.', width: 1200, height: 900 },
+      },
+      {
+        h: '3. KI-Suche: Welche Handwerker nennt ChatGPT?',
+        p: [
+          'ChatGPT, Perplexity und die KI-Übersichten von Google nennen auf die Frage nach einem Handwerker meist nur wenige Unternehmen, über die es im Netz klare und widerspruchsfreie Informationen gibt. Der Kunde fragt: „Welcher Elektriker in Siegen installiert Wallboxen?“ und bekommt statt einer langen Linkliste eine kurze Antwort mit ein paar Namen.',
+          'In Deutschland heißen solche Antworten bei Google „Übersicht mit KI“. Google blendet sie ein, wenn seine Systeme sie für die hilfreichste Antwort halten, und verlinkt dabei die Quellen.',
+          'Die Namen holt sich die KI von Ihrer Website, aus dem Google-Profil, aus Verzeichnissen, Bewertungen und Erwähnungen auf anderen Websites. Je klarer und einheitlicher dort steht, was Sie machen und wo, desto leichter verbindet das System Ihren Betrieb mit der Frage des Kunden. Eine eigene „KI-Optimierung“ gibt es nicht. Es wirken dieselben Grundlagen wie bei der normalen Google-Suche.',
+          'KI-Antworten ändern sich von Frage zu Frage. Deshalb kann niemand garantieren, dass ChatGPT genau Ihren Betrieb nennt. Was Ihre Chancen verbessert, lesen Sie ausführlich im Artikel „In ChatGPT gefunden werden“.',
+        ],
+        image: { src: '/ratgeber/kunden-gewinnen-als-handwerker/nur-wenige-betriebe-genannt.webp', alt: 'Beispielantwort eines KI-Assistenten auf die Frage nach einem Elektriker in Siegen: Nur zwei Betriebe werden genannt.', width: 1200, height: 900 },
+      },
+      {
+        h: '4. Social Media: der Check vor dem Anruf',
+        p: [
+          'Auf Social Media sucht kaum jemand einen Handwerker, aber vor dem Anruf schauen viele dort nach. Der Kunde öffnet Instagram oder Facebook, um zu sehen, ob es den Betrieb noch gibt, wie seine Arbeiten aussehen und wer dort arbeitet. Liegt der letzte Beitrag drei Jahre zurück, macht das stutzig, auch wenn alles andere stimmt.',
+          'Es reichen ein Profil mit denselben Kontaktdaten wie bei Google und regelmäßige Beiträge: Vorher-nachher-Fotos, Bilder von der Baustelle, kurze Antworten auf die Fragen, die Kunden am häufigsten stellen. Einfache Beiträge jede Woche bringen mehr als ein perfekter Beitrag im Monat.',
+          'Aufträge bringt Social Media selten direkt. Meist bestätigt es eine Entscheidung, die der Kunde schon auf der Karte oder auf Empfehlung getroffen hat. Ob Instagram für Sie sinnvoll ist, klären wir im Artikel „Brauchen Handwerker Instagram?“.',
+        ],
+        image: { src: '/ratgeber/kunden-gewinnen-als-handwerker/aktives-und-verwaistes-profil.webp', alt: 'Zwei Instagram-Beispielprofile nebeneinander: ein verwaistes Profil ohne Beiträge und ein aktives Profil mit Fotos und Highlights.', width: 1200, height: 900 },
+      },
+      {
+        h: '5. Reicht Mundpropaganda noch? Warum die vier Orte nur zusammen wirken',
+        p: [
+          'Mundpropaganda bringt weiterhin Kunden, aber fast jede Empfehlung wird heute online überprüft. Die Nachbarin empfiehlt, die Person gibt den Firmennamen bei Google ein, schaut sich Profil und Bewertungen an, wirft einen Blick auf die Website oder Instagram und ruft erst dann an. Es geht auch andersherum: erst die Karte, dann die Website und zum Schluss die Frage an ChatGPT, wen es empfiehlt.',
+          'Auch technisch hängen die vier Orte zusammen. Google und KI-Assistenten beziehen ihre Angaben aus denselben Quellen: Profil, Website, Verzeichnisse, Bewertungen, Erwähnungen. Stimmen Name, Adresse und Telefonnummer überall überein, können die Systeme diesen Daten leichter vertrauen. Eine alte Nummer im Verzeichnis und eine neue auf der Website verunsichern Google und Kunden gleichermaßen.',
+          'Mehr Kunden bringt Ihnen deshalb ein stimmiges Bild an allen vier Orten. Ist nur einer davon stark, geht der Kunde weiter und stolpert dort, wo über Sie nichts zu finden ist.',
+        ],
+      },
+      {
+        h: '6. Womit fange ich an?',
+        p: [
+          'Fangen Sie mit dem Google-Profil an: Es bringt am schnellsten Anrufe, und alles andere baut darauf auf. Brauchen Sie Google Maps, Website und Instagram gleichzeitig? Mit der Zeit ja, aber nicht alles am selben Tag. Eine sinnvolle Reihenfolge:',
+        ],
+        ordered: true,
+        list: [
+          'Google-Profil: Haupt- und Zusatzkategorien, Leistungen, Einsatzgebiet, Öffnungszeiten, Fotos Ihrer Arbeiten und ein Bewertungslink, den jeder Kunde nach dem Auftrag bekommt.',
+          'Verzeichnisse: Name, Adresse und Telefonnummer stimmen in Gelbe Seiten, Das Örtliche, 11880 und den anderen Verzeichnissen überein, in denen Sie schon stehen.',
+          'Website: eine eigene Seite für jede wichtige Leistung und Region. Darauf stützen sich sowohl die Google-Suche als auch KI-Antworten.',
+          'Bewertungen: von echten Kunden, regelmäßig und mit Ihren Antworten.',
+          'Social Media: als Schaufenster, wenn die ersten Schritte stehen und es etwas zu zeigen gibt.',
+        ],
+        after: [
+          'Änderungen am Profil werden nach einigen Wochen sichtbar, Bewertungen und Sichtbarkeit in der KI-Suche wachsen über Monate. Platz eins auf der Karte oder eine Nennung in ChatGPT kann niemand versprechen, weder eine Agentur noch Google selbst. Gekaufte Bewertungen und Keywords im Firmennamen beschleunigen nichts. Belohnungen für Rezensionen verbietet Google ausdrücklich, und für unnötige Zusätze im Firmennamen kann das Profil gesperrt werden.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Reicht Mundpropaganda noch?', a: 'Empfehlungen funktionieren, aber danach sucht der Kunde den Betrieb fast immer bei Google. Ein leeres Profil oder eine veraltete Website lassen ihn dort oft abspringen, bevor er anruft.' },
+      { q: 'Welche Handwerker nennt ChatGPT?', a: 'Meist wenige Unternehmen, über die Website, Google-Profil, Verzeichnisse und Bewertungen klar und einheitlich Auskunft geben. Die Antworten ändern sich von Anfrage zu Anfrage, einen garantierten Platz hat dort niemand.' },
+      { q: 'Brauche ich Google Maps, Website und Instagram gleichzeitig?', a: 'Der Kunde schaut an allen drei Orten nach, also brauchen Sie mit der Zeit alle drei. Starten können Sie mit Google-Profil und Verzeichnissen, danach folgt die Website, Social Media kommt zuletzt.' },
+      { q: 'Womit fange ich an?', a: 'Mit einem vollständigen Google-Profil und einheitlichen Kontaktdaten in allen Verzeichnissen, in denen Sie stehen. Das erreicht Kunden am schnellsten, und darauf bauen Website und Sichtbarkeit in KI-Antworten später auf.' },
+    ],
+    sources: [
+      { ...SRC_GOOGLE_RANKING, stand: 'Dezember 2026' },
+      { label: 'Google Blog Deutschland: Google Suche 101, das steckt hinter Übersicht mit KI', url: 'https://blog.google/intl/de-de/produkte/suchen-entdecken/google-suche-101-uebersicht-mit-ki/', stand: 'Dezember 2026' },
+      { ...SRC_GOOGLE_REVIEWS, stand: 'Dezember 2026' },
+      { ...SRC_GOOGLE_GUIDELINES, stand: 'Dezember 2026' },
+    ],
+    published: '2026-12-01',
+    updated: '2026-12-01',
+    terms: ['Lokale Sichtbarkeit', 'Google-Unternehmensprofil', 'KI-Suche & AI Overviews', 'NAP-Konsistenz'],
+    serviceSlug: 'google-unternehmensprofil',
+    serviceNote: 'Wir richten Ihr Google-Profil ein, wählen die Kategorien und bringen Ihre Einträge in Verzeichnissen in Ordnung.',
+  },
   {
     slug: 'wie-funktioniert-lokales-seo',
     title: 'Wie funktioniert lokales SEO?',
@@ -4740,6 +4842,55 @@ function RatgeberIndex() {
   )
 }
 
+/** Inhaltsverzeichnis rechts neben dem Artikel: klebt beim Scrollen und markiert den Abschnitt, in dem man gerade liest. */
+function RatgeberToc({ items }: { items: { id: string; label: string }[] }) {
+  const [active, setActive] = useState(items[0]?.id ?? '')
+  useEffect(() => {
+    const onScroll = () => {
+      let current = items[0]?.id ?? ''
+      for (const it of items) {
+        const el = document.getElementById(it.id)
+        if (el && el.getBoundingClientRect().top <= 140) current = it.id
+      }
+      setActive(current)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+  }, [items.map(i => i.id).join('|')])
+  return (
+    <nav className="rg-toc" aria-label="Inhalt des Artikels">
+      <p className="kick" style={{ fontSize: 12, margin: '0 0 14px' }}>Inhalt</p>
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderLeft: '1px solid var(--line)' }}>
+        {items.map(it => {
+          const on = it.id === active
+          return (
+            <li key={it.id}>
+              <a href={`#${it.id}`} aria-current={on ? 'true' : undefined} style={{
+                display: 'block', padding: '8px 0 8px 16px', marginLeft: -1,
+                borderLeft: `2px solid ${on ? 'var(--electric)' : 'transparent'}`,
+                fontSize: 13.5, lineHeight: 1.45, textDecoration: 'none',
+                color: on ? 'var(--ink)' : 'var(--muted)', fontWeight: on ? 600 : 500,
+                transition: 'color .2s, border-color .2s',
+              }}>{it.label}</a>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+function RatgeberFigure({ img }: { img: RatgeberImage }) {
+  return (
+    <figure style={{ margin: '6px 0 clamp(30px, 4vw, 48px)' }}>
+      <img src={img.src} alt={img.alt} width={img.width} height={img.height} loading="lazy" decoding="async"
+        style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 18, border: '1px solid var(--line)' }} />
+    </figure>
+  )
+}
+
 /** 2026-11-27 → 27.11.2026 */
 function formatDateDE(iso: string) {
   const [y, m, d] = iso.split('-')
@@ -4749,8 +4900,8 @@ function formatDateDE(iso: string) {
 function RatgeberArticlePage({ slug }: { slug: string }) {
   const a = ratgeberArticles.find(x => x.slug === slug)
   usePageMeta(
-    a ? `${a.title} | OrtsFuchs` : 'Artikel nicht gefunden | OrtsFuchs',
-    a ? a.teaser : 'Dieser Ratgeber-Artikel existiert nicht.',
+    a ? `${a.metaTitle ?? a.title} | OrtsFuchs` : 'Artikel nicht gefunden | OrtsFuchs',
+    a ? (a.metaDescription ?? a.teaser) : 'Dieser Ratgeber-Artikel existiert nicht.',
     'article',
   )
   if (!a) {
@@ -4784,7 +4935,7 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
         headline: a.title,
         description: a.teaser,
         inLanguage: 'de',
-        image: siteOrigin() + '/og-image.png',
+        image: siteOrigin() + (a.introImage?.src ?? '/og-image.png'),
         keywords: a.keyword,
         datePublished: a.published,
         dateModified: a.updated,
@@ -4811,16 +4962,17 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
       />
 
       <section style={{ backgroundColor: 'var(--paper)', padding: 'clamp(56px, 7vw, 90px) var(--rx-edge)' }}>
-        <div style={{ ...SHELL }}><div style={{ maxWidth: 760 }}>
+        <div className="rg-layout" style={{ ...SHELL }}><div style={{ minWidth: 0 }}>
           <aside aria-label="Kurz gesagt" style={{ borderLeft: '3px solid var(--electric)', backgroundColor: 'var(--bone)', padding: 'clamp(18px, 2.4vw, 28px) clamp(18px, 2.6vw, 32px)', margin: '0 0 clamp(30px, 3.6vw, 44px)' }}>
             <p className="kick" style={{ fontSize: 12, margin: '0 0 10px' }}>Kurz gesagt</p>
             <p style={{ fontSize: 17, lineHeight: 1.7, color: 'var(--ink)', margin: 0 }}>{a.kurz}</p>
           </aside>
           <p className="lead" style={{ color: 'var(--ink)', margin: '0 0 clamp(34px, 4vw, 52px)' }}>{a.intro}</p>
-          {a.sections.map(sec => {
+          {a.introImage && <RatgeberFigure img={a.introImage} />}
+          {a.sections.map((sec, si) => {
             const List = sec.ordered ? 'ol' : 'ul'
             return (
-              <div key={sec.h} style={{ marginBottom: 'clamp(30px, 4vw, 48px)' }}>
+              <section key={sec.h} id={`abschnitt-${si + 1}`} style={{ marginBottom: 'clamp(30px, 4vw, 48px)', scrollMarginTop: 110 }}>
                 <h2 className="display" style={{ fontSize: 'clamp(20px, 2vw, 27px)', lineHeight: 1.22, margin: '0 0 14px' }}>{sec.h}</h2>
                 {sec.p.map((t, i) => (
                   <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: i === 0 ? 'var(--ink)' : 'var(--muted)', margin: '0 0 14px' }}>{t}</p>
@@ -4833,12 +4985,13 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
                 {sec.after?.map((t, i) => (
                   <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: 'var(--muted)', margin: '0 0 14px' }}>{t}</p>
                 ))}
-              </div>
+                {sec.image && <div style={{ marginTop: 22 }}><RatgeberFigure img={sec.image} /></div>}
+              </section>
             )
           })}
 
           {a.faq.length > 0 && (
-            <section className="gl-faq" aria-labelledby="ratgeber-faq" style={{ marginTop: 'clamp(10px, 2vw, 20px)', marginBottom: 'clamp(30px, 4vw, 48px)' }}>
+            <section id="fragen" className="gl-faq" aria-labelledby="ratgeber-faq" style={{ scrollMarginTop: 110, marginTop: 'clamp(10px, 2vw, 20px)', marginBottom: 'clamp(30px, 4vw, 48px)' }}>
               <h2 id="ratgeber-faq" className="display" style={{ fontSize: 'clamp(20px, 2vw, 27px)', lineHeight: 1.22, margin: '0 0 14px' }}>Häufige Fragen</h2>
               <div style={{ borderTop: '1px solid var(--line)' }}>
                 {a.faq.map(f => (
@@ -4872,7 +5025,12 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
               </>
             )}
           </div>
-        </div></div>
+        </div>
+        <RatgeberToc items={[
+          ...a.sections.map((sec, si) => ({ id: `abschnitt-${si + 1}`, label: sec.h })),
+          ...(a.faq.length ? [{ id: 'fragen', label: 'Häufige Fragen' }] : []),
+        ]} />
+        </div>
       </section>
 
       {/* Glossar → Begriffe aus dem Artikel */}
@@ -4948,6 +5106,9 @@ const glossarCSS = `
 .gl-card{transition:border-color .2s,transform .25s}
 .gl-card:hover{border-color:#E4E1DB;transform:translateY(-3px);box-shadow:0 28px 70px rgba(16,17,20,.10)}
 @media (min-width: 900px){.gl-aside{position:sticky;top:110px}}
+.rg-layout{display:grid;grid-template-columns:minmax(0,760px) 260px;justify-content:space-between;gap:clamp(40px,6vw,96px);align-items:start}
+.rg-toc{position:sticky;top:110px;max-height:calc(100vh - 140px);overflow:auto}
+@media (max-width: 1023px){.rg-layout{grid-template-columns:minmax(0,1fr)}.rg-toc{display:none}}
 `
 
 // /glossar — A–Z-Index nach dem Vorbild agenturro.co/glossar:
