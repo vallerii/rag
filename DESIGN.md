@@ -138,3 +138,7 @@ Radius 16px. Beispiele sind immer als «Fiktives Beispiel» gekennzeichnet. Mark
 3. Farben nur über Variablen (`var(--ink)`, `var(--muted)`, `var(--accent)` …), keine Hex-Werte im JSX.
 4. Primäre Aktion = schwarze Pill; Kauf/Bestellung = orange Pill; sonst Textlink.
 5. Pro Bildschirm höchstens ein oranger Akzent außer der Headline.
+6. Strecken-Seiten (Check, Anfrage, Kundenbereich) haben eine eigene schlanke Kopfzeile ohne Menü
+   (Wortmarke · Schritt · DE/RU · Abbrechen), die Wortmarke ist aber immer `Orts<em>Fuchs</em>` (`Logo` in
+   `src/check/CheckPage.tsx`). Anmeldung und Passwort (/login, /passwort-vergessen, /passwort-neu) laufen
+   mit normaler Kopf- und Fußzeile (`Nav` + `Footer`), Karte `.d-card-flat` über dem weichen Orange-Licht.

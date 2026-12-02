@@ -43,9 +43,9 @@ export function useNoindex(title: string) {
 
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    // Recto-Wortmarke: Geist 500, Punkt in Instrument Serif kursiv orange.
-    <a href="/" style={{ fontWeight: 500, fontSize: 25, color: dark ? '#fff' : 'var(--ink)', letterSpacing: '-1.2px', lineHeight: 1, textDecoration: 'none' }}>
-      OrtsFuchs<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.28em', color: 'var(--accent)', marginLeft: 1 }}>.</em>
+    // Recto-Wortmarke wie in SiteHeader/Footer: «Orts» Geist 500, «Fuchs» Instrument Serif kursiv orange.
+    <a href="/" aria-label="OrtsFuchs Startseite" style={{ display: 'inline-flex', alignItems: 'baseline', whiteSpace: 'nowrap', fontWeight: 500, fontSize: 27, color: dark ? '#fff' : 'var(--ink)', letterSpacing: '-1.4px', lineHeight: 1, textDecoration: 'none' }}>
+      Orts<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.28em', color: 'var(--accent)', letterSpacing: '-0.03em', lineHeight: 1.1, marginLeft: 1, fontSynthesis: 'none' }}>Fuchs</em>
     </a>
   )
 }

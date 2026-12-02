@@ -6721,13 +6721,13 @@ export default function App() {
     return <OrderPage items={orderItemsFromUrl()} />
   }
   if (/^\/login\/?$/.test(path)) {
-    return <LoginPage />
+    return <><Nav /><LoginPage /><Footer /></>
   }
   if (/^\/passwort-vergessen\/?$/.test(path)) {
-    return <ForgotPasswordPage />
+    return <><Nav /><ForgotPasswordPage /><Footer /></>
   }
   if (/^\/passwort-neu\/?$/.test(path)) {
-    return <ResetPasswordPage />
+    return <><Nav /><ResetPasswordPage /><Footer /></>
   }
   if (/^\/preise\/?$/.test(path)) {
     return <PreisePage />

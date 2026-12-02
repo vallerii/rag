@@ -1,14 +1,13 @@
-import LangSwitch from '../LangSwitch'
 import { useEffect, useState } from 'react'
-import { Logo, useNoindex } from './CheckPage'
+import { useNoindex } from './CheckPage'
 import { authErrorText, currentUser, getSupabase, sendPasswordReset, setNewPassword, signIn, type AuthError } from './data'
 import { accent } from '../home/accent'
 
 // Anmeldung für Bestandskunden: /login · /passwort-vergessen · /passwort-neu
 // Konto entsteht im Check (Schritt 3) — hier nur Anmelden und Passwort zurücksetzen.
 
-const field: React.CSSProperties = { width: '100%', padding: '12px 14px', border: '1px solid rgba(16,17,20,0.14)', borderRadius: 12, fontSize: 15, fontFamily: 'inherit', outline: 'none', color: 'var(--ink)', backgroundColor: '#fff' }
-const labelSt: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 6 }
+const field: React.CSSProperties = { width: '100%', padding: '12px 14px', border: '1px solid rgba(16,17,20,0.14)', borderRadius: 14, fontSize: 15, fontFamily: 'inherit', outline: 'none', color: 'var(--ink)', backgroundColor: '#fff' }
+const labelSt: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 500, marginBottom: 6, color: 'var(--ink)' }
 
 /** Nur interne Pfade als Weiterleitung zulassen. */
 function nextPath(): string {
@@ -17,26 +16,20 @@ function nextPath(): string {
 }
 
 function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode }) {
+  // Recto (02.12.2026): Kopf- und Fußzeile wie auf allen Unterseiten (Nav + Footer in App.tsx),
+  // dazu das weiche Orange-Licht hinter dem Seitenkopf und eine Karte mit Haarlinie statt Schatten.
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ borderBottom: '1px solid var(--line)' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge)', height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Logo />
-          <span style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <LangSwitch />
-            <a href="/" className="ul" style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>Zur Website</a>
-          </span>
-        </div>
-      </header>
-      <main id="inhalt" style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(40px, 8vh, 96px) 20px 80px' }}>
-        <div style={{ width: '100%', maxWidth: 460, backgroundColor: '#fff', borderRadius: 26, padding: 'clamp(26px, 4vw, 40px)', boxShadow: '0 30px 70px rgba(16,17,20,0.06)' }}>
-          <p className="eyebrow" style={{ color: 'var(--electric)', marginBottom: 12 }}>{eyebrow}</p>
-          <h1 className="display" style={{ fontSize: 'clamp(26px, 3vw, 34px)', lineHeight: 1.08, margin: '0 0 10px' }}>{accent(title)}</h1>
-          {sub && <p style={{ fontSize: 15, lineHeight: 1.65, color: 'var(--muted)', margin: '0 0 24px' }}>{sub}</p>}
-          {children}
-        </div>
-      </main>
-    </div>
+    <main id="inhalt" style={{ position: 'relative', overflow: 'hidden', minHeight: '78vh', backgroundColor: 'var(--bone)', color: 'var(--ink)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(130px, 15vh, 170px) var(--rx-edge) clamp(64px, 8vw, 112px)' }}>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <div className="rx-soft-halo" style={{ left: '50%' }} />
+      </div>
+      <div className="d-card-flat" style={{ position: 'relative', width: '100%', maxWidth: 480, padding: 'clamp(28px, 4vw, 44px)' }}>
+        <p className="eyebrow" style={{ color: 'var(--muted)', marginBottom: 14 }}>{eyebrow}</p>
+        <h1 className="display" style={{ fontSize: 'clamp(30px, 3.4vw, 40px)', lineHeight: 1.06, margin: '0 0 12px' }}>{accent(title)}</h1>
+        {sub && <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--muted)', margin: '0 0 26px' }}>{sub}</p>}
+        {children}
+      </div>
+    </main>
   )
 }
 
