@@ -82,7 +82,7 @@ export function LoginPage() {
           <PasswordInput id="li-password" value={password} onChange={setPassword} autoComplete="current-password" />
         </div>
         {error && <ErrorBox>{authErrorText(error)}</ErrorBox>}
-        <button type="submit" className="btn btn-lg btn-electric" disabled={!ok || busy} style={{ width: '100%', marginTop: 6, opacity: ok ? 1 : 0.45 }}>
+        <button type="submit" className="btn btn-lg btn-electric" disabled={!ok || busy} style={{ width: '100%', marginTop: 6, opacity: ok && !busy ? 1 : 0.45, cursor: busy ? 'wait' : undefined }}>
           {busy ? 'Wird angemeldet…' : 'Anmelden'} <span className="arw">→</span>
         </button>
       </form>
@@ -124,7 +124,7 @@ export function ForgotPasswordPage() {
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div><label style={labelSt} htmlFor="fp-email">E-Mail</label><input id="fp-email" type="email" style={field} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></div>
         {error && <ErrorBox>{authErrorText(error)}</ErrorBox>}
-        <button type="submit" className="btn btn-lg btn-electric" disabled={!ok || busy} style={{ width: '100%', marginTop: 6, opacity: ok ? 1 : 0.45 }}>
+        <button type="submit" className="btn btn-lg btn-electric" disabled={!ok || busy} style={{ width: '100%', marginTop: 6, opacity: ok && !busy ? 1 : 0.45, cursor: busy ? 'wait' : undefined }}>
           {busy ? 'Wird gesendet…' : 'Link senden'} <span className="arw">→</span>
         </button>
       </form>
@@ -195,7 +195,7 @@ export function ResetPasswordPage() {
           <div><label style={labelSt} htmlFor="rp-2">Passwort wiederholen</label><PasswordInput id="rp-2" value={repeat} onChange={setRepeat} autoComplete="new-password" /></div>
           {repeat.length > 0 && password !== repeat && <p style={{ fontSize: 13, color: '#A21C22', margin: 0 }}>Die Passwörter stimmen nicht überein.</p>}
           {error && <ErrorBox>{authErrorText(error)}</ErrorBox>}
-          <button type="submit" className="btn btn-lg btn-electric" disabled={!match || busy} style={{ width: '100%', marginTop: 6, opacity: match ? 1 : 0.45 }}>
+          <button type="submit" className="btn btn-lg btn-electric" disabled={!match || busy} style={{ width: '100%', marginTop: 6, opacity: match && !busy ? 1 : 0.45, cursor: busy ? 'wait' : undefined }}>
             {busy ? 'Wird gespeichert…' : 'Passwort speichern'} <span className="arw">→</span>
           </button>
         </form>
