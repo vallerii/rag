@@ -38,7 +38,7 @@ export const COMPANY = {
     { name: 'Instagram', url: 'https://www.instagram.com/orts.fuchs/' },
     { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61597231551328' },
     { name: 'Threads', url: 'https://www.threads.com/@orts.fuchs' },
-    { name: 'LinkedIn', url: '' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/company/ortsfuchs/' },
   ],
   /** Weitere Profile für JSON-LD `sameAs` (Google-Profil-Link, Branchenbücher) — sobald angelegt. */
   sameAs: [] as string[],

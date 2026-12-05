@@ -3533,7 +3533,7 @@ function Footer() {
       <div style={{ ...SHELL, position: 'relative' }}>
         <div className="footer-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) repeat(3, minmax(0,1fr))', gap: 'clamp(28px, 4vw, 56px)', marginBottom: 'clamp(40px, 5vw, 64px)' }}>
           <div>
-            <p style={{ fontWeight: 500, fontSize: 29, letterSpacing: '-1.4px', lineHeight: 1, margin: '0 0 16px' }}>Orts<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: '1.22em', color: 'var(--accent)', fontWeight: 400, letterSpacing: '-0.03em' }}>Fuchs</em></p>
+            <p style={{ display: 'flex', alignItems: 'baseline', fontWeight: 500, fontSize: 29, letterSpacing: '-1.4px', lineHeight: 1, margin: '0 0 16px' }}><img src="/logo-fox.svg" alt="" width={38} height={37} aria-hidden="true" style={{ height: '1.7em', width: 'auto', alignSelf: 'center', marginRight: '0.32em', flexShrink: 0 }} />Orts<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: '1.22em', color: 'var(--accent)', fontWeight: 400, letterSpacing: '-0.03em' }}>Fuchs</em></p>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--muted)', maxWidth: 320, margin: '0 0 22px' }}>
               Gute Arbeit. Besser gefunden. Das einheitliche System für lokale Sichtbarkeit bei Google, KI und Offline-Kanälen.
             </p>

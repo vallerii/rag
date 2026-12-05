@@ -724,6 +724,7 @@
 /* OrtsFuchs header. Keep both floating surfaces independent and stationary. */
 .rx-header{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;width:100%;isolation:isolate}
 .rx-wordmark{display:inline-flex;align-items:baseline;white-space:nowrap;font-size:29px;font-weight:500;letter-spacing:-1.4px;line-height:1;text-decoration:none}
+.rx-wordmark .rx-mark{height:1.7em;width:auto;align-self:center;flex-shrink:0;margin-right:.32em;letter-spacing:0}
 .rx-wordmark em{color:var(--rx-accent);font-family:"Recto Serif",Georgia,serif;font-weight:400;font-style:italic;font-synthesis:none;font-size:1.28em;letter-spacing:-.03em;line-height:1.1;margin-left:1px}
 .rx-nav,.rx-header-actions{border:1px solid transparent;border-radius:999px;background:transparent;transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
 .rx-nav{justify-self:center;justify-content:center;align-items:center;gap:25px;margin:0;padding:15px 23px;white-space:nowrap;font-size:13px;line-height:1.4}
