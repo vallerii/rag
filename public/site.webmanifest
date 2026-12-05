@@ -5,7 +5,7 @@
   "lang": "de",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F6F4",
+  "background_color": "#101114",
   "theme_color": "#101114",
   "icons": [
     {
@@ -19,7 +19,7 @@
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -45,6 +45,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
   return (
     // Recto-Wortmarke wie in SiteHeader/Footer: «Orts» Geist 500, «Fuchs» Instrument Serif kursiv orange.
     <a href="/" aria-label="OrtsFuchs Startseite" style={{ display: 'inline-flex', alignItems: 'baseline', whiteSpace: 'nowrap', fontWeight: 500, fontSize: 27, color: dark ? '#fff' : 'var(--ink)', letterSpacing: '-1.4px', lineHeight: 1, textDecoration: 'none' }}>
+      <img src="/logo-fox.svg" alt="" width={38} height={37} aria-hidden="true" style={{ height: '1.7em', width: 'auto', alignSelf: 'center', marginRight: '0.32em', flexShrink: 0 }} />
       Orts<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.28em', color: 'var(--accent)', letterSpacing: '-0.03em', lineHeight: 1.1, marginLeft: 1, fontSynthesis: 'none' }}>Fuchs</em>
     </a>
   )

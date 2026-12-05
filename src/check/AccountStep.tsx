@@ -192,7 +192,7 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
       {error && <div role="alert" style={{ marginTop: 18, padding: '12px 14px', borderRadius: 12, backgroundColor: '#FDECEC', color: '#A21C22', fontSize: 14, lineHeight: 1.55 }}>{error}</div>}
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
-        <button type="submit" className="btn btn-lg btn-electric" disabled={!canSubmit || busy} style={{ opacity: canSubmit ? 1 : 0.45, cursor: canSubmit && !busy ? 'pointer' : 'default' }}>
+        <button type="submit" className="btn btn-lg btn-electric" disabled={!canSubmit || busy} style={{ opacity: canSubmit && !busy ? 1 : 0.45, cursor: busy ? 'wait' : canSubmit ? 'pointer' : 'default' }}>
           {busy ? 'Einen Moment…' : user && loggedInLabel ? loggedInLabel : submitLabel} <span className="arw">→</span>
         </button>
         {onBack && <button type="button" className="btn btn-lg btn-outline-light" onClick={onBack}>Zurück</button>}

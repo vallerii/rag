@@ -12,8 +12,8 @@
 --        BREVO_API_KEY=xkeysib-... \
 --        NOTIFY_SECRET=<langer Zufallswert> \
 --        TEAM_EMAIL=tools@agenturro.co \
---        MAIL_FROM_EMAIL=tools@agenturro.co MAIL_FROM_NAME="RAG" \
---        SITE_URL=https://rag-theta-one.vercel.app
+--        MAIL_FROM_EMAIL=tools@agenturro.co MAIL_FROM_NAME="OrtsFuchs" \
+--        SITE_URL=https://ortsfuchs.vercel.app   (Testadresse; nach dem Livegang https://ortsfuchs.de)
 -- 3) Function deployen:   npx supabase functions deploy notify --project-ref bmajnndqvpemerecvjfz
 -- 4) Im SQL Editor die Adresse und denselben NOTIFY_SECRET im Vault ablegen (nicht im Repo!):
 --      select vault.create_secret('https://bmajnndqvpemerecvjfz.supabase.co/functions/v1/notify', 'notify_url');
