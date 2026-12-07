@@ -4258,6 +4258,115 @@ const SRC_GOOGLE_REVIEWS: RatgeberSource = { label: 'Google Maps: Verbotene und 
 
 const ratgeberArticles: RatgeberArticle[] = [
   {
+    slug: 'google-unternehmensprofil-einrichten',
+    title: 'Google Unternehmensprofil einrichten: Was gehört hinein?',
+    metaDescription: 'Google Unternehmensprofil einrichten: Name, Kategorie, Leistungen, Einsatzgebiet und Fotos. Was in jedes Feld gehört und was Sie besser lassen.',
+    keyword: 'Google Unternehmensprofil einrichten',
+    teaser: 'Sechs Bausteine, aus denen Ihr Profil besteht, und was in jeden davon gehört, damit Kunden bei Ihnen anrufen.',
+    minutes: 6,
+    kurz: 'Wer sein Google Unternehmensprofil einrichten will, füllt sechs Dinge aus: Name, Adresse und Telefonnummer, die Hauptkategorie, Leistungen mit Beschreibung, Einsatzgebiet und Öffnungszeiten sowie echte Fotos von der Arbeit. Ohne diese Angaben weiß Google nicht, wem es Ihren Betrieb zeigen soll, und der Kunde weiß nicht, ob sich ein Anruf lohnt.',
+    intro: 'Das Google Unternehmensprofil (früher Google My Business) ist schnell angelegt. Viele, die ihr Google Unternehmensprofil einrichten, hören aber nach Name und Telefonnummer auf. Dann ist das Profil zwar da, nur sieht der Kunde darin fast nichts. Zum Beispiel: In Siegen machen zwei Elektrobetriebe die gleiche Arbeit. Abends sucht jemand nach „Elektriker Siegen“. Der eine hat im Profil eine genaue Kategorie, acht Leistungen mit Beschreibung, ein Einsatzgebiet bis Kreuztal und Netphen und ein Foto vom Sicherungskasten auf der Baustelle von gestern. Der andere hat Name, Telefonnummer und die Kategorie, die Google als erste vorgeschlagen hat. Den Anruf bekommt sehr wahrscheinlich der erste. Was den Platz in Google Maps beeinflusst, haben wir im Artikel „Google Maps Ranking verbessern“ erklärt. Hier geht es um das Fundament, ohne das diese Tipps nicht greifen.',
+    introImage: { src: '/ratgeber/google-unternehmensprofil-einrichten/gleiches-gewerk-anderes-profil.webp', alt: 'Zwei Beispielprofile in Google Maps für Elektroarbeiten in Siegen: links vollständig mit Kategorie, Leistungen, Einsatzgebiet und Foto, rechts fast leer.', width: 1200, height: 900 },
+    sections: [
+      {
+        h: 'Name, Adresse, Telefon: Warum müssen sie überall gleich sein?',
+        p: [
+          'Weil Kunden und Google Ihr Profil mit Ihrer Website, mit Verzeichnissen und mit der Beschriftung auf Ihrem Firmenwagen vergleichen, und jede Abweichung weckt Zweifel. Wie Kunden einen Betrieb an mehreren Stellen prüfen, bevor sie anrufen, lesen Sie im Artikel „Als Handwerker Kunden gewinnen: Wo suchen Ihre Kunden heute?“.',
+          'Der Name im Profil ist derselbe wie auf dem Firmenschild und in Ihren Unterlagen. Google verbietet ausdrücklich, dem Namen unnötige Informationen hinzuzufügen (Google-Hilfe: Richtlinien, Stand: Dezember 2026). Was genau nicht hineingehört, steht im letzten Abschnitt.',
+          'Die Adresse ist echt: dort, wo Ihr Betrieb tatsächlich arbeitet. Die Telefonnummer ist die, unter der während der Öffnungszeiten jemand abnimmt. Steht auf der Website die alte Handynummer, im Profil die neue Festnetznummer und im Verzeichnis noch eine dritte, weiß der Kunde nicht, wo er anrufen soll. Und Google weiß nicht, welcher Quelle es glauben soll.',
+          'Sind die Daten eingetragen, möchte Google bestätigt haben, dass der Betrieb Ihnen gehört. Ihr Google Unternehmensprofil verifizieren können Sie per Anruf oder SMS, per E-Mail, per Videoanruf oder per Postkarte mit Code. Die Postkarte kommt meist innerhalb von 14 Tagen, die Prüfung danach dauert bis zu 5 Werktage (Google-Hilfe: Bestätigung, Stand: Dezember 2026). Vollständig verwalten können Sie Ihre Daten erst nach der Bestätigung.',
+        ],
+      },
+      {
+        h: 'Google Unternehmensprofil Kategorie: Welche Haupt- und Zusatzkategorien wähle ich?',
+        p: [
+          'Die Hauptkategorie sagt, was Ihr Betrieb ist. Zusatzkategorien nehmen Sie nur für Arbeiten, die Sie wirklich regelmäßig ausführen. Google selbst rät, so wenige Kategorien wie möglich zu wählen und diese so genau wie möglich (Google-Hilfe: Richtlinien, Stand: Dezember 2026).',
+          'Laut Google wirken sich die gewählten Kategorien auf Ihr Ranking in den lokalen Suchergebnissen aus (Google-Hilfe: Kategorien, Stand: Dezember 2026). Für uns ist das deshalb das wichtigste Feld im Profil. Eine gute Firmenbeschreibung hilft wenig, wenn Google Sie für ein „Bauunternehmen“ hält und der Kunde einen Heizungsbauer sucht.',
+          'So wählen Sie die Kategorie für Ihr Google Unternehmensprofil:',
+        ],
+        ordered: true,
+        list: [
+          'Tippen Sie Ihr Gewerk in das Kategoriefeld und sehen Sie sich alle Vorschläge von Google an.',
+          'Nehmen Sie als Hauptkategorie die, die Ihre Hauptarbeit am genauesten beschreibt. Ein SHK-Betrieb aus Olpe, der vor allem Heizungen tauscht, braucht zum Beispiel eine Kategorie rund um die Heizung und keine allgemeine Baukategorie.',
+          'Fügen Sie Zusatzkategorien nur hinzu, wenn diese Arbeit einen spürbaren Teil Ihrer Aufträge ausmacht. Wer einmal im Jahr ein Bad saniert, braucht dafür keine eigene Kategorie.',
+          'Wählen Sie keine Kategorien „auf Vorrat“. Jede überflüssige macht das Bild für Google unschärfer.',
+        ],
+      },
+      {
+        h: 'Google Unternehmensprofil Leistungen: Welche trage ich ein und wie beschreibe ich sie?',
+        p: [
+          'Tragen Sie jede Arbeit, für die Kunden Sie anrufen, als eigene Leistung ein und schreiben Sie zwei bis drei Sätze dazu: was Sie machen, für wen und wo. Passend zur Kategorie schlägt Google fertige Leistungen vor. Fehlt Ihre, legen Sie eine eigene an (Google-Hilfe: Leistungen, Stand: Dezember 2026). Preise und Telefonnummern im Namen einer eigenen Leistung lässt Google nicht durch.',
+          'Schreiben Sie in den Worten Ihrer Kunden. Gesucht wird „Wallbox installieren“, nicht „Ladeinfrastruktur“. So kann eine Beschreibung unter den Leistungen im Google Unternehmensprofil aussehen:',
+          'Zum Beispiel: „Wallbox-Installation. Wir montieren und schließen Ladestationen für Einfamilienhäuser in Siegen und Umgebung an. Vor der Montage prüfen wir, ob Ihr Hausanschluss die zusätzliche Last trägt.“',
+          'Dieselben Leistungen gehören als eigene Seiten auch auf Ihre Website. Wie Profil und Website zusammenarbeiten, erklären wir im Artikel „Wie funktioniert lokales SEO?“.',
+        ],
+        image: { src: '/ratgeber/google-unternehmensprofil-einrichten/leistungen-mit-beschreibung.webp', alt: 'Beispiel aus dem Profil-Editor: Hauptkategorie Elektriker und die Leistung Wallbox-Installation mit kurzer Beschreibung.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Einsatzgebiet und Öffnungszeiten: Wie stelle ich sie richtig ein?',
+        p: [
+          'Ins Einsatzgebiet gehören die Orte, in die Sie wirklich zu Aufträgen fahren. Die Öffnungszeiten zeigen, wann jemand ans Telefon geht. Nach den Richtlinien von Google sollte das Gebiet nicht weiter als etwa zwei Autostunden von Ihrem Standort reichen (Google-Hilfe: Richtlinien, Stand: Dezember 2026).',
+          'Ein Betrieb aus Siegen, der nach Kreuztal, Netphen und Wilnsdorf fährt, trägt zum Beispiel genau diese Orte ein und nicht ganz Südwestfalen. Wer aus Arnsberg anruft und hört „Da fahren wir nicht hin“, ruft kein zweites Mal an.',
+          'Bei den Öffnungszeiten ist es genauso. Zeigt das Profil „Geöffnet“ und niemand hebt ab, ruft der Kunde den nächsten Betrieb in der Liste an. Für Feiertage und Betriebsurlaub können Sie im Profil eigene Öffnungszeiten festlegen (Google-Hilfe: Richtlinien, Stand: Dezember 2026). Tragen Sie diese rechtzeitig ein, vor allem vor Weihnachten und Neujahr.',
+        ],
+      },
+      {
+        h: 'Welche Fotos aus dem Arbeitsalltag gehören ins Profil?',
+        p: [
+          'Echte Handyfotos aus Ihrem Arbeitsalltag: Baustellen vorher und nachher, fertige Arbeiten, der Firmenwagen mit Logo, Ihr Team. Für den Anfang reichen 10 bis 15 Bilder. Ungefähr so viele erbitten wir von unseren Kunden, wenn wir ein Profil einrichten.',
+          'Ein Foto vom Sicherungskasten auf der Baustelle von gestern bringt aus unserer Sicht mehr als ein Stockfoto eines lächelnden Handwerkers im sauberen Overall. Der Kunde will sehen, wie Sie arbeiten, und das zeigt ihm kein Stockfoto.',
+          'Gute Motive sind zum Beispiel:',
+        ],
+        list: [
+          'Verteilerkasten oder Heizungsraum vorher und nachher',
+          'das fertige Bad, die Treppe oder die Fassade',
+          'der Firmenwagen mit Logo',
+          'Werkstatt oder Lager',
+          'das Team auf der Baustelle',
+        ],
+        after: [
+          'Menschen auf Fotos, also Mitarbeitende oder Kunden, zeigen Sie nur mit deren Einverständnis, am besten schriftlich. Dasselbe gilt für fremde Häuser, wenn Adresse, Hausnummer oder der Name am Briefkasten zu erkennen sind.',
+        ],
+      },
+      {
+        h: 'Google Unternehmensprofil Tipps: Was sollte ich besser lassen?',
+        p: [
+          'Schreiben Sie keine Keywords in den Firmennamen und geben Sie keine Adressen an, an denen Sie nicht arbeiten. Beides verstößt gegen die Richtlinien von Google, und bei Verstößen kann das Profil gesperrt werden (Google-Hilfe: Richtlinien, Stand: Dezember 2026).',
+          'Darauf sollten Sie verzichten:',
+        ],
+        list: [
+          'Keywords im Namen. Statt „Elektro Muster“ steht im Profil „Elektro Muster Elektriker Siegen 24h Notdienst“. Ort, Leistung und „24h“ haben eigene Felder: Kategorie, Leistungen und Öffnungszeiten.',
+          'Fremde Adressen. Eine gemietete Postanschrift in der Nachbarstadt, an der der Betrieb gar nicht arbeitet, berechtigt laut Google nicht zu einem Profil (Google-Hilfe: Richtlinien, Stand: Dezember 2026).',
+          'Fotos, die nicht von Ihren Baustellen stammen. Bilder aus dem Internet und fremde Arbeiten können Urheberrechte verletzen. Außerdem merkt der Kunde den Unterschied spätestens, wenn Ihr Monteur vor der Tür steht.',
+          'Kategorien und Leistungen, die Sie nicht anbieten. Ein Elektrobetrieb, der „nebenbei“ Sanitär einträgt, bekommt Anrufe, die er nicht bedienen kann.',
+        ],
+        after: [
+          'Ihr Profil können Sie an einem Abend selbst einrichten, wenn die Liste Ihrer Leistungen und ein paar Handyfotos bereitliegen. Wenn Sie den Abend lieber anders verbringen: Auf ortsfuchs.de zeigen wir, wie wir Profile für Handwerksbetriebe in Südwestfalen einrichten. Ihr Teil dabei sind rund 15 Minuten für ein paar Antworten, einige Fotos von Ihren Baustellen und der Bestätigungscode von Google.',
+        ],
+        image: { src: '/ratgeber/google-unternehmensprofil-einrichten/firmenname-ohne-keywords.webp', alt: 'Feld Unternehmensname: Zusätze wie Elektriker Siegen 24h Notdienst sind durchgestrichen, richtig ist nur der echte Firmenname Elektro Muster.', width: 1200, height: 900 },
+      },
+    ],
+    faq: [
+      { q: 'Was muss ins Google-Unternehmensprofil?', a: 'Ohne Name, Adresse oder Einsatzgebiet, Telefonnummer, Hauptkategorie und Öffnungszeiten sollten Sie das Profil nicht veröffentlichen. Firmenbeschreibung, Link zur Website, Logo und Titelbild können Sie auch am nächsten Tag ergänzen. All das sind Felder desselben Profils, zusätzlich anmelden müssen Sie nichts.' },
+      { q: 'Welche Kategorie wähle ich?', a: 'Googeln Sie vorher „Ihr Gewerk + Ihr Ort“ und schauen Sie, welche Kategorien in Google Maps unter den Firmennamen stehen. Eigene Kategorien lassen sich nicht anlegen: Gibt es Ihre genaue nicht, nehmen Sie die nächstliegende und beschreiben Ihre Spezialisierung in den Leistungen. Nach einer Änderung der Kategorie kann Google verlangen, dass Sie Ihr Unternehmen noch einmal bestätigen (Google-Hilfe: Kategorien, Stand: Dezember 2026).' },
+      { q: 'Darf ich Keywords in den Firmennamen schreiben?', a: 'Nur wenn das Wort wirklich zum offiziellen Namen gehört, etwa „Elektro“ in „Elektro Muster GmbH“. Ort, „Notdienst“ oder „günstig“ dürfen Sie nach den Google-Richtlinien nicht ergänzen, wenn sie nicht im echten Namen stehen. Diese Begriffe gehören in Kategorie, Leistungen und Firmenbeschreibung.' },
+      { q: 'Geht ein Profil ohne Ladenadresse?', a: 'Ja. Wenn Sie zu Ihren Kunden fahren und keine Kunden bei sich empfangen, geben Sie die Adresse Ihres Standorts an, blenden sie für Kunden aus und legen ein Einsatzgebiet fest (Google-Hilfe: Richtlinien, Stand: Dezember 2026). So machen es viele Handwerksbetriebe ohne Büro.' },
+      { q: 'Wie oft sollte ich das Profil aktualisieren?', a: 'Telefonnummer, Öffnungszeiten oder eine neue Leistung ändern Sie am selben Tag, an dem sich etwas ändert. Neue Fotos laden Sie nach interessanten Aufträgen hoch. Schauen Sie außerdem alle paar Monate ins Profil: Google aktualisiert Angaben auch selbst, auf Grundlage von Nutzerhinweisen und lizenzierten Quellen (Google-Hilfe: Aktualisierungen, Stand: Dezember 2026).' },
+    ],
+    sources: [
+      { ...SRC_GOOGLE_GUIDELINES, stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Unternehmen bei Google bestätigen', url: 'https://support.google.com/business/answer/7107242?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Unternehmenskategorie auswählen', url: 'https://support.google.com/business/answer/7249669?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Leistungen im Unternehmensprofil verwalten', url: 'https://support.google.com/business/answer/9455399?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Google-Updates für Ihr Unternehmensprofil', url: 'https://support.google.com/business/answer/3480441?hl=de', stand: 'Dezember 2026' },
+    ],
+    published: '2026-12-07',
+    updated: '2026-12-07',
+    terms: ['Google-Unternehmensprofil', 'NAP-Konsistenz', 'Servicegebiet', 'Local Pack'],
+    serviceSlug: 'google-unternehmensprofil',
+    serviceNote: 'Wir richten Ihr Google-Profil ein: Kategorie, Leistungen, Einsatzgebiet und Fotos. Ihr Teil sind ein paar Antworten, einige Baustellenfotos und der Bestätigungscode.',
+  },
+  {
     slug: 'kunden-gewinnen-als-handwerker',
     title: 'Als Handwerker Kunden gewinnen: Wo suchen Ihre Kunden heute?',
     metaTitle: 'Als Handwerker Kunden gewinnen: Wo heute gesucht wird',
