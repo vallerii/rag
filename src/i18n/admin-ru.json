@@ -945,5 +945,19 @@
   "Google Sheets antwortet nicht:": "Google Sheets не отвечает:",
   "Keine dieser Prüfungen wartet auf eine Analyse": "Ни одна из этих проверок не ждёт анализа",
   "Die Antwort ist kein JSON-Array": "Ответ — не JSON-массив",
-  "gespeichert, Bericht nicht veröffentlicht (vom Team schon veröffentlicht?)": "сохранено, отчёт не опубликован (команда уже опубликовала?)"
+  "gespeichert, Bericht nicht veröffentlicht (vom Team schon veröffentlicht?)": "сохранено, отчёт не опубликован (команда уже опубликовала?)",
+  "Interner Bereich": "Внутренний раздел",
+  "Zur Website": "На сайт",
+  "Team-Login": "Вход для команды",
+  "Team-Login · Schritt 2": "Вход для команды · шаг 2",
+  "Passwort zurücksetzen": "Сброс пароля",
+  "Link ist unterwegs": "Ссылка отправлена",
+  "Passwort vergessen": "Забыли пароль",
+  "Anfragen, Kunden, Analysen und Berichte — der Arbeitsbereich des OrtsFuchs-Teams.": "Заявки, клиенты, анализы и отчёты — рабочее пространство команды OrtsFuchs.",
+  "E-Mail": "E-mail",
+  "Verbergen": "Скрыть",
+  "Nur für das OrtsFuchs-Team. Sie sind Kunde?": "Только для команды OrtsFuchs. Вы клиент?",
+  "Zum Kundenbereich →": "В кабинет клиента →",
+  "Neues Passwort": "Новый пароль",
+  "Einladung ins Team": "Приглашение в команду"
 }

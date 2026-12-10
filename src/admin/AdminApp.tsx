@@ -2,6 +2,7 @@ import LangSwitch from '../LangSwitch'
 import { tr } from '../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNoindex } from '../check/CheckPage'
+import { accent as accentTitle } from '../home/accent'
 import {
   OPEN, STAGES, acceptInvite, addNote, checkState, createInvite, currentEmail, getAssignee, isAdmin, isStaff, addAppointment, deleteAppointment, loadAll, loadClient, loadMyProfile, setAppointmentStatus, loadTeam, myId, saveMyProfile, myAccount, changeMyEmail, changeMyPassword, markMessagesRead, loadAnalysisInfo, type AnalysisInfo, sendStaffPasswordReset, hasRecoverySession, setStaffNewPassword,
   revokeInvite, saveOffer, saveProject, projectLabel, versionTotal, sendStaffMessage, setAssignee, setNextContact, setRole, setStage, signInPlain, signInStaff, mfaEnroll, mfaState, mfaVerify, signOutStaff, signUpStaff, stageLabel,
@@ -73,11 +74,70 @@ function AdminRoot() {
   }
   useEffect(() => { isStaff().then(ok => (ok ? afterPassword() : setState('login'))).catch(() => setState('login')) }, [])
   const logout = async () => { stopLive(); await signOutStaff(); setState('login') }
-  if (state === 'loading') return <div style={{ padding: 40, color: muted }}>Wird geladen…</div>
+  if (state === 'loading') return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', backgroundColor: 'var(--bone)', color: muted, fontSize: 14 }}>Wird geladen…</div>
   if (state === 'login') return <Login onDone={afterPassword} />
   if (state === 'mfa') return <MfaGate onDone={() => setState('ok')} onCancel={logout} />
   return <Dashboard onLogout={logout} />
 }
+
+// ── Оболочка экранов входа (вход, 2FA, новый пароль, приглашение) ─────────────
+// Recto (10.12.2026): шапка с лисой и вордмаркой как на сайте, мягкий оранжевый свет,
+// карточка с волосяной линией — как клиентский /login, но без меню сайта (адрес не публичный).
+const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '12px 14px', border: '1px solid rgba(16,17,20,0.14)', borderRadius: 14, fontSize: 15, fontFamily: 'inherit', outline: 'none', color: ink, backgroundColor: '#fff' }
+const fieldLabel: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 500, marginBottom: 6, color: ink }
+
+function Wordmark() {
+  return (
+    <a href="/" aria-label="OrtsFuchs Startseite" style={{ display: 'inline-flex', alignItems: 'baseline', whiteSpace: 'nowrap', fontWeight: 500, fontSize: 27, letterSpacing: '-1.4px', lineHeight: 1, color: ink, textDecoration: 'none' }}>
+      <img src="/logo-fox.svg" alt="" width={38} height={37} aria-hidden="true" style={{ height: '1.7em', width: 'auto', alignSelf: 'center', marginRight: '0.32em', flexShrink: 0 }} />
+      Orts<em style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: '1.28em', color: 'var(--accent)', fontWeight: 400, letterSpacing: '-0.03em', lineHeight: 1.1, marginLeft: 1 }}>Fuchs</em>
+    </a>
+  )
+}
+
+function StaffShell({ eyebrow = 'Interner Bereich', title, sub, width = 460, children }: { eyebrow?: string; title: string; sub?: string; width?: number; children: React.ReactNode }) {
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bone)', color: ink }}>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}><div className="rx-soft-halo" style={{ left: '50%', top: '4%' }} /></div>
+      <header style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '26px clamp(20px, 4vw, var(--rx-edge))' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Wordmark />
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: muted, border: `1px solid ${line}`, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 999, padding: '5px 10px' }}>Team</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <a href="/" className="ul staff-site-link" style={{ fontSize: 13, color: muted, textDecoration: 'none' }}>Zur Website</a>
+          <LangSwitch />
+        </div>
+      </header>
+      <main id="inhalt" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(36px, 9vh, 96px) 20px 48px' }}>
+        <div className="d-card-flat" style={{ width: '100%', maxWidth: width, padding: 'clamp(26px, 4vw, 40px)' }}>
+          <p className="eyebrow" style={{ color: muted, marginBottom: 14 }}>{eyebrow}</p>
+          <h1 className="display" style={{ fontSize: 'clamp(30px, 3.4vw, 38px)', lineHeight: 1.06, margin: '0 0 12px' }}>{accentTitle(title)}</h1>
+          {sub && <p style={{ fontSize: 15, lineHeight: 1.65, color: muted, margin: '0 0 24px' }}>{sub}</p>}
+          {children}
+        </div>
+      </main>
+      <footer style={{ position: 'relative', textAlign: 'center', padding: '0 20px 28px', fontSize: 13, color: muted, lineHeight: 1.6 }}>
+        Nur für das OrtsFuchs-Team. Sie sind Kunde? <a href="/login" className="ul" style={{ color: ink, fontWeight: 600 }}>Zum Kundenbereich →</a>
+      </footer>
+      <style>{'@media (max-width: 560px) { .staff-site-link { display: none } }'}</style>
+    </div>
+  )
+}
+
+function StaffPassword({ id, value, onChange, autoComplete, minLength, autoFocus }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; minLength?: number; autoFocus?: boolean }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div style={{ position: 'relative' }}>
+      <input id={id} type={show ? 'text' : 'password'} style={{ ...field, paddingRight: 96 }} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete} minLength={minLength} autoFocus={autoFocus} required />
+      <button type="button" onClick={() => setShow(v => !v)} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: ink, fontWeight: 600, fontSize: 12.5, cursor: 'pointer', fontFamily: 'inherit', padding: '6px 8px' }}>
+        {show ? 'Verbergen' : 'Anzeigen'}
+      </button>
+    </div>
+  )
+}
+
+const staffError = (err: string) => err ? <div role="alert" style={{ padding: '11px 14px', borderRadius: 12, backgroundColor: '#FDECEC', color: '#A21C22', fontSize: 14, lineHeight: 1.55 }}>{err}</div> : null
 
 function MfaGate({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const [mode, setMode] = useState<{ factorId: string; qr?: string; secret?: string } | null>(null)
@@ -101,9 +161,8 @@ function MfaGate({ onDone, onCancel }: { onDone: () => void; onCancel: () => voi
     else onDone()
   }
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 20, backgroundColor: 'var(--bone)' }}>
-      <form onSubmit={submit} style={{ ...card, width: '100%', maxWidth: 380 }}>
-        <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>Zwei-Faktor-Anmeldung</h1>
+    <StaffShell title="Zwei-Faktor-Anmeldung" eyebrow="Team-Login · Schritt 2">
+      <form onSubmit={submit}>
         {mode?.qr ? (
           <>
             <p style={{ ...small, margin: '0 0 12px', lineHeight: 1.6 }}>Einmalig: QR-Code mit Google Authenticator, 1Password oder Microsoft Authenticator scannen und den 6-stelligen Code eingeben.</p>
@@ -113,12 +172,12 @@ function MfaGate({ onDone, onCancel }: { onDone: () => void; onCancel: () => voi
         ) : (
           <p style={{ ...small, margin: '0 0 14px' }}>Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.</p>
         )}
-        <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" autoFocus style={{ ...input, fontSize: 18, letterSpacing: '0.2em', textAlign: 'center' }} />
+        <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" autoFocus style={{ ...field, fontSize: 18, letterSpacing: '0.2em', textAlign: 'center' }} />
         {err && <p style={{ color: '#D93A3A', fontSize: 13.5, margin: '10px 0 0' }}>{err}</p>}
-        <button type="submit" disabled={busy || !mode || code.replace(/\s/g, '').length < 6} className="btn btn-md btn-electric" style={{ width: '100%', marginTop: 14 }}>{busy ? 'Wird geprüft…' : 'Bestätigen'}</button>
+        <button type="submit" disabled={busy || !mode || code.replace(/\s/g, '').length < 6} className="btn btn-lg btn-electric" style={{ width: '100%', marginTop: 14 }}>{busy ? 'Wird geprüft…' : 'Bestätigen'}</button>
         <button type="button" onClick={onCancel} style={{ ...linkBtn, marginTop: 12 }}>Abmelden</button>
       </form>
-    </div>
+    </StaffShell>
   )
 }
 
@@ -138,25 +197,36 @@ function Login({ onDone }: { onDone: () => void }) {
     if (r) setErr(r); else onDone()
   }
   const switchTo = (m: 'login' | 'forgot') => { setMode(m); setErr('') }
+  const back = <button type="button" onClick={() => switchTo('login')} style={{ ...linkBtn, color: ink, fontWeight: 600, fontSize: 13.5, justifySelf: 'start' }}>← Zurück zur Anmeldung</button>
+  if (mode === 'sent') return (
+    <StaffShell title="Link ist unterwegs" eyebrow="Passwort zurücksetzen">
+      <div style={{ display: 'grid', gap: 18 }}>
+        <p style={{ fontSize: 15, margin: 0, lineHeight: 1.65, color: muted }}>Wenn es für diese Adresse ein Team-Konto gibt, haben wir einen Link zum Zurücksetzen geschickt. Schauen Sie auch im Spam-Ordner nach.</p>
+        {back}
+      </div>
+    </StaffShell>
+  )
+  const forgot = mode === 'forgot'
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bone)', padding: 20 }}>
-      <form onSubmit={submit} style={{ ...card, width: '100%', maxWidth: 380, padding: 28, display: 'grid', gap: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><p style={{ fontWeight: 600, fontSize: 20, margin: 0 }}>Orts<span style={{ color: accent, fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.15em' }}>Fuchs</span> · Team-Login</p><LangSwitch /></div>
-        {mode === 'sent' ? <>
-          <p style={{ fontSize: 14, margin: 0, lineHeight: 1.55 }}>Wenn es für diese Adresse ein Team-Konto gibt, haben wir einen Link zum Zurücksetzen geschickt. Schauen Sie auch im Spam-Ordner nach.</p>
-          <button type="button" onClick={() => switchTo('login')} style={linkBtn}>← Zurück zur Anmeldung</button>
-        </> : <>
-          {mode === 'forgot' && <p style={{ ...small, margin: 0 }}>Geben Sie Ihre E-Mail ein, wir schicken einen Link, mit dem Sie ein neues Passwort festlegen.</p>}
-          <input style={input} type="email" placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" required autoFocus={mode === 'forgot'} />
-          {mode === 'login' && <input style={input} type="password" placeholder="Passwort" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" required />}
-          {err && <p role="alert" style={{ color: '#B3261E', fontSize: 14, margin: 0 }}>{err}</p>}
-          <button className="btn btn-md btn-electric" disabled={busy}>{mode === 'forgot' ? (busy ? 'Wird gesendet…' : 'Link senden') : (busy ? 'Anmeldung…' : 'Anmelden')}</button>
-          {mode === 'login'
-            ? <button type="button" onClick={() => switchTo('forgot')} style={{ ...linkBtn, fontSize: 13.5, justifySelf: 'start' }}>Passwort vergessen?</button>
-            : <button type="button" onClick={() => switchTo('login')} style={{ ...linkBtn, fontSize: 13.5, justifySelf: 'start' }}>← Zurück zur Anmeldung</button>}
-        </>}
+    <StaffShell
+      title={forgot ? 'Passwort vergessen' : 'Team-Login'}
+      sub={forgot ? 'Geben Sie Ihre E-Mail ein, wir schicken einen Link, mit dem Sie ein neues Passwort festlegen.' : 'Anfragen, Kunden, Analysen und Berichte — der Arbeitsbereich des OrtsFuchs-Teams.'}>
+      <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
+        <div><label style={fieldLabel} htmlFor="st-email">E-Mail</label><input id="st-email" style={field} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" required autoFocus /></div>
+        {!forgot && <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+            <label style={fieldLabel} htmlFor="st-password">Passwort</label>
+            <button type="button" onClick={() => switchTo('forgot')} className="ul" style={{ ...linkBtn, color: ink, fontWeight: 600, fontSize: 12.5 }}>Passwort vergessen?</button>
+          </div>
+          <StaffPassword id="st-password" value={pw} onChange={setPw} autoComplete="current-password" />
+        </div>}
+        {staffError(err)}
+        <button className="btn btn-lg btn-electric" disabled={busy} style={{ width: '100%', marginTop: 6, cursor: busy ? 'wait' : undefined, opacity: busy ? 0.6 : 1 }}>
+          {forgot ? (busy ? 'Wird gesendet…' : 'Link senden') : (busy ? 'Anmeldung…' : 'Anmelden')} <span className="arw">→</span>
+        </button>
+        {forgot && back}
       </form>
-    </div>
+    </StaffShell>
   )
 }
 
@@ -1182,23 +1252,22 @@ function StaffResetPassword() {
     window.location.replace('/rag-intern')
   }
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bone)', padding: 20, color: ink }}>
-      <form onSubmit={submit} style={{ ...card, width: '100%', maxWidth: 380, padding: 28, display: 'grid', gap: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><p style={{ fontWeight: 600, fontSize: 20, margin: 0 }}>Orts<span style={{ color: accent, fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.15em' }}>Fuchs</span> · Neues Passwort</p><LangSwitch /></div>
+    <StaffShell title="Neues Passwort" eyebrow="Team-Login">
+      <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
         {ready === 'wait' && <p style={{ ...small, margin: 0 }}>Wird geladen…</p>}
         {ready === 'invalid' && <>
           <p style={{ fontSize: 14, margin: 0 }}>Der Link ist abgelaufen oder wurde schon benutzt.</p>
-          <a href="/rag-intern?vergessen=1" className="btn btn-md btn-electric" style={{ textAlign: 'center' }}>Neuen Link anfordern</a>
+          <a href="/rag-intern?vergessen=1" className="btn btn-lg btn-electric" style={{ textAlign: 'center' }}>Neuen Link anfordern</a>
         </>}
         {ready === 'ok' && <>
-          <label style={small}>Neues Passwort (mindestens 8 Zeichen)<input style={input} type="password" autoComplete="new-password" value={f.a} onChange={set('a')} required minLength={8} autoFocus /></label>
-          <label style={small}>Neues Passwort wiederholen<input style={input} type="password" autoComplete="new-password" value={f.b} onChange={set('b')} required /></label>
-          {needCode && <label style={small}>Code aus der Authenticator-App<input style={{ ...input, letterSpacing: '0.2em' }} inputMode="numeric" autoComplete="one-time-code" value={f.code} onChange={set('code')} placeholder="123 456" /></label>}
-          {err && <p role="alert" style={{ color: '#B3261E', fontSize: 14, margin: 0 }}>{err}</p>}
-          <button className="btn btn-md btn-electric" disabled={busy}>{busy ? 'Wird gespeichert…' : 'Passwort speichern'}</button>
+          <label style={{ ...fieldLabel, display: 'grid', gap: 6 }}>Neues Passwort (mindestens 8 Zeichen)<input style={field} type="password" autoComplete="new-password" value={f.a} onChange={set('a')} required minLength={8} autoFocus /></label>
+          <label style={{ ...fieldLabel, display: 'grid', gap: 6 }}>Neues Passwort wiederholen<input style={field} type="password" autoComplete="new-password" value={f.b} onChange={set('b')} required /></label>
+          {needCode && <label style={{ ...fieldLabel, display: 'grid', gap: 6 }}>Code aus der Authenticator-App<input style={{ ...field, letterSpacing: '0.2em' }} inputMode="numeric" autoComplete="one-time-code" value={f.code} onChange={set('code')} placeholder="123 456" /></label>}
+          {staffError(err)}
+          <button className="btn btn-lg btn-electric" disabled={busy}>{busy ? 'Wird gespeichert…' : 'Passwort speichern'}</button>
         </>}
       </form>
-    </div>
+    </StaffShell>
   )
 }
 
@@ -1299,15 +1368,14 @@ function AcceptInvite() {
   }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(x => ({ ...x, [k]: e.target.value }))
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bone)', padding: 20, color: ink }}>
-      <div style={{ ...card, width: '100%', maxWidth: 420, padding: 28, display: 'grid', gap: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><p style={{ fontWeight: 600, fontSize: 20, margin: 0 }}>Orts<span style={{ color: accent, fontFamily: 'var(--serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.15em' }}>Fuchs</span> · Einladung ins Team</p><LangSwitch /></div>
+    <StaffShell title="Einladung ins Team" eyebrow="Team-Login">
+      <div style={{ display: 'grid', gap: 12 }}>
         {!token && <p style={{ margin: 0 }}>Der Link enthält keinen Einladungscode. Bitten Sie um einen neuen Link.</p>}
         {token && email === undefined && <p style={small}>Wird geladen…</p>}
         {token && email && (
           <>
             <p style={{ margin: 0, fontSize: 14.5 }}>Angemeldet als <strong>{email}</strong>.</p>
-            <button type="button" className="btn btn-md btn-electric" disabled={busy} onClick={async () => { setBusy(true); setErr(''); await accept(); setBusy(false) }}>Einladung annehmen</button>
+            <button type="button" className="btn btn-lg btn-electric" disabled={busy} onClick={async () => { setBusy(true); setErr(''); await accept(); setBusy(false) }}>Einladung annehmen</button>
             <button type="button" style={{ ...linkBtn, color: ink, fontSize: 13 }} onClick={async () => { await signOutStaff(); setEmailState(null) }}>Das ist nicht meine E-Mail, mit einer anderen anmelden</button>
           </>
         )}
@@ -1321,14 +1389,14 @@ function AcceptInvite() {
                 </button>
               ))}
             </div>
-            {mode === 'new' && <input style={input} placeholder="Name" value={f.name} onChange={set('name')} autoComplete="name" required />}
-            <input style={input} type="email" placeholder="E-Mail, für die die Einladung ausgestellt ist" value={f.email} onChange={set('email')} autoComplete="username" required />
-            <input style={input} type="password" placeholder={mode === 'new' ? 'Passwort wählen (mind. 8 Zeichen)' : 'Passwort'} value={f.pw} onChange={set('pw')} autoComplete={mode === 'new' ? 'new-password' : 'current-password'} minLength={mode === 'new' ? 8 : undefined} required />
-            <button className="btn btn-md btn-electric" disabled={busy}>{busy ? 'Bitte warten…' : mode === 'new' ? 'Konto anlegen und anmelden' : 'Anmelden und annehmen'}</button>
+            {mode === 'new' && <input style={field} placeholder="Name" value={f.name} onChange={set('name')} autoComplete="name" required />}
+            <input style={field} type="email" placeholder="E-Mail, für die die Einladung ausgestellt ist" value={f.email} onChange={set('email')} autoComplete="username" required />
+            <input style={field} type="password" placeholder={mode === 'new' ? 'Passwort wählen (mind. 8 Zeichen)' : 'Passwort'} value={f.pw} onChange={set('pw')} autoComplete={mode === 'new' ? 'new-password' : 'current-password'} minLength={mode === 'new' ? 8 : undefined} required />
+            <button className="btn btn-lg btn-electric" disabled={busy}>{busy ? 'Bitte warten…' : mode === 'new' ? 'Konto anlegen und anmelden' : 'Anmelden und annehmen'}</button>
           </form>
         )}
-        {err && <p role="alert" style={{ color: '#B3261E', fontSize: 14, margin: 0 }}>{err}</p>}
+        {staffError(err)}
       </div>
-    </div>
+    </StaffShell>
   )
 }
