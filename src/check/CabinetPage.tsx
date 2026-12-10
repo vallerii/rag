@@ -11,7 +11,7 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
-import { AiCard, CompetitorsCard, Delta, HistoryCard, deltas } from './ReportExtras'
+import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
 import { CompanySwitcher, RecommendedCard, NextStepCard, OfferPanel, bookingLink, type NextStep } from './CabinetExtras'
 import { accent } from '../home/accent'
@@ -501,21 +501,7 @@ export default function CabinetPage() {
             </div>
             )}
             {scored && recs.length > 0 ? (
-              <div style={card}>
-                <p style={{ fontWeight: 700, fontSize: 16, margin: '0 0 18px' }}>Was wir zuerst empfehlen</p>
-                <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 18 }}>
-                  {recs.map(([p, t, d], i) => (
-                    <li key={t} style={{ display: 'flex', gap: 14 }}>
-                      <span style={{ fontWeight: 700, fontSize: 15, color: i === 0 ? 'var(--electric)' : 'var(--muted)', minWidth: 18 }}>{i + 1}.</span>
-                      <span style={{ minWidth: 0 }}>
-                        <span style={{ display: 'block', fontSize: 13, color: 'var(--muted)', marginBottom: 2 }}>{p}</span>
-                        <span style={{ display: 'block', fontWeight: 700, fontSize: 16, lineHeight: 1.4, marginBottom: 4 }}>{t}</span>
-                        <span style={{ display: 'block', fontSize: 14, lineHeight: 1.65, color: 'var(--muted)' }}>{d}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <RecommendationsCard recs={recs} />
             ) : check && !scored && !scratch ? (
               <div style={card}>
                 <p style={{ fontWeight: 700, fontSize: 16, margin: '0 0 6px' }}>Was wir zuerst empfehlen</p>
@@ -545,6 +531,8 @@ export default function CabinetPage() {
                 <Eyebrow>Bericht</Eyebrow>
                 <p className="display" style={{ fontSize: 26, margin: '0 0 6px' }}>Sichtbarkeits-Check</p>
                 <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Detaillierte Auswertung in vier Bereichen.</p>
+                {scored && (() => { const all = chans.flatMap(c => c.points), bad = all.filter(([m]) => m !== 'ok').length
+                  return all.length ? <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>{all.length}</span> <span>Prüfpunkte geprüft</span> · <span>{bad}</span> <span>Auffälligkeiten</span> · <span>{all.length - bad}</span> <span>erfüllt</span> · <span>Skala 0–100, ab 75 «gut»</span></p> : null })()}
                 {ready && standAt && <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>Stand:</span> <span>{new Date(standAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>{versions.length > 1 && <> · <span>Version</span> <span>{versions.length}</span></>}</p>}
               </div>
               {scored && total !== null && (
@@ -553,6 +541,8 @@ export default function CabinetPage() {
                   <p className="display" style={{ fontSize: 48, lineHeight: 1, margin: '4px 0 0' }}>
                     {total}<span style={{ fontSize: 17, fontWeight: 500, opacity: 0.6, letterSpacing: 0 }}> / 100</span><Delta d={diff.total} />
                   </p>
+                  <p style={{ fontSize: 15, fontWeight: 600, margin: '6px 0 0' }}>{gradeWord(total)}</p>
+                  {(() => { const n = chans.filter(c => typeof c.score === 'number').length; return n < 4 ? <p style={{ fontSize: 12.5, opacity: 0.75, margin: '4px 0 0' }}><span>aus</span> <span>{n}</span> <span>von 4 Bereichen</span></p> : null })()}
                 </div>
               )}
             </div>
@@ -567,24 +557,33 @@ export default function CabinetPage() {
             )}
             {!scored ? <PendingCard assigned={assigned} /> : (
               <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
-                {chans.map((c, i) => (
+                {[...chans].sort((a, b) => (a.score ?? 101) - (b.score ?? 101)).map(c => { const i = chans.indexOf(c); return (
                   <div key={c.key} style={card}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 10 }}>
                       <p style={{ fontWeight: 600, fontSize: 17, margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}><span className="d-tile d-tile-sm" aria-hidden>{CHAN_ICON[i] ?? CHAN_ICON[0]}</span>{c.title}</p>
                       <span className="display" style={{ fontSize: 24 }}>{c.score ?? '—'}<span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500, letterSpacing: 0 }}> / 100</span><Delta d={diff.ch(c.key)} /></span>
                     </div>
-                    <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--muted)', margin: '0 0 14px' }}>{c.summary}</p>
+                    <p style={{ fontSize: 13, fontWeight: 600, margin: '-4px 0 8px', textAlign: 'right' }}>{gradeWord(c.score, c.points.length)}</p>
+                    <p style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--muted)', margin: '0 0 8px' }}>{WHY[c.key]}</p>
+                    <p style={{ fontSize: 14, lineHeight: 1.65, margin: '0 0 14px' }}>{c.summary || (c.points.length ? '' : 'Dieser Bereich wurde nicht geprüft.')}</p>
                     {c.points.map(([m, t]) => (
-                      <div key={t} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderTop: '1px solid var(--line-soft)', fontSize: 14, lineHeight: 1.5 }}>
+                      // Alles Gefundene wird gezeigt; Probleme sind farbig hinterlegt.
+                      <div key={t} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: m === 'ok' ? '9px 0' : '9px 8px', margin: m === 'ok' ? 0 : '0 -8px', borderTop: '1px solid var(--line-soft)', fontSize: 14, lineHeight: 1.5, backgroundColor: m === 'bad' ? '#FDF1F1' : m === 'warn' ? '#FFF8E8' : undefined, fontWeight: m === 'bad' ? 500 : 400 }}>
                         <MarkIcon m={m} /><span>{t}</span>
                       </div>
                     ))}
                   </div>
-                ))}
+                ) })}
               </div>
             )}
+            {scored && <RecommendationsCard recs={recs} />}
+            {scored && check.report && <PositionsCard report={check.report} />}
             {scored && check.report && <CompetitorsCard report={check.report} />}
             {scored && check.report && <AiCard report={check.report} />}
+            {scored && check.report && <DirectoriesCard report={check.report} />}
+            {scored && check.report?.source === 'analysis' && (
+              <p style={{ fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)', margin: '0 4px' }}>Grundlage sind öffentlich sichtbare Angaben (Google-Unternehmensprofil, Google-Suche und Google Maps, Ihre Website, Social-Media-Profile, Antworten von KI-Assistenten). Die Punkte je Bereich ergeben sich aus dem Anteil der erfüllten Prüfpunkte; bei der KI-Suche zählt zu 70 % die Nennung in KI-Antworten, bei der Website zu 30 % der Platz in der Google-Suche (Platz 1–3 voll, 4–10 halb). Die Gesamtbewertung ist der Durchschnitt der Bereiche.</p>
+            )}
             <HistoryCard versions={versions} />
             {offer ? <OfferPanel offer={offer} onAccepted={onAccepted} booking={book} /> : rec && <RecommendedCard rec={rec} booking={book} onWrite={write} />}
           </div>

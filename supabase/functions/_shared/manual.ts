@@ -99,6 +99,14 @@ export function mergeColumns(check: Pick<QueueCheck, 'report_draft' | 'audit'>, 
   }
   for (const c of RESULT_COLUMNS) if (!c.startsWith('Befund') && c !== 'Belege' && ai[c]) out[c] = ai[c]
   const rank = check.audit?.competitors?.rank
+  // Konkurrenten aus der Autoprüfung (Places) haben Vorrang: gleiche Quelle wie «Platz Google Maps», damit Platz und Liste zusammenpassen.
+  const comp = check.audit?.competitors
+  if (comp?.list?.length) {
+    // Liste der Places-Suche enthält die Firma selbst (Platz = Index + 1) — sie wird übersprungen, die Plätze bleiben echt.
+    const ownId = comp.rank ? (comp.list[comp.rank - 1] as { id?: string })?.id : undefined
+    out['Mitbewerber Maps'] = comp.list.map((x, i) => ({ x, rank: i + 1 })).filter(({ x }) => !ownId || (x as { id?: string }).id !== ownId).slice(0, 3)
+      .map(({ x, rank }) => [x.name, `Platz ${rank}`, x.rating != null ? `${String(x.rating).replace('.', ',')} ★` : 'keine Bewertungen', `${x.reviews ?? 0} Bewertungen`].join(' — ')).join('\n')
+  }
   if (check.audit?.competitors) out['Platz Google Maps'] = typeof rank === 'number' && rank > 0 ? String(rank) : `nicht unter den ersten ${check.audit.competitors.list?.length || 10}`
   if (check.audit?.keywords?.[0]) out['Suchbegriff'] = check.audit.keywords[0]
   out['Datum der Prüfung'] = today
