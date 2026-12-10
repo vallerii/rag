@@ -18,12 +18,14 @@ type Db = SupabaseClient
 /** Отчёт из готового анализа публикует система, без менеджера. Таблица / другая проверка — без письма (клиент видит сразу);
  *  Grok / вручную — с письмом «Analyse fertig». */
 export async function publishAnalysis(db: Db, checkId: string): Promise<boolean> {
-  const { data: c } = await db.from('checks').select('analysis, analysis_at, analysis_status, analysis_source, status, report').eq('id', checkId).maybeSingle()
+  const { data: c } = await db.from('checks').select('analysis, analysis_at, analysis_status, analysis_source, status, report, place').eq('id', checkId).maybeSingle()
   // Schon veröffentlicht — außer es ist nur der Teilbericht der Autoprüfung (partial), den die fertige Analyse ersetzt.
   const partial = !!(c?.report as { partial?: boolean } | null)?.partial
   if (!c || c.analysis_status !== 'done' || (c.status === 'ready' && !partial) || !['sheet', 'check', 'grok', 'manual'].includes(c.analysis_source)) return false
   const columns = (c.analysis as { columns?: Record<string, string> } | null)?.columns ?? {}
-  const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null)
+  const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean }
+  const company = { name: String(place.name ?? ''), rating: place.manual ? null : place.rating ?? null, reviews: place.manual ? 0 : Number(place.reviews ?? 0) }
+  const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null, new Date(), company)
   if (!Object.keys(report.channels).length) return false
   // Analyse von Grok / manuell kommt später als der Kunde → E-Mail «Ihre vollständige Analyse ist fertig».
   const { data, error } = await db.rpc('publish_system_report', { p_check: checkId, p_report: report, p_notify: ['grok', 'manual'].includes(c.analysis_source) })
