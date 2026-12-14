@@ -21,7 +21,7 @@ type Db = SupabaseClient
 export async function publishAnalysis(db: Db, checkId: string): Promise<boolean> {
   const { data: c } = await db.from('checks').select('analysis, analysis_at, analysis_status, analysis_source, status, report, place').eq('id', checkId).maybeSingle()
   // Schon veröffentlicht — außer es ist nur der Teilbericht der Autoprüfung (partial), den die fertige Analyse ersetzt.
-  const partial = !!(c?.report as { partial?: boolean } | null)?.partial
+  const partial = !!(c?.report as { partial?: boolean; reanalysis?: boolean } | null)?.partial || !!(c?.report as { reanalysis?: boolean } | null)?.reanalysis
   if (!c || c.analysis_status !== 'done' || (c.status === 'ready' && !partial) || !['sheet', 'check', 'grok', 'manual'].includes(c.analysis_source)) return false
   const columns = (c.analysis as { columns?: Record<string, string> } | null)?.columns ?? {}
   const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean; website?: string | null }
@@ -54,6 +54,20 @@ export async function upgradeReport(db: Db, checkId: string): Promise<boolean> {
   const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null, new Date(), company)
   if (!Object.keys(report.channels).length) return false
   const { data, error } = await db.rpc('republish_system_report', { p_check: checkId, p_report: report })
+  if (error) throw error
+  return data === true
+}
+
+/** Team: Bericht aus den aktuellen (ggf. bearbeiteten) Analyse-Spalten neu aufbauen und als neue Version veröffentlichen (ohne E-Mail). */
+export async function republishReport(db: Db, checkId: string): Promise<boolean> {
+  const { data: c } = await db.from('checks').select('analysis, analysis_at, analysis_status, place').eq('id', checkId).maybeSingle()
+  if (!c || c.analysis_status !== 'done') return false
+  const columns = (c.analysis as { columns?: Record<string, string> } | null)?.columns ?? {}
+  const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean; website?: string | null }
+  const company = { name: String(place.name ?? ''), rating: place.manual ? null : place.rating ?? null, reviews: place.manual ? 0 : Number(place.reviews ?? 0), website: String(place.website ?? '') }
+  const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null, new Date(), company)
+  if (!Object.keys(report.channels).length) return false
+  const { data, error } = await db.rpc('staff_republish_report', { p_check: checkId, p_report: report })
   if (error) throw error
   return data === true
 }

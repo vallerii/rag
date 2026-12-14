@@ -265,6 +265,8 @@ export type Report = {
   collected_at?: string
   /** Teilbericht der Autoprüfung: die vollständige Analyse folgt (docs/lead-flow.md, Ablauf 2). */
   partial?: boolean
+  /** Das Team hat eine neue Analyse angefordert; bis dahin bleibt dieser Bericht sichtbar. */
+  reanalysis?: boolean
   /** 'analysis' = aus fertiger Analyse (Lead-Tabelle / Grok); collected_at ist dann das Datum der Analyse. */
   source?: string
   published_at?: string

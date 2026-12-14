@@ -959,5 +959,16 @@
   "Nur für das OrtsFuchs-Team. Sie sind Kunde?": "Только для команды OrtsFuchs. Вы клиент?",
   "Zum Kundenbereich →": "В кабинет клиента →",
   "Neues Passwort": "Новый пароль",
-  "Einladung ins Team": "Приглашение в команду"
+  "Einladung ins Team": "Приглашение в команду",
+  "Fertige Berichte": "Готовые отчёты",
+  "Der Kunde sieht diese Berichte schon. Stichprobe: öffnen, mit den Belegen vergleichen und als geprüft markieren. «Bearbeiten» ändert die Analyse und veröffentlicht den Bericht neu (ohne E-Mail). «Neue Analyse» stellt die Firma erneut in die Warteschlange, z. B. um nach der Arbeit den Fortschritt zu zeigen; alte Versionen bleiben im Verlauf.": "Клиент уже видит эти отчёты. Выборочно: открыть, сверить с Belege и отметить «проверено». «Редактировать» меняет анализ и заново публикует отчёт (без письма). «Новый анализ» снова ставит фирму в очередь — например, чтобы после работ показать прогресс; старые версии остаются в истории.",
+  "Bearbeiten": "Редактировать",
+  "Neu veröffentlichen": "Опубликовать заново",
+  "Neue Analyse": "Новый анализ",
+  "Eine Zeile je Punkt, mit «+», «~» oder «–» am Anfang (wie im Analyse-Prompt).": "Одна строка — один пункт, в начале «+», «~» или «–» (как в промпте анализа).",
+  "Speichern und neu veröffentlichen": "Сохранить и опубликовать заново",
+  "Neu veröffentlicht.": "Опубликовано заново.",
+  "Nicht veröffentlicht (Bericht vom Team oder keine Analyse).": "Не опубликовано (отчёт команды или нет анализа).",
+  "Nur für fertige Berichte möglich.": "Можно только для готовых отчётов.",
+  "In der Warteschlange. Grok analysiert beim nächsten Durchlauf neu.": "В очереди. Grok проанализирует заново при следующем проходе."
 }

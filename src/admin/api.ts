@@ -555,6 +555,30 @@ export async function retryLookup(checkId: string): Promise<string> {
   if (r.error) return String(r.error)
   return r.status === 'done' ? 'Analyse gefunden, Bericht veröffentlicht.' : r.status === 'retry' ? `Google Sheets antwortet nicht: ${r.detail ?? ''}` : 'Keine Zeile mit Analyse gefunden.'
 }
+/** Neue Analyse: Firma zurück in die Warteschlange (Grok / manuell); Daten der Autoprüfung werden aufgefrischt.
+ *  Der Kunde sieht bis zur neuen Analyse den bisherigen Bericht; die alte Version bleibt im Verlauf. */
+export async function requestReanalysis(checkId: string): Promise<string> {
+  const { data, error } = await (await db()).rpc('request_reanalysis', { p_check: checkId })
+  if (error) return error.message
+  if (data !== true) return 'Nur für fertige Berichte möglich.'
+  const r = await recollect(checkId)
+  return r.ok ? 'In der Warteschlange. Grok analysiert beim nächsten Durchlauf neu.' : `In der Warteschlange. Autoprüfung: ${r.message}`
+}
+/** Bericht aus den (bearbeiteten) Analyse-Spalten neu aufbauen und veröffentlichen, ohne E-Mail an den Kunden. */
+export async function republishReport(checkId: string): Promise<string> {
+  const r = await fnCall('analysis-lookup', { checkId, republish: true })
+  if (r.error) return String(r.error)
+  return r.republished ? 'Neu veröffentlicht.' : 'Nicht veröffentlicht (Bericht vom Team oder keine Analyse).'
+}
+export async function loadAnalysisColumns(checkId: string): Promise<Record<string, string>> {
+  const { data } = await (await db()).from('checks').select('analysis').eq('id', checkId).maybeSingle()
+  return ((data?.analysis as { columns?: Record<string, string> } | null)?.columns) ?? {}
+}
+export async function saveAnalysisColumns(checkId: string, columns: Record<string, string>): Promise<boolean> {
+  const s = await db()
+  const { data } = await s.from('checks').select('analysis').eq('id', checkId).maybeSingle()
+  return !(await s.from('checks').update({ analysis: { ...((data?.analysis as object | null) ?? {}), columns } }).eq('id', checkId)).error
+}
 export async function markReviewed(checkId: string, reviewed: boolean): Promise<boolean> {
   return !(await (await db()).rpc('mark_analysis_reviewed', { p_check: checkId, p_reviewed: reviewed })).error
 }

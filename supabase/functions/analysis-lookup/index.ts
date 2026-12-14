@@ -4,7 +4,7 @@
 // diese Function ist für das Team («erneut suchen», z. B. nachdem eine Tabelle freigegeben wurde) und später den Zeitplan.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { handler, json } from '../_shared/http.ts'
-import { findAnalysis, publishAnalysis, upgradeReport } from '../_shared/lookup.ts'
+import { findAnalysis, publishAnalysis, republishReport, upgradeReport } from '../_shared/lookup.ts'
 
 const SERVER_KEY = Deno.env.get('SB_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const db = createClient(Deno.env.get('SUPABASE_URL')!, SERVER_KEY, { auth: { persistSession: false } })
@@ -19,6 +19,11 @@ Deno.serve(handler(20, async (req, body) => {
   const staff = prof?.role === 'admin' || prof?.role === 'manager'
   if (check.user_id !== auth.user.id && !staff) return json(req, { error: 'not_found' }, 404)
 
+  // Team: Bericht aus den (bearbeiteten) Analyse-Spalten neu veröffentlichen (Admin → Analysen).
+  if (body.republish === true) {
+    if (!staff) return json(req, { error: 'not_found' }, 404)
+    return json(req, { republished: await republishReport(db, check.id) })
+  }
   // Kundenbereich: älterer System-Bericht ohne v2 → auf das neue Format heben (supabase/report-v2.sql).
   if (body.upgrade === true) return json(req, { upgraded: await upgradeReport(db, check.id) })
   // Fertige Analyse, Bericht aber noch nicht veröffentlicht (z. B. Fehler beim ersten Mal) → nur veröffentlichen.

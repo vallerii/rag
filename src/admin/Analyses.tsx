@@ -1,7 +1,7 @@
 // Admin: Analysen (docs/lead-flow.md). Firmen ohne fertige Analyse warten hier, bis Grok (später per MCP) oder das Team
 // (Plan B: Aufgabe in eine KI kopieren, Antwort einfügen) sie analysiert. Unten: Stichprobe der ohne Manager veröffentlichten Berichte.
 import { useCallback, useEffect, useState } from 'react'
-import { analysisTask, loadAnalysisQueue, markReviewed, releaseAnalyses, retryLookup, saveAnalysisAnswer, type QueueRow } from './api'
+import { analysisTask, loadAnalysisColumns, loadAnalysisQueue, markReviewed, releaseAnalyses, republishReport, requestReanalysis, retryLookup, saveAnalysisAnswer, saveAnalysisColumns, type QueueRow } from './api'
 
 const muted = 'var(--muted)', line = 'var(--line)', accent = 'var(--electric)'
 const card: React.CSSProperties = { backgroundColor: '#fff', border: `1px solid ${line}`, borderRadius: 16, padding: 18 }
@@ -47,6 +47,21 @@ export default function Analyses({ onOpenRequest }: { onOpenRequest: (key: strin
   const release = async () => { setBusy('release'); await releaseAnalyses([...sel]); setBusy(null); setSel(new Set()); await reload() }
   const retry = async (id: string) => { setBusy(id); const t = await retryLookup(id); setBusy(null); setMsg({ ok: true, text: t }); await reload() }
   const review = async (id: string, on: boolean) => { if (await markReviewed(id, on)) await reload() }
+  // Fertige Berichte: neue Analyse anfordern, Analyse bearbeiten und neu veröffentlichen.
+  const [edit, setEdit] = useState<{ id: string; cols: Record<string, string> } | null>(null)
+  const reanalyze = async (id: string, name: string) => {
+    if (!window.confirm(`Neue Analyse für «${name}» anfordern? Der Kunde sieht bis dahin den bisherigen Bericht.`)) return
+    setBusy(id); const t = await requestReanalysis(id); setBusy(null); setMsg({ ok: !/nicht|fehl|error/i.test(t), text: t }); await reload()
+  }
+  const openEdit = async (id: string) => { if (edit?.id === id) { setEdit(null); return } setEdit({ id, cols: await loadAnalysisColumns(id) }) }
+  const saveEdit = async () => {
+    if (!edit) return
+    setBusy(edit.id)
+    const ok = await saveAnalysisColumns(edit.id, edit.cols)
+    const t = ok ? await republishReport(edit.id) : 'Speichern fehlgeschlagen.'
+    setBusy(null); setMsg({ ok: ok && t === 'Neu veröffentlicht.', text: t }); if (ok) setEdit(null); await reload()
+  }
+  const republish = async (id: string) => { setBusy(id); const t = await republishReport(id); setBusy(null); setMsg({ ok: t === 'Neu veröffentlicht.', text: t }) }
 
   if (!rows) return <p style={{ padding: 24, color: muted }}>Wird geladen…</p>
   return (
@@ -101,17 +116,35 @@ export default function Analyses({ onOpenRequest }: { onOpenRequest: (key: strin
       </section>
 
       <section style={{ ...card, display: 'grid', gap: 8 }}>
-        <strong style={{ fontSize: 16 }}>Stichprobe: ohne Manager veröffentlicht</strong>
-        <p style={{ ...small, margin: 0 }}>Der Kunde sieht diese Berichte schon. Öffnen, mit den Belegen vergleichen und als geprüft markieren (etwa jeden zehnten).</p>
+        <strong style={{ fontSize: 16 }}>Fertige Berichte</strong>
+        <p style={{ ...small, margin: 0 }}>Der Kunde sieht diese Berichte schon. Stichprobe: öffnen, mit den Belegen vergleichen und als geprüft markieren. «Bearbeiten» ändert die Analyse und veröffentlicht den Bericht neu (ohne E-Mail). «Neue Analyse» stellt die Firma erneut in die Warteschlange, z. B. um nach der Arbeit den Fortschritt zu zeigen; alte Versionen bleiben im Verlauf.</p>
+        {msg && <p role="status" style={{ margin: 0, fontSize: 14, color: msg.ok ? good : bad }}>{msg.text}</p>}
         {!rows.done.length ? <p style={{ ...small, margin: 0 }}>Noch keine.</p> : rows.done.map((r, i) => (
           <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? `1px solid ${line}` : 'none', flexWrap: 'wrap' }}>
             <span style={{ fontSize: 14 }}>
               <button type="button" onClick={() => onOpenRequest(`check:${r.id}`)} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 600, color: accent, cursor: 'pointer' }}><span data-no-translate>{r.name}</span></button>
               <span style={small}> · <span>{SOURCE[r.analysis_source ?? ''] ?? r.analysis_source}</span> · <span>{when(r.analysis_at)}</span></span>
             </span>
-            {r.reviewed_at
-              ? <span style={{ fontSize: 13, color: good }}>✓ <span>geprüft</span> <span>{when(r.reviewed_at)}</span> <button type="button" onClick={() => review(r.id, false)} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontSize: 12.5, color: muted, cursor: 'pointer', marginLeft: 6 }}>zurücknehmen</button></span>
-              : <button type="button" className="btn btn-sm btn-outline-light" onClick={() => review(r.id, true)}>Geprüft</button>}
+            <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+              {r.reviewed_at
+                ? <span style={{ fontSize: 13, color: good }}>✓ <span>geprüft</span> <span>{when(r.reviewed_at)}</span> <button type="button" onClick={() => review(r.id, false)} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontSize: 12.5, color: muted, cursor: 'pointer', marginLeft: 6 }}>zurücknehmen</button></span>
+                : <button type="button" className="btn btn-sm btn-outline-light" onClick={() => review(r.id, true)}>Geprüft</button>}
+              <button type="button" className="btn btn-sm btn-outline-light" disabled={!!busy} onClick={() => openEdit(r.id)}>{edit?.id === r.id ? 'Schließen' : 'Bearbeiten'}</button>
+              <button type="button" className="btn btn-sm btn-outline-light" disabled={!!busy} onClick={() => republish(r.id)}>{busy === r.id ? '…' : 'Neu veröffentlichen'}</button>
+              <button type="button" className="btn btn-sm btn-electric" disabled={!!busy} onClick={() => reanalyze(r.id, r.name)}>Neue Analyse</button>
+            </span>
+            {edit?.id === r.id && (
+              <div style={{ flexBasis: '100%', display: 'grid', gap: 8, paddingTop: 6 }}>
+                {Object.keys(edit.cols).sort().map(k => (
+                  <label key={k} style={{ display: 'grid', gap: 4 }}>
+                    <span style={{ ...small, fontWeight: 600 }} data-no-translate>{k}</span>
+                    <textarea value={edit.cols[k]} onChange={e => setEdit(x => (x ? { ...x, cols: { ...x.cols, [k]: e.target.value } } : x))} style={{ ...input, minHeight: Math.min(220, 40 + 18 * String(edit.cols[k]).split('\n').length) }} />
+                  </label>
+                ))}
+                <p style={{ ...small, margin: 0 }}>Eine Zeile je Punkt, mit «+», «~» oder «–» am Anfang (wie im Analyse-Prompt).</p>
+                <button type="button" className="btn btn-sm btn-electric" style={{ justifySelf: 'start' }} disabled={!!busy} onClick={saveEdit}>{busy === r.id ? 'Wird gespeichert…' : 'Speichern und neu veröffentlichen'}</button>
+              </div>
+            )}
           </div>
         ))}
       </section>

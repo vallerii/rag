@@ -537,6 +537,12 @@ export default function CabinetPage() {
                 </div>
               )}
             </div>
+            {check.report?.reanalysis && !partial && (
+              <div role="status" style={{ ...card, display: 'flex', gap: 14, alignItems: 'flex-start', backgroundColor: '#FFF8EC', border: '1px solid #F1DDB8' }}>
+                <span className="ck-spin" aria-hidden="true" style={{ marginTop: 3, flexShrink: 0 }} />
+                <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0 }}>Wir prüfen Ihr Unternehmen gerade erneut. Den neuen Bericht erhalten Sie per E-Mail; danach sehen Sie im Verlauf, was sich verbessert hat.</p>
+              </div>
+            )}
             {partial && (
               <div role="status" style={{ ...card, display: 'flex', gap: 14, alignItems: 'flex-start', backgroundColor: '#FFF8EC', border: '1px solid #F1DDB8' }}>
                 <span className="ck-spin" aria-hidden="true" style={{ marginTop: 3, flexShrink: 0 }} />
