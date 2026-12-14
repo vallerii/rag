@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dateLocale } from '../i18n'
 import { Logo, StarsRow, useNoindex } from './CheckPage'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, sourceShown, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
+  SOURCE_LABELS, SOURCE_ORDER, sourceShown, upgradeReport, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
   type Appointment, type ClientProject, type CheckRow, type ReportVersion, type ClientOffer, type MyContact, type Manager, type MessageRow, type OrderRow, type QuizLead, type Source,
 } from './data'
 import SourcesEditor from './SourcesEditor'
@@ -189,6 +189,15 @@ export default function CabinetPage() {
     }).then(f => { if (gone) f(); else off = f })
     return () => { gone = true; off?.() }
   }, [loading])
+
+  // Bericht aus einer Analyse, veröffentlicht vor Bericht v2 → einmal neu aufbauen lassen (kommt über watchMyData).
+  const upgraded = useRef(new Set<string>())
+  useEffect(() => {
+    const r = check?.report
+    if (!check || check.status !== 'ready' || r?.source !== 'analysis' || r.v2 || upgraded.current.has(check.id)) return
+    upgraded.current.add(check.id)
+    void upgradeReport(check.id)
+  }, [check])
 
   // Versionen des Berichts (Verlauf, Vergleich mit der vorigen Prüfung)
   const versionsOf = useRef('')

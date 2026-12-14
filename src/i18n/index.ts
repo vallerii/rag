@@ -129,8 +129,60 @@ function lookup(key: string): string | undefined {
   return undefined
 }
 
+// Bericht v2: Hilfen für russische Zahlenformen und die Zusammenfassung (report-v2.js → leadText).
+const RU_FIRMS: Record<string, string> = { drei: 'три другие фирмы', vier: 'четыре другие фирмы', 'fünf': 'пять других фирм', sechs: 'шесть других фирм', sieben: 'семь других фирм', acht: 'восемь других фирм', neun: 'девять других фирм', zehn: 'десять других фирм' }
+function ruPlural(n: number, one: string, few: string, many: string): string {
+  const a = n % 10, b = n % 100
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many
+}
+const ruReviews = (s: string) => { const n = Number(s.replace(/\./g, '')); return `${s} ${ruPlural(n, 'отзыв', 'отзыва', 'отзывов')}` }
+const ruTasks = (n: number) => ruPlural(n, 'задача', 'задачи', 'задач')
+const RU_LEAD: [RegExp, string][] = [
+  [/Ihr Betrieb steht in Google Maps auf Platz (\d+), obwohl Sie mit (\S+) bewertet sind\./g, 'Ваша фирма — на $1-м месте в Google Maps, хотя у вас оценка $2.'],
+  [/Ihr Betrieb steht in Google Maps auf Platz (\d+)\./g, 'Ваша фирма — на $1-м месте в Google Maps.'],
+  [/In Google Maps sind Sie nicht unter den ersten 10\./g, 'В Google Maps вас нет в первой десятке.'],
+  [/Wir haben kein Google-Profil Ihres Unternehmens gefunden\./g, 'Мы не нашли Google-профиль вашей фирмы.'],
+  [/Eine eigene Website haben wir nicht gefunden\./g, 'Своего сайта мы не нашли.'],
+  [/Ihre Website steht in der Google-Suche auf Platz (\d+)\./g, 'Ваш сайт — на $1-м месте в поиске Google.'],
+  [/Ihre Website ist in der Google-Suche nicht unter den ersten 10\./g, 'Вашего сайта нет в первой десятке поиска Google.'],
+  [/ChatGPT nennt Sie nur in (\d+) von (\d+) Antworten\./g, 'ChatGPT называет вас только в $1 из $2 ответов.'],
+  [/ChatGPT nennt Sie in keiner von (\d+) Antworten\./g, 'ChatGPT не называет вас ни в одном из $1 ответов.'],
+]
+const ruLead = (s: string) => RU_LEAD.reduce((t, [re, to]) => t.replace(re, to), s)
+
 // Strings assembled at runtime from template literals.
 const patterns: [RegExp, (m: RegExpMatchArray) => string | undefined][] = [
+  // Kundenbereich, Bericht v2 (ReportV2.tsx, supabase/functions/_shared/report-v2.js): Texte mit Zahlen und Namen.
+  [/^1\. Das sieht ein Kunde, der «(.+)» sucht$/, m => `1. Что видит клиент, который ищет «${m[1]}»`],
+  [/^1\. Das sieht ein Kunde, der Sie sucht$/, () => '1. Что видит клиент, который ищет вас'],
+  [/^Wer «(.+)» sucht, sieht zuerst (\S+) andere Betriebe\.$/, m => `Кто ищет «${m[1]}», сначала видит ${RU_FIRMS[m[2]] ?? `${m[2]} других фирм`}.`],
+  [/^Wer «(.+)» sucht, findet andere Betriebe – aber nicht Sie\.$/, m => `Кто ищет «${m[1]}», находит другие фирмы — но не вас.`],
+  [/^(?:(?:Ihr Betrieb|In Google Maps|Wir haben|Eine eigene|Ihre Website|ChatGPT nennt)[^]*?\.\s?)+$/, m => { const out = ruLead(m[0]); return out === m[0] ? undefined : out }],
+  [/^Ihr Unternehmen – Platz (\d+)$/, m => `Ваша фирма — место ${m[1]}`],
+  [/^Ihre Website – Platz (\d+)$/, m => `Ваш сайт — место ${m[1]}`],
+  [/^([\d.]+) Bewertung(?:en)?$/, m => ruReviews(m[1])],
+  [/^Der Betrieb mit den meisten Bewertungen hat ([\d.]+)(?: – (\d+)-mal so viele wie Sie)?\.$/, m => `У лидера по отзывам — ${ruReviews(m[1])}${m[2] ? ` — в ${m[2]} раз${['2', '3', '4'].includes(m[2]) ? 'а' : ''} больше, чем у вас` : ''}.`],
+  [/^Statt zu Ihnen gehen Kunden hierhin: (.+)\.$/, m => `Вместо вас клиенты попадают сюда: ${m[1].replace('Verzeichnis / Portal', 'справочники / порталы').replace('andere Websites', 'другие сайты')}.`],
+  [/^in dieser Frage; genannt nur in (\d+) von (\d+)$/, m => `в этом вопросе; названа лишь в ${m[1]} из ${m[2]}`],
+  [/^in keiner von (\d+) Fragen$/, m => `ни в одном из ${m[1]} вопросов`],
+  [/^Ihr Unternehmen: in (\d+) von (\d+) Antworten$/, m => `Ваша фирма: в ${m[1]} из ${m[2]} ответов`],
+  [/^(\d+) von (\d+)$/, m => `${m[1]} из ${m[2]}`],
+  [/^Alle (\d+) Fragen an ChatGPT$/, m => `Все ${m[1]} вопроса к ChatGPT`],
+  [/^genannt · Platz (\d+)$/, m => `названа · место ${m[1]}`],
+  [/^(.+) ← Sie$/, m => `${m[1]} ← вы`],
+  [/^3\. Ihr Plan: (\d+) Aufgaben? speziell für Sie$/, m => `3. Ваш план: ${m[1]} ${ruTasks(Number(m[1]))} именно для вас`],
+  [/^Platz (\d+) in Google Maps\.$/, m => `${m[1]}-е место в Google Maps.`],
+  [/^Platz (\d+) in der Google-Suche\.$/, m => `${m[1]}-е место в поиске Google.`],
+  [/^In (\d+) von (\d+) Antworten genannt\.$/, m => `Названа в ${m[1]} из ${m[2]} ответов.`],
+  [/^In keiner von (\d+) Antworten genannt\.$/, m => `Не названа ни в одном из ${m[1]} ответов.`],
+  [/^Frage 1: .+$/, m => m[0].replace(/Frage (\d+): /g, 'Вопрос $1: ').replace(/nicht genannt/g, 'не названа').replace(/Platz (\d+)/g, 'место $1')],
+  [/^Abweichend(?:: (.+))?\.$/, m => `Расхождение${m[1] ? `: ${m[1]}` : ''}.`],
+  [/^([\d.]+) Bewertungen? gegenüber ([\d.]+) bei (.+) \(Platz (\d+)\)\.$/, m => `${ruReviews(m[1])} против ${m[2]} у ${m[3]} (место ${m[4]}).`],
+  [/^(.+) hat ([\d.]+) Bewertungen?\. Die Anzahl ist eines der wichtigsten Signale für Google und für Kunden\.$/, m => `У ${m[1]} — ${ruReviews(m[2])}. Число отзывов — один из главных сигналов для Google и для клиентов.`],
+  [/^(.+) hat ([\d.]+) Bewertungen?\. Kunden vergleichen auch diese Zahl\.$/, m => `У ${m[1]} — ${ruReviews(m[2])}. Клиенты сравнивают и это число.`],
+  [/^Stattdessen zeigt Google (.+)\.$/, m => `Вместо вас Google показывает ${m[1]}.`],
+  [/^In den Antworten werden zuerst (.+) genannt\.$/, m => `В ответах первыми называют ${m[1]}.`],
+  [/^(Gelbe Seiten|Das Örtliche|11880|GoYellow|Cylex|Bing Places|Apple Maps|ProvenExpert|Branchenverzeichnis): (.+)$/, m => `${m[1] === 'Branchenverzeichnis' ? 'Отраслевой справочник' : m[1]}: ${m[2] === 'Kein Eintrag.' ? 'записи нет.' : m[2] === 'Eintrag stimmt.' ? 'запись верна.' : m[2].replace(/^Abweichend/, 'расхождение')}`],
   [/^(.+) — einfach erklärt \| OrtsFuchs Glossar$/, m => { const t = dict.get(m[1]); return t === undefined ? undefined : `${t} — простыми словами | OrtsFuchs Глоссарий` }],
   [/^(.+) \| OrtsFuchs Ratgeber$/, m => { const t = dict.get(m[1]); return t === undefined ? undefined : `${t} | OrtsFuchs Гид` }],
   [/^(.+) \| OrtsFuchs$/, m => { const t = dict.get(m[1]); return t === undefined ? undefined : `${t} | OrtsFuchs` }],

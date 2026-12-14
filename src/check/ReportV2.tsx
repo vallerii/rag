@@ -46,7 +46,7 @@ function Pane({ title, bubble, rows, list, label, you, note }: { title: string; 
       {rows?.map((r, i) => (
         <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <Pin n={r.pin} />
-          <div style={{ fontSize: 14, lineHeight: 1.4 }}><b>{r.title}</b>{(r.rating != null || r.sub) && <div style={muted}>{r.rating != null && <>{rating(r.rating)} <Stars r={r.rating} /> · </>}{r.sub}</div>}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.4 }}><b>{r.title}</b>{(r.rating != null || r.sub) && <div style={muted}>{r.rating != null && <>{rating(r.rating)} <Stars r={r.rating} /> · </>}<span>{r.sub}</span></div>}</div>
         </div>
       ))}
       <div style={{ flex: 1 }} />
@@ -125,8 +125,8 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead><tr><th style={th}>Platz</th><th style={th}>Betrieb</th><th style={th}>Bewertung</th><th style={th}>Bewertungen</th>{v.aiNames.length > 0 && <th style={th}>ChatGPT nennt</th>}</tr></thead>
               <tbody>
-                {comps.slice(0, 3).map((c, i) => <tr key={c.name}><td style={td}>{c.rank ?? i + 1}</td><td style={td}>{c.name}</td><td style={td}>{rating(c.rating)} ★</td><td style={td}>{c.reviews.toLocaleString(dateLocale())}</td>{v.aiNames.length > 0 && <td style={td}>{aiCount(c.name)} von {v.aiNames.length}</td>}</tr>)}
-                <tr style={{ backgroundColor: '#FFFBF7', fontWeight: 700 }}><td style={td}>{v.noProfile ? '—' : maps?.rank ?? '—'}</td><td style={td}>Ihr Unternehmen</td><td style={td}>{you?.rating != null ? `${rating(you.rating)} ★` : '—'}</td><td style={td}>{yr ?? '—'}</td>{v.aiNames.length > 0 && <td style={td}>{named} von {asked}</td>}</tr>
+                {comps.slice(0, 3).map((c, i) => <tr key={c.name}><td style={td}>{c.rank ?? i + 1}</td><td style={td}>{c.name}</td><td style={td}>{rating(c.rating)} ★</td><td style={td}>{c.reviews.toLocaleString(dateLocale())}</td>{v.aiNames.length > 0 && <td style={td}>{`${aiCount(c.name)} von ${v.aiNames.length}`}</td>}</tr>)}
+                <tr style={{ backgroundColor: '#FFFBF7', fontWeight: 700 }}><td style={td}>{v.noProfile ? '—' : maps?.rank ?? '—'}</td><td style={td}>Ihr Unternehmen</td><td style={td}>{you?.rating != null ? `${rating(you.rating)} ★` : '—'}</td><td style={td}>{yr ?? '—'}</td>{v.aiNames.length > 0 && <td style={td}>{`${named} von ${asked}`}</td>}</tr>
               </tbody>
             </table>
           </div>
@@ -135,14 +135,14 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
 
       {v.aiNames.length > 0 && (
         <div style={card}>
-          <p style={{ fontWeight: 700, fontSize: 17, margin: '0 0 4px' }}>Alle {v.aiNames.length} Fragen an ChatGPT</p>
+          <p style={{ fontWeight: 700, fontSize: 17, margin: '0 0 4px' }}>{`Alle ${v.aiNames.length} Fragen an ChatGPT`}</p>
           <p style={sub}>Jede Frage in einem neuen Chat, ohne Anmeldung – so fragen Ihre Kunden.</p>
           <div className="cab-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
             {v.aiNames.map((a, i) => { const ans = answers[i]; return (
               <div key={a.question} style={{ border: '1px solid var(--line-soft)', borderRadius: 16, padding: 16 }}>
                 <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 8px' }}>«{a.question}»</p>
-                <ol style={{ margin: '0 0 10px', paddingLeft: 22, fontSize: 14, lineHeight: 1.6 }}>{a.names.map((n, k) => <li key={n} style={{ fontWeight: ans?.named && ans.rank === k + 1 ? 700 : 400 }}>{n}{ans?.named && ans.rank === k + 1 ? ' ← Sie' : ''}</li>)}</ol>
-                {ans?.named ? <span style={{ ...muted }}>genannt · Platz {ans.rank}</span> : <span style={{ fontSize: 13, fontWeight: 700, color: '#A21C22' }}>nicht genannt</span>}
+                <ol style={{ margin: '0 0 10px', paddingLeft: 22, fontSize: 14, lineHeight: 1.6 }}>{a.names.map((n, k) => <li key={n} style={{ fontWeight: ans?.named && ans.rank === k + 1 ? 700 : 400 }}>{ans?.named && ans.rank === k + 1 ? `${n} ← Sie` : n}</li>)}</ol>
+                {ans?.named ? <span style={{ ...muted }}>{`genannt · Platz ${ans.rank}`}</span> : <span style={{ fontSize: 13, fontWeight: 700, color: '#A21C22' }}>nicht genannt</span>}
               </div>
             ) })}
           </div>
@@ -188,7 +188,7 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
       {/* 3 — Plan */}
       {v.plan.length > 0 && (
         <div style={card}>
-          <h2 className="display" style={h2}>3. Ihr Plan: {v.plan.length} Aufgabe{v.plan.length === 1 ? '' : 'n'} speziell für Sie</h2>
+          <h2 className="display" style={h2}>{`3. Ihr Plan: ${v.plan.length} Aufgabe${v.plan.length === 1 ? '' : 'n'} speziell für Sie`}</h2>
           <p style={sub}>Aus den Ergebnissen der Prüfung, in sinnvoller Reihenfolge: zuerst, was am schnellsten wirkt.</p>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>

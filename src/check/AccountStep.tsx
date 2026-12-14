@@ -37,6 +37,8 @@ function GoogleG() {
   )
 }
 
+const GOOGLE_RETURN = 'rag.googleReturn'
+
 export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBack, googleNext, onBeforeGoogle, compact }: {
   submitLabel: string
   /** Text des Knopfs, wenn schon angemeldet (Standard: submitLabel) */
@@ -64,7 +66,21 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  useEffect(() => { currentUser().then(u => { setUser(u); setChecked(true) }) }, [])
+  // Rückkehr von Google: der Kunde hat sich gerade dafür entschieden → ohne zweiten Klick weiter in den Kundenbereich.
+  useEffect(() => {
+    currentUser().then(async u => {
+      setUser(u)
+      let back = false
+      try { back = sessionStorage.getItem(GOOGLE_RETURN) === '1'; sessionStorage.removeItem(GOOGLE_RETURN) } catch { /* ignore */ }
+      setChecked(true)
+      if (u && back) {
+        setBusy(true)
+        const err = await onAuthed(u, { name: ((u.user_metadata?.name ?? u.user_metadata?.full_name) as string | undefined) ?? '', phone: (u.user_metadata?.phone as string | undefined) ?? '', email: u.email ?? '', okEmail: true, okPhone: false })
+        if (err) { setError(err); setBusy(false) }
+      }
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const switchTo = (m: Mode) => { setMode(m); setError(''); setNotice('') }
 
@@ -110,13 +126,14 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
     if (!googleNext || busy) return
     setError(''); setNotice('')
     onBeforeGoogle?.()
+    try { sessionStorage.setItem(GOOGLE_RETURN, '1') } catch { /* ignore: dann wie bisher mit Knopf */ }
     const err = await signInWithGoogle(googleNext)
     if (err) setError(authErrorText(err))
   }
 
   const logoutHere = async () => { await signOut(); setUser(null) }
 
-  if (!checked) return <p style={{ fontSize: 14.5, color: 'var(--muted)' }}>…</p>
+  if (!checked || (busy && user && !error)) return <p style={{ fontSize: 14.5, color: 'var(--muted)' }}>{checked ? 'Ihr Kundenbereich wird geöffnet…' : '…'}</p>
 
   return (
     <form onSubmit={submit}>

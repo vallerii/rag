@@ -380,6 +380,17 @@ export async function runAudit(checkId: string): Promise<void> {
   }).catch(() => undefined)
 }
 
+/** Älteren Bericht (vor Bericht v2) neu aufbauen lassen; die neue Fassung kommt über watchMyData. */
+export async function upgradeReport(checkId: string): Promise<void> {
+  if (!PROXY) return
+  const { data } = await (await getSupabase()).auth.getSession()
+  const token = data.session?.access_token
+  if (!token) return
+  await fetch(`${PROXY}/analysis-lookup`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ checkId, upgrade: true }),
+  }).catch(() => undefined)
+}
+
 /**
  * Wie runAudit, wartet aber auf das Ergebnis (höchstens 45 s). Mit fertiger Analyse aus der Lead-Tabelle
  * veröffentlicht der Server dabei den Bericht («analysis»), ohne Google-Abfragen. Fehler/Zeitüberschreitung → null.

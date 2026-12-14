@@ -9,6 +9,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { bestMatch, clientColumns, hasAnalysis, keysOfPlace, keysOfRow, rowDate, sameCompany, type Candidate } from './leadkey.ts'
 import { parseServiceAccount, readTab, SheetError, type Tab } from './sheets.ts'
 import { analysisReport } from './analysis-report.ts'
+import { publicFromBelege, queryFromBelege } from './report-v2.js'
 
 export type LookupCheck = { id: string; place_id: string | null; place: Record<string, unknown> | null; analysis_status: string }
 export type LookupResult = { status: 'done' | 'pending' | 'retry'; source?: 'check' | 'sheet'; detail?: string; published?: boolean }
@@ -29,6 +30,30 @@ export async function publishAnalysis(db: Db, checkId: string): Promise<boolean>
   if (!Object.keys(report.channels).length) return false
   // Analyse von Grok / manuell kommt später als der Kunde → E-Mail «Ihre vollständige Analyse ist fertig».
   const { data, error } = await db.rpc('publish_system_report', { p_check: checkId, p_report: report, p_notify: ['grok', 'manual'].includes(c.analysis_source) })
+  if (error) throw error
+  return data === true
+}
+
+/** Bericht v2 für einen schon veröffentlichten System-Bericht nachziehen (älter als report.v2).
+ *  Ergänzt die öffentlichen Angaben aus den Belegen (KI-Nennungen, Google-Treffer, Suchbegriff) und ersetzt den Bericht
+ *  über republish_system_report (supabase/report-v2.sql) — Berichte des Teams bleiben, wie sie sind. */
+export async function upgradeReport(db: Db, checkId: string): Promise<boolean> {
+  const { data: c } = await db.from('checks').select('analysis, analysis_at, analysis_status, status, report, place').eq('id', checkId).maybeSingle()
+  const rep = c?.report as { source?: string; v2?: unknown } | null
+  if (!c || c.analysis_status !== 'done' || c.status !== 'ready' || rep?.source !== 'analysis' || rep.v2) return false
+  const columns = { ...((c.analysis as { columns?: Record<string, string> } | null)?.columns ?? {}) }
+  const { data: priv } = await db.from('check_analysis_private').select('row').eq('check_id', checkId).maybeSingle()
+  const belege = Object.entries((priv?.row ?? {}) as Record<string, unknown>).find(([h]) => /^belege$/i.test(h.trim()))?.[1]
+  if (belege) {
+    Object.assign(columns, publicFromBelege(belege))
+    if (!Object.keys(columns).some(h => /^suchbegriff$/i.test(h.trim()))) { const q = queryFromBelege(belege); if (q) columns['Suchbegriff'] = q }
+    await db.from('checks').update({ analysis: { ...(c.analysis as object ?? {}), columns } }).eq('id', checkId)
+  }
+  const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean; website?: string | null }
+  const company = { name: String(place.name ?? ''), rating: place.manual ? null : place.rating ?? null, reviews: place.manual ? 0 : Number(place.reviews ?? 0), website: String(place.website ?? '') }
+  const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null, new Date(), company)
+  if (!Object.keys(report.channels).length) return false
+  const { data, error } = await db.rpc('republish_system_report', { p_check: checkId, p_report: report })
   if (error) throw error
   return data === true
 }
