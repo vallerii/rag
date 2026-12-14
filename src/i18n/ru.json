@@ -3088,5 +3088,10 @@
   "nicht geprüft": "не проверено",
   "Grundlage sind öffentlich sichtbare Angaben (Google-Unternehmensprofil, Google-Suche und Google Maps, Ihre Website, Social-Media-Profile, Antworten von KI-Assistenten). Die Punkte je Bereich ergeben sich aus dem Anteil der erfüllten Prüfpunkte; bei der KI-Suche zählt zu 70 % die Nennung in KI-Antworten, bei der Website zu 30 % der Platz in der Google-Suche (Platz 1–3 voll, 4–10 halb). Die Gesamtbewertung ist der Durchschnitt der Bereiche.": "Основа — открытые данные (Google-профиль, поиск Google и Google Maps, ваш сайт, профили в соцсетях, ответы ИИ-ассистентов). Баллы области — доля выполненных пунктов; в ИИ-поиске на 70 % учитывается упоминание в ответах ИИ, для сайта на 30 % — место в поиске Google (места 1–3 полностью, 4–10 наполовину). Общая оценка — среднее по областям.",
   "Nach jeder Arbeitsphase prüfen wir erneut, so sehen Sie, was sich verbessert hat.": "После каждого этапа работ мы проверяем заново — так видно, что улучшилось.",
-  "Ihr Plan: 1 Aufgabe speziell für Sie": "Ваш план: 1 задача именно для вас"
+  "Ihr Plan: 1 Aufgabe speziell für Sie": "Ваш план: 1 задача именно для вас",
+  "Wird gerade geprüft – kommt mit der vollständigen Analyse.": "Проверяем — будет в полном анализе.",
+  "3. Ihr Plan": "3. Ваш план",
+  "Ihren persönlichen Plan erstellen wir mit der vollständigen Analyse.": "Ваш личный план мы составим вместе с полным анализом.",
+  "wird geprüft": "проверяется",
+  "Das sind die ersten Ergebnisse der automatischen Prüfung. Die vollständige Analyse mit KI-Suche, Verzeichnissen und Ihrem Plan erhalten Sie per E-Mail bis": "Это первые результаты автопроверки. Полный анализ с ИИ-поиском, справочниками и планом придёт на почту до"
 }

@@ -384,3 +384,17 @@ export function buildReport({ sections, ranks, columns, company = {}, query = ''
     checklist: list, plan: tasks, more: Math.max(total - shown, 0), aiDistinct: distinctAiNames(aiNames, company.name),
   }
 }
+
+// ── Teilbericht der Autoprüfung (noch keine Analyse): gleiche Form wie Bericht v2, nur Erstdaten ─────
+/** channels: {maps, search, social} mit points [['ok'|'warn'|'bad', text]] (audit.ts); rank: Platz in Google Maps oder null.
+ *  Ohne Plan, ohne KI-Nennungen — das liefert erst die vollständige Analyse. */
+export function partialReportV2({ channels = {}, query = '', rank = null, noProfile = false, noSite = false, rating = null }) {
+  const rows = ch => (ch?.points ?? []).map(([m, text]) => ({ id: 'x', label: '', mark: m === 'warn' ? 'partial' : m, text, why: null }))
+  const ranks = { maps: noProfile ? null : rank ? { rank } : { rank: null, beyond: 10 }, search: null, ai: null }
+  const head = { query, ranks, rating, noProfile, noSite }
+  return {
+    query, headline: headline(head), lead: leadText(head), noProfile, noSite, aiNames: [], searchTop: [],
+    checklist: { maps: rows(channels.maps), website: rows(channels.search), social: rows(channels.social), ai: [] },
+    plan: [],
+  }
+}

@@ -61,7 +61,7 @@ function Pane({ title, bubble, rows, list, label, you, note }: { title: string; 
       ))}
       <div style={{ flex: 1 }} />
       {you && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: you.ok ? '1.5px solid #9BCFAE' : '1.5px dashed var(--ink)', borderRadius: 4, padding: '10px 12px', backgroundColor: you.ok ? '#F3FBF6' : '#FFFBF7' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: you.ok ? '1.5px solid #9BCFAE' : '1.5px dashed var(--ink)', borderRadius: 0, padding: '10px 12px', backgroundColor: you.ok ? '#F3FBF6' : '#FFFBF7' }}>
           <Pin n={you.pin} dark={false} />
           <div style={{ fontSize: 14, lineHeight: 1.4 }}><b>{you.title}</b>{(you.sub || you.rating != null) && <div style={muted}>{you.rating != null && <>{rating(you.rating)} <Stars r={you.rating} /> · </>}{you.sub}</div>}</div>
         </div>
@@ -71,10 +71,24 @@ function Pane({ title, bubble, rows, list, label, you, note }: { title: string; 
   )
 }
 
+/** Teilbericht: Bereich, den erst die vollständige Analyse liefert. */
+function PendingPane({ title, text }: { title: string; text: string }) {
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--muted)', margin: 0 }}>{title}</p>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, border: '1.5px dashed #B9B3AA', padding: '16px 14px', color: 'var(--muted)', fontSize: 14, lineHeight: 1.5 }}>
+        <span className="ck-spin" aria-hidden="true" style={{ flexShrink: 0 }} /><span>{text}</span>
+      </div>
+    </div>
+  )
+}
+const PENDING = 'Wird gerade geprüft – kommt mit der vollständigen Analyse.'
+
 export function hasReportV2(r: Report | null | undefined): boolean { return !!r?.v2?.checklist }
 
 export function ReportV2({ report, booking, onWrite }: { report: Report; booking: string | null; onWrite: () => void }) {
   const v = report.v2!
+  const pending = !!report.partial
   const q = v.query
   const comps = report.competitors?.list ?? []
   const you = report.competitors?.you
@@ -100,13 +114,13 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
   const p = pick as { i: number; named: boolean } | null
   const named = answers.filter(a => a.named).length, asked = report.ai?.asked ?? answers.length
   const aiYou: You | undefined = report.ai ? (named
-    ? { pin: '×', title: p && !p.named ? 'Ihr Unternehmen: nicht genannt' : `Ihr Unternehmen: in ${named} von ${asked} Antworten`, sub: p && !p.named ? `in dieser Frage; genannt nur in ${named} von ${asked}` : 'genannt' }
-    : { pin: '×', title: 'Ihr Unternehmen: nicht genannt', sub: `in keiner von ${asked} Fragen` }) : undefined
+    ? { pin: '✗', title: p && !p.named ? 'Ihr Unternehmen: nicht genannt' : `Ihr Unternehmen: in ${named} von ${asked} Antworten`, sub: p && !p.named ? `in dieser Frage; genannt nur in ${named} von ${asked}` : 'genannt' }
+    : { pin: '✗', title: 'Ihr Unternehmen: nicht genannt', sub: `in keiner von ${asked} Fragen` }) : undefined
   // Social Media
   const sp = report.channels?.social?.points ?? []
-  const none = sp.some(([m, t]) => m === 'bad' && /kein (?:instagram|facebook)/i.test(t)) && !sp.some(([m]) => m === 'ok')
-  const socialYou: You | undefined = sp.length ? (none ? { pin: '×', title: 'Sie sind nicht in Social Media', sub: 'Kunden sehen keine Fotos Ihrer Arbeiten' }
-    : sp.some(([m]) => m !== 'ok') ? { pin: '×', title: 'Profil mit Lücken', sub: sp.find(([m]) => m !== 'ok')![1].replace(/\.$/, '') }
+  const none = sp.some(([m, t]) => m === 'bad' && /kein (?:instagram|facebook)|keine social-media-profile/i.test(t)) && !sp.some(([m]) => m === 'ok')
+  const socialYou: You | undefined = sp.length ? (none ? { pin: '✗', title: 'Sie sind nicht in Social Media', sub: 'Kunden sehen keine Fotos Ihrer Arbeiten' }
+    : sp.some(([m]) => m !== 'ok') ? { pin: '✗', title: 'Profil mit Lücken', sub: sp.find(([m]) => m !== 'ok')![1].replace(/\.$/, '') }
     : { pin: '✓', title: 'Sie sind in Social Media vertreten', sub: 'ein starker Kanal', ok: true }) : undefined
 
   const aiCount = (name: string) => { const k = name.toLowerCase().split(/\s+/).find(w => w.length > 3 && !/^(?:gmbh|elektro|bedachungen|maler|sanitär|heizung|meisterbetrieb)$/.test(w)) ?? name.toLowerCase(); return v.aiNames.filter(a => a.names.some(n => n.toLowerCase().includes(k))).length }
@@ -120,7 +134,7 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
             <p style={{ fontWeight: 700, fontSize: 14.5, margin: '0 0 6px' }}>{AREA[key]}</p>
             <p className="display" style={{ fontSize: 30, lineHeight: 1, margin: '0 0 10px' }}>{ch?.score ?? '—'}<span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500, letterSpacing: 0 }}> / 100</span></p>
             <div style={{ height: 8, backgroundColor: '#E7E3DC' }}><div style={{ width: `${ch?.score ?? 0}%`, height: '100%', backgroundColor: 'var(--ink)' }} /></div>
-            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 0' }}>{gradeWord(ch?.score, ch?.points.length ?? 0)}</p>
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 0' }}>{pending && !ch ? 'wird geprüft' : gradeWord(ch?.score, ch?.points.length ?? 0)}</p>
           </div>
         ) })}
       </div>
@@ -133,7 +147,9 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
       <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>{q ? `1. Das sieht ein Kunde, der «${q}» sucht` : '1. Das sieht ein Kunde, der Sie sucht'}</h2>
       <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
         <Pane title="GOOGLE MAPS" bubble={['Suche: ', q]} rows={comps.slice(0, 3).map((c, i) => ({ pin: String(c.rank ?? i + 1), title: c.name, rating: c.rating, sub: bew(c.reviews) }))} you={mapsYou} note={mapsNote} />
-        <Pane title="GOOGLE-SUCHE" bubble={['Suche: ', q]} rows={v.searchTop.map((d, i) => ({ pin: String(i + 1), title: d, sub: kind(d) }))} you={searchYou} note={searchNote} />
+        {pending && !searchYou && !v.searchTop.length ? <PendingPane title="GOOGLE-SUCHE" text={PENDING} />
+          : <Pane title="GOOGLE-SUCHE" bubble={['Suche: ', q]} rows={v.searchTop.map((d, i) => ({ pin: String(i + 1), title: d, sub: kind(d) }))} you={searchYou} note={searchNote} />}
+        {pending && !aiYou && !v.aiNames.length && <PendingPane title="KI-SUCHE · CHATGPT" text={PENDING} />}
         {(v.aiNames.length > 0 || aiYou) && <Pane title="KI-SUCHE · CHATGPT" bubble={p ? ['Frage: ', `«${v.aiNames[p.i].question}»`] : answers[0] ? ['Frage: ', `«${answers[0].question}»`] : undefined} label={p ? 'ChatGPT empfiehlt:' : undefined} list={p ? v.aiNames[p.i].names : undefined} you={aiYou} />}
         {sp.length > 0 && <Pane title="SOCIAL MEDIA" bubble={['Suche: ', 'Instagram und Facebook']} rows={sp.slice(0, 3).map(([, t]) => ({ pin: /instagram/i.test(t) && !/facebook/i.test(t) ? 'IG' : /facebook/i.test(t) && !/instagram/i.test(t) ? 'FB' : 'S', title: t.replace(/\.$/, '') }))} you={socialYou} />}
       </div>
@@ -185,12 +201,17 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
                 <div key={r.id + i} style={{ display: 'grid', gridTemplateColumns: '134px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
                   <div><Tag m={r.mark} /></div>
                   <div style={{ fontSize: 14, lineHeight: 1.5 }}>
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{r.label}</div>
+                    {r.label && <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{r.label}</div>}
                     <div style={{ fontWeight: r.mark === 'bad' ? 600 : 400 }}>{r.text}</div>
                     {r.why && <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{r.why}</div>}
                   </div>
                 </div>
               ))}
+              {pending && !rows.length && (
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 0', borderTop: '1px solid var(--line-soft)', color: 'var(--muted)', fontSize: 14 }}>
+                  <span className="ck-spin" aria-hidden="true" /><span>{PENDING}</span>
+                </div>
+              )}
               {open.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: '134px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
                   <div><Tag m="open" /></div>
@@ -205,7 +226,12 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
         })}
       </div>
 
-      {v.plan.length > 0 && <PlanCard plan={v.plan} numbered />}
+      {v.plan.length > 0 ? <PlanCard plan={v.plan} numbered /> : pending && (
+        <div style={card}>
+          <h2 className="display" style={h2}>3. Ihr Plan</h2>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'var(--muted)', fontSize: 14.5 }}><span className="ck-spin" aria-hidden="true" /><span>Ihren persönlichen Plan erstellen wir mit der vollständigen Analyse.</span></div>
+        </div>
+      )}
       <ConsultCta booking={booking} onWrite={onWrite} />
     </div>
   )

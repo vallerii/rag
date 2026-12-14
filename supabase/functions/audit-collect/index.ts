@@ -7,6 +7,7 @@
 // Kunde: einmal nach der Bestätigung. Team: «Daten neu sammeln» (force) — auch nach der Veröffentlichung,
 // um Fortschritt zu zeigen; der veröffentlichte Bericht bleibt, bis das Team eine neue Version freigibt.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { partialReportV2 } from '../_shared/report-v2.js'
 import { handler, json, placesKey } from '../_shared/http.ts'
 import { competitors, defaultQuery, onlyDE, placeRaw, sameCompany, searchPlaces, toPlace, type GPlace } from '../_shared/google.ts'
 import { scanSite, type Source } from '../_shared/site.ts'
@@ -159,7 +160,13 @@ Deno.serve(handler(10, async (req, body) => {
   // Die vollständige Analyse (Grok / manuell) ersetzt ihn später als neue Version.
   if (check.status !== 'ready' && ['pending', 'lookup', 'in_progress'].includes(check.analysis_status)) {
     const now = new Date().toISOString()
-    const { data: shown, error: pubErr } = await db.rpc('publish_partial_report', { p_check: check.id, p_report: { ...report, collected_at: now, published_at: now } })
+    // Gleiche Form wie der vollständige Bericht (report.v2): Erstdaten, ohne Plan und KI-Suche.
+    const list = (comp?.list ?? []).map((c, i) => ({ name: c.name, rating: c.rating, reviews: c.reviews, rank: i + 1, id: c.id })).filter(c => c.id !== place.id).slice(0, 3).map(({ id: _id, ...c }) => c)
+    const rating = noProfile ? null : (place.rating ?? null), reviews = noProfile ? 0 : (place.userRatingCount ?? 0)
+    const competitors = comp ? { query: comp.query, rank: noProfile ? null : comp.rank, ...(noProfile ? { noProfile: true } : comp.rank ? {} : { beyond: 10 }), you: { name: place.displayName?.text ?? '', rating, reviews, rank: comp.rank }, list } : undefined
+    const v2 = partialReportV2({ channels: report.channels, query: comp?.query ?? keywords[0] ?? '', rank: comp?.rank ?? null, noProfile, noSite: !website, rating })
+    const positions = { query: comp?.query ?? keywords[0] ?? '', maps: noProfile ? { rank: null, none: 'profile' } : comp ? (comp.rank ? { rank: comp.rank } : { rank: null, beyond: 10 }) : null, search: null }
+    const { data: shown, error: pubErr } = await db.rpc('publish_partial_report', { p_check: check.id, p_report: { ...report, competitors, positions, v2, collected_at: now, published_at: now } })
     if (pubErr) console.error('publish_partial_report', pubErr)
     if (shown) return json(req, { status: 'partial', pagespeed: speed?.score ?? null })
   }

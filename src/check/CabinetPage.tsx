@@ -11,7 +11,7 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
-import { ConsultCta, PlanCard, ReportV2, hasReportV2 } from './ReportV2'
+import { ReportV2, hasReportV2 } from './ReportV2'
 import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
 import { CompanySwitcher, RecommendedCard, NextStepCard, OfferPanel, bookingLink, type NextStep } from './CabinetExtras'
@@ -32,7 +32,8 @@ function allSources(list: Source[] | null | undefined): Source[] {
 // im Table Editor ein (checks.report, status = 'ready'); bis dahin gibt es einen Beispielbericht zum Ansehen.
 
 type Tab = 'overview' | 'ergebnis' | 'offer' | 'report' | 'company' | 'termine' | 'messages' | 'konto'
-const TABS: [Tab, string][] = [['overview', 'Übersicht'], ['ergebnis', 'Ergebnis'], ['offer', 'Angebot'], ['report', 'Bericht'], ['company', 'Unternehmen'], ['termine', 'Termine'], ['messages', 'Nachrichten'], ['konto', 'Konto']]
+// «Bericht» ist Teil der Übersicht (Bericht v2 steht direkt auf der ersten Seite); #report führt dorthin.
+const TABS: [Tab, string][] = [['overview', 'Übersicht'], ['ergebnis', 'Ergebnis'], ['offer', 'Angebot'], ['company', 'Unternehmen'], ['termine', 'Termine'], ['messages', 'Nachrichten'], ['konto', 'Konto']]
 
 type Mark = 'ok' | 'warn' | 'bad'
 type ChanKey = 'ai' | 'maps' | 'search' | 'social'
@@ -331,16 +332,14 @@ export default function CabinetPage() {
     : nextAppt ? { title: 'Ihr nächster Termin', text: <><strong style={{ color: 'var(--ink)' }}>{fmtWhen(nextAppt.starts_at)}</strong> · {nextAppt.title}</>, links: [nextAppt.location && /^https?:\/\//.test(nextAppt.location) ? { label: 'Zum Videogespräch', href: nextAppt.location } : { label: 'Termine ansehen', onClick: () => setTab('termine') }] }
     : offer?.status === 'accepted' ? { title: 'Wir bereiten den Start vor', text: 'Danke für Ihre Zusage. Ihr Ansprechpartner meldet sich mit den nächsten Schritten und den Unterlagen, die wir von Ihnen brauchen.', links: [chat] }
     : scratch && !offer ? { title: 'Erstgespräch vereinbaren', text: 'Sie starten bei null, dafür brauchen wir keine Analyse. Wählen Sie einen Termin: Wir besprechen, womit Sie anfangen und was es kostet.', links: [...(book ? [{ label: 'Termin wählen', href: book }] : []), chat] }
-    : check && partial ? { title: 'Erste Ergebnisse sind da', text: 'Ihre vollständige Analyse ist in Arbeit. Sie erhalten sie innerhalb von 24 Stunden per E-Mail.', links: [{ label: 'Ergebnisse ansehen', onClick: () => setTab('report') }, chat] }
-    : check && ready && !assigned ? { title: 'Ihr Bericht ist fertig', text: 'Ihre Ergebnisse und Empfehlungen finden Sie im Bericht. Fragen beantworten wir gern im Chat.', links: [{ label: 'Bericht ansehen', onClick: () => setTab('report') }, chat] }
+    // Bericht fertig oder Teilbericht: der Bericht steht direkt darunter, keine eigene Karte.
+    : check && ready ? null
     : !assigned && check ? { title: 'Ihre Prüfung läuft', text: 'Erste Ergebnisse sehen Sie hier in etwa einer Minute. Den vollständigen Bericht erhalten Sie innerhalb von 24 Stunden per E-Mail.', links: [] }
     : !assigned ? { title: 'Ihre Anfrage ist eingegangen', text: 'Ihr persönlicher Ansprechpartner übernimmt sie in der Regel innerhalb von 1 Werktag. Fragen können Sie uns schon jetzt im Chat stellen.', links: [chat] }
     : check && !ready ? { title: 'Ihr Bericht entsteht', text: 'Wir prüfen Google Maps, Website, KI-Suche und Social Media. Den vollständigen Bericht erhalten Sie innerhalb von 24 Stunden per E-Mail.', links: [] }
-    : check ? { title: 'Ihr Bericht ist fertig', text: rec ? <>Unsere Empfehlung: <strong style={{ color: 'var(--ink)' }}>{rec.name}</strong>. <span>Vereinbaren Sie einen Termin mit Ihrem Ansprechpartner, wir besprechen den Bericht in einem kurzen Gespräch.</span></> : 'Vereinbaren Sie einen Termin mit Ihrem Ansprechpartner, in 20 Minuten gehen wir die Ergebnisse durch.', links: [{ label: 'Bericht ansehen', onClick: () => setTab('report') }, ...(book ? [{ label: 'Termin wählen', href: book }] : [chat])] }
+    : check ? { title: 'Ihr Bericht ist fertig', text: rec ? <>Unsere Empfehlung: <strong style={{ color: 'var(--ink)' }}>{rec.name}</strong>. <span>Vereinbaren Sie einen Termin mit Ihrem Ansprechpartner, wir besprechen den Bericht in einem kurzen Gespräch.</span></> : 'Vereinbaren Sie einen Termin mit Ihrem Ansprechpartner, in 20 Minuten gehen wir die Ergebnisse durch.', links: [{ label: 'Bericht ansehen', onClick: () => setTab('overview') }, ...(book ? [{ label: 'Termin wählen', href: book }] : [chat])] }
     : { title: 'Erstgespräch vereinbaren', text: 'Ihr Ansprechpartner hat Ihre Anfrage übernommen. Vereinbaren Sie einen Termin, wir besprechen Ihre Ziele und den Ablauf.', links: [chat] }
 
-  // Fortschritt für Kunden: nur drei Etappen, ohne interne Schritte (Zuteilung, Zuständigkeiten).
-  const progressStages: string[] = ['Anfrage eingegangen', 'Analyse läuft', 'Bericht']
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)' }}>
@@ -432,23 +431,6 @@ export default function CabinetPage() {
           <style>{`@keyframes cab-skel { 0%, 100% { opacity: 0.45 } 50% { opacity: 1 } } .cab-skel { animation: cab-skel 1.6s ease-in-out infinite; background-color: #E4E1DB; border-radius: 6px; } @media (prefers-reduced-motion: reduce) { .cab-skel { animation: none; } }`}</style>
           <div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
-            {check && !scratch && (
-              <div style={{ ...card, padding: 'clamp(18px, 2.4vw, 24px)' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-                  {progressStages.map((label, i) => {
-                    const done = i === 0 || (i === 1 && ready) || (i === 2 && ready)
-                    const active = i === 1 && !ready
-                    const lit = done || active
-                    return (
-                      <div key={label}>
-                        <div style={{ height: 6, borderRadius: 3, backgroundColor: lit ? 'var(--electric)' : '#F0EEEA', opacity: active ? 0.45 : 1 }} />
-                        <p style={{ margin: '10px 0 0', fontSize: 14, fontWeight: lit ? 600 : 500, color: lit ? 'var(--ink)' : 'var(--muted)' }}>{label}</p>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
             {!confirmed && (
           <section aria-labelledby="confirm-title" style={{ ...card, borderLeft: '4px solid var(--electric)', padding: 'clamp(22px, 3vw, 32px)' }}>
             <h2 id="confirm-title" className="display" style={{ fontSize: 'clamp(22px, 2.4vw, 30px)', lineHeight: 1.15, margin: '0 0 10px' }}>Sind das Ihre Website und Profile?</h2>
@@ -477,7 +459,7 @@ export default function CabinetPage() {
               defaults={{ company: place?.name ?? '', phone: contact.phone, website: check?.sources.find(x => x.key === 'website')?.value ?? '', city: place?.city ?? '', industry: place?.category ?? '' }} />
           </div>
             )}
-            {check && !scratch && (
+            {check && !scratch && !scored && (
               <div style={{ ...card, backgroundColor: 'var(--electric)', color: '#fff', border: 'none' }}>
                 <Eyebrow color="rgba(255,255,255,0.7)">Sichtbarkeit gesamt</Eyebrow>
                 <p className="display" style={{ fontSize: 'clamp(64px, 8vw, 96px)', lineHeight: 0.95, margin: '6px 0 4px' }}>
@@ -490,7 +472,7 @@ export default function CabinetPage() {
                 </p>
               </div>
             )}
-            {check && !scratch && (
+            {check && !scratch && !scored && (
             <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
               {chans.map((c, i) => (
                 <div key={c.key} style={{ ...card, display: 'flex', flexDirection: 'column' }}>
@@ -510,21 +492,13 @@ export default function CabinetPage() {
               ))}
             </div>
             )}
-            {scored && check && hasReportV2(check.report) ? (
-              // Bericht v2: in der Übersicht der persönliche Plan und die Einladung zur Beratung (wie im Bericht).
-              <>
-                {check.report!.v2!.plan.length > 0 && <PlanCard plan={check.report!.v2!.plan} />}
-                <ConsultCta booking={book} onWrite={write} />
-              </>
-            ) : scored && recs.length > 0 ? (
-              <RecommendationsCard recs={recs} />
-            ) : check && !scored && !scratch ? (
+            {check && !scored && !scratch && (
               <div style={card}>
                 <p style={{ fontWeight: 700, fontSize: 16, margin: '0 0 6px' }}>Was wir zuerst empfehlen</p>
                 <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--muted)', margin: 0 }}>Die drei wichtigsten Schritte für Ihr Unternehmen stehen im Bericht.</p>
               </div>
-            ) : null}
-            {rec && !offer && <RecommendedCard rec={rec} booking={book} onWrite={write} />}
+            )}
+            {rec && !offer && !scored && <RecommendedCard rec={rec} booking={book} onWrite={write} />}
             {!check && !intake && (
           <div style={{ ...card, display: 'flex', gap: 20, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div style={{ maxWidth: 620 }}>
@@ -540,7 +514,8 @@ export default function CabinetPage() {
           </>
         )}
 
-        {tab === 'report' && check && (
+        {/* Bericht direkt in der Übersicht, sobald er fertig ist (auch der Teilbericht der Autoprüfung). */}
+        {tab === 'overview' && check && scored && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
               <div>
@@ -565,10 +540,10 @@ export default function CabinetPage() {
             {partial && (
               <div role="status" style={{ ...card, display: 'flex', gap: 14, alignItems: 'flex-start', backgroundColor: '#FFF8EC', border: '1px solid #F1DDB8' }}>
                 <span className="ck-spin" aria-hidden="true" style={{ marginTop: 3, flexShrink: 0 }} />
-                <div>
-                  <p style={{ fontWeight: 700, fontSize: 15, margin: '0 0 4px' }}>Erste Ergebnisse</p>
-                  <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--muted)', margin: 0 }}>Hier sehen Sie bereits Ihr Google-Profil, Ihren Platz bei Google Maps und die Prüfung Ihrer Website. Ihre vollständige Analyse mit KI-Suche, Verzeichnissen, Social Media und Empfehlungen ist in Arbeit. Sie erhalten sie innerhalb von 24 Stunden per E-Mail.</p>
-                </div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0 }}>
+                  <span>Das sind die ersten Ergebnisse der automatischen Prüfung. Die vollständige Analyse mit KI-Suche, Verzeichnissen und Ihrem Plan erhalten Sie per E-Mail bis</span>{' '}
+                  <strong>{new Date(new Date(check.created_at).getTime() + 24 * 3600e3).toLocaleString(dateLocale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong>.
+                </p>
               </div>
             )}
             {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} />}
