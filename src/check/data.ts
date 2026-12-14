@@ -249,9 +249,13 @@ export type Report = {
   recommended?: { id: string; name: string; description?: string; price: number; unit: 'einmalig' | 'pro Monat'; why?: string }
   // v2 (Admin-Checkliste): Wettbewerber, Positionen, KI-Antworten, Datum
   version?: number
-  competitors?: { query: string; rank: number | null; you: Competitor; list: Competitor[] }
+  /** Google Maps: aus der Autoprüfung (Places) oder aus «Mitbewerber Maps» der Analyse (dann mit Platz je Betrieb). */
+  competitors?: { query: string; rank: number | null; beyond?: number; noProfile?: boolean; you: Competitor; list: Competitor[] }
   ranks?: { query: string; rank: number | null; total: number }[]
-  ai?: { asked: number; mentioned: number; named: string }
+  /** Analyse: Plätze in Google Maps und in der Google-Suche — dieselben Werte wie in der Note. */
+  positions?: { query: string; maps: Position | null; search: Position | null }
+  ai?: { asked: number; mentioned: number; named: string; answers?: { question: string; named: boolean; rank: number | null }[] }
+  directories?: { name: string; status: 'ok' | 'diff' | 'missing'; note?: string }[]
   collected_at?: string
   /** Teilbericht der Autoprüfung: die vollständige Analyse folgt (docs/lead-flow.md, Ablauf 2). */
   partial?: boolean
@@ -259,7 +263,10 @@ export type Report = {
   source?: string
   published_at?: string
 }
-export type Competitor = { name: string; rating: number | null; reviews: number; website: boolean }
+/** website fehlt, wenn unbekannt (Analyse) — dann keine Spalte «Website». */
+export type Competitor = { name: string; rating: number | null; reviews: number; website?: boolean; rank?: number | null }
+/** none: kein Google-Profil / keine Website — dann gibt es keinen Platz. missing: nicht prüfbar. */
+export type Position = { rank: number | null; beyond?: number; missing?: boolean; none?: 'profile' | 'website' }
 
 export type CheckRow = {
   id: string
