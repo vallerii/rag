@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dateLocale } from '../i18n'
 import { Logo, StarsRow, useNoindex } from './CheckPage'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
+  SOURCE_LABELS, SOURCE_ORDER, sourceShown, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
   type Appointment, type ClientProject, type CheckRow, type ReportVersion, type ClientOffer, type MyContact, type Manager, type MessageRow, type OrderRow, type QuizLead, type Source,
 } from './data'
 import SourcesEditor from './SourcesEditor'
@@ -625,7 +625,7 @@ export default function CabinetPage() {
                     <button type="button" onClick={() => { setSourcesDraft(allSources(check.sources)); setEditing(true) }} className="ul" style={{ background: 'none', border: 'none', padding: 0, color: 'var(--electric)', fontWeight: 600, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit' }}>Bearbeiten</button>
                   )}
                 </div>
-                {(editing ? sourcesDraft : allSources(check.sources)).map((s, i) => (
+                {(editing ? sourcesDraft : allSources(check.sources)).map((s, i) => !sourceShown(s, editing) ? null : (
                   <div key={s.key} style={{ ...rowGrid, alignItems: 'center', padding: editing ? '8px 0' : '12px 0' }}>
                     <span style={{ color: 'var(--muted)' }}>{SOURCE_LABELS[s.key]}</span>
                     {editing

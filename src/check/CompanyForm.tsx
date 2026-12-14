@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, attachRequests, markAuditStarted, createCheck, findMyCheck, manualPlace, orderTotal, runAudit,
+  SOURCE_LABELS, SOURCE_ORDER, SOURCE_MAIN, attachRequests, markAuditStarted, createCheck, findMyCheck, manualPlace, orderTotal, runAudit,
   type CheckRow, type OrderRow, type QuizLead, type SourceKey,
 } from './data'
 
@@ -53,6 +53,7 @@ export default function CompanyForm({ order, quiz, checks, contact }: {
   const [category, setCategory] = useState(q.branche ?? '')
   const [city, setCity] = useState(q.ort ?? '')
   const [address, setAddress] = useState('')
+  const [moreLinks, setMoreLinks] = useState(false)
   const [links, setLinks] = useState<Record<SourceKey, string>>({ website: '', instagram: '', facebook: '', linkedin: '', tiktok: '', other: '' })
   const [hint, setHint] = useState<Hint | null>(q.have ? (q.have.includes('profile') ? 'yes' : 'no') : null)
   const [busy, setBusy] = useState(false)
@@ -129,13 +130,16 @@ export default function CompanyForm({ order, quiz, checks, contact }: {
 
                 <p style={{ ...labelSt, margin: '22px 0 8px' }}>Website und Social Media <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(was vorhanden ist)</span></p>
                 <div className="ck-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  {SOURCE_ORDER.map(k => (
+                  {SOURCE_ORDER.filter(k => moreLinks || SOURCE_MAIN.includes(k) || links[k].trim()).map(k => (
                     <div key={k}>
                       <label style={{ ...labelSt, fontWeight: 500 }} htmlFor={`cf-${k}`}>{SOURCE_LABELS[k]}</label>
                       <input id={`cf-${k}`} style={field} value={links[k]} onChange={e => setLinks(x => ({ ...x, [k]: e.target.value }))} placeholder={PLACEHOLDER[k]} inputMode="url" />
                     </div>
                   ))}
                 </div>
+                {!moreLinks && SOURCE_ORDER.some(k => !SOURCE_MAIN.includes(k) && !links[k].trim()) && (
+                  <button type="button" className="ul" onClick={() => setMoreLinks(true)} style={{ marginTop: 12, padding: '6px 0', background: 'none', border: 0, color: 'var(--ink)', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 500, cursor: 'pointer' }}>+ Weiteres Social-Media-Profil hinzufügen</button>
+                )}
               </>
             )}
           </>

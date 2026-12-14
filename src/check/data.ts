@@ -59,6 +59,10 @@ export const SOURCE_LABELS: Record<SourceKey, string> = {
   website: 'Website', instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', tiktok: 'TikTok', other: 'Weiteres Profil',
 }
 export const SOURCE_ORDER: SourceKey[] = ['website', 'instagram', 'facebook', 'linkedin', 'tiktok']
+/** Immer sichtbar: das, was die Analyse prüft (Website, Instagram, Facebook). LinkedIn, TikTok und weitere Profile
+ *  erscheinen nur, wenn etwas gefunden/eingetragen ist oder der Kunde «+ Weiteres Profil» wählt. */
+export const SOURCE_MAIN: SourceKey[] = ['website', 'instagram', 'facebook']
+export const sourceShown = (s: Source, more: boolean) => more || SOURCE_MAIN.includes(s.key) || !!s.value.trim()
 
 // ── Beispieldaten (erfundene Betriebe in Deutschland) ─────────────────────────────────
 const DEMO_PLACES: Place[] = [

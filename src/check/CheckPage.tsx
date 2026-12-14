@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import CompanySearch from './CompanySearch'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, createCheck, discoverSources, findMyCheck, getCompany, leadPreview, loadMyChecks, markAuditStarted, runAuditNow, type LeadPreview, manualPlace, newSessionToken, searchCompanies,
+  SOURCE_LABELS, SOURCE_ORDER, sourceShown, createCheck, discoverSources, findMyCheck, getCompany, leadPreview, loadMyChecks, markAuditStarted, runAuditNow, type LeadPreview, manualPlace, newSessionToken, searchCompanies,
   type Contact, type Place, type Source, type SourceKey, type Suggestion,
 } from './data'
 import AccountStep from './AccountStep'
@@ -128,6 +128,8 @@ function Findings({ place, found, draft, onDraft }: { place: Place; found: Sourc
   }
   // Ausgangswert je Quelle: was wir gefunden haben (Website notfalls aus dem Google-Profil), zum Erkennen von «Ergänzt».
   const originalOf = (key: SourceKey): string | undefined => found?.find(s => s.key === key)?.value ?? (key === 'website' ? place.website ?? '' : undefined)
+  const [more, setMore] = useState(false)
+  const hidden = draft ? draft.some(s => !sourceShown(s, false)) || !draft.some(s => s.key === 'other') : false
   return (
     <div style={{ border: '1px solid var(--line)', borderRadius: 18, padding: '14px 16px', backgroundColor: '#fff' }}>
       <p style={{ fontWeight: 700, fontSize: 15.5, margin: '0 0 2px' }}>Das haben wir schon gefunden</p>
@@ -141,13 +143,13 @@ function Findings({ place, found, draft, onDraft }: { place: Place; found: Sourc
       <ul style={{ listStyle: 'none', margin: 0, padding: '16px 0 0', display: 'grid', gap: 18 }}>
         {draft === null ? (
           <li style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, color: 'var(--muted)' }}><span className="ck-spin" aria-hidden="true" />Wir suchen Ihre Website und Social-Media-Profile…</li>
-        ) : draft.map(s => (
+        ) : draft.filter(s => sourceShown(s, more)).map(s => (
           <FieldRow key={s.key} id={`src-${s.key}`} label={SOURCE_LABELS[s.key]} value={s.value} original={originalOf(s.key)} placeholder={s.key === 'other' ? 'Link zu einem weiteren Profil' : 'Nicht gefunden, hier eintragen'} onChange={setValue(s.key)} />
         ))}
       </ul>
       {/* Aus codex/rag-style-exploration: ein zusätzliches Profil (z. B. Xing, YouTube) selbst ergänzen. */}
-      {draft !== null && !draft.some(s => s.key === 'other') && (
-        <button type="button" className="ul" onClick={() => onDraft([...draft, { key: 'other', value: '', found: false }])}
+      {draft !== null && !more && hidden && (
+        <button type="button" className="ul" onClick={() => { setMore(true); if (!draft.some(s => s.key === 'other')) onDraft([...draft, { key: 'other', value: '', found: false }]) }}
           style={{ marginTop: 18, padding: '6px 0', background: 'none', border: 0, color: 'var(--ink)', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 500, cursor: 'pointer' }}>
           + Weiteres Social-Media-Profil hinzufügen
         </button>
