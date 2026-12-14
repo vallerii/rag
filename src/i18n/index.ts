@@ -170,7 +170,7 @@ const patterns: [RegExp, (m: RegExpMatchArray) => string | undefined][] = [
   [/^Alle (\d+) Fragen an ChatGPT$/, m => `Все ${m[1]} вопроса к ChatGPT`],
   [/^genannt · Platz (\d+)$/, m => `названа · место ${m[1]}`],
   [/^(.+) ← Sie$/, m => `${m[1]} ← вы`],
-  [/^3\. Ihr Plan: (\d+) Aufgaben? speziell für Sie$/, m => `3. Ваш план: ${m[1]} ${ruTasks(Number(m[1]))} именно для вас`],
+  [/^(3\. )?Ihr Plan: (\d+) Aufgaben? speziell für Sie$/, m => `${m[1] ?? ''}Ваш план: ${m[2]} ${ruTasks(Number(m[2]))} именно для вас`],
   [/^Platz (\d+) in Google Maps\.$/, m => `${m[1]}-е место в Google Maps.`],
   [/^Platz (\d+) in der Google-Suche\.$/, m => `${m[1]}-е место в поиске Google.`],
   [/^In (\d+) von (\d+) Antworten genannt\.$/, m => `Названа в ${m[1]} из ${m[2]} ответов.`],

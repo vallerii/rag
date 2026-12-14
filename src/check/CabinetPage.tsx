@@ -11,7 +11,7 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
-import { ReportV2, hasReportV2 } from './ReportV2'
+import { ConsultCta, PlanCard, ReportV2, hasReportV2 } from './ReportV2'
 import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
 import { CompanySwitcher, RecommendedCard, NextStepCard, OfferPanel, bookingLink, type NextStep } from './CabinetExtras'
@@ -510,7 +510,13 @@ export default function CabinetPage() {
               ))}
             </div>
             )}
-            {scored && recs.length > 0 ? (
+            {scored && check && hasReportV2(check.report) ? (
+              // Bericht v2: in der Übersicht der persönliche Plan und die Einladung zur Beratung (wie im Bericht).
+              <>
+                {check.report!.v2!.plan.length > 0 && <PlanCard plan={check.report!.v2!.plan} />}
+                <ConsultCta booking={book} onWrite={write} />
+              </>
+            ) : scored && recs.length > 0 ? (
               <RecommendationsCard recs={recs} />
             ) : check && !scored && !scratch ? (
               <div style={card}>

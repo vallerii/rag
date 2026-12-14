@@ -19,13 +19,23 @@ const bew = (n: number) => `${n.toLocaleString(dateLocale())} Bewertung${n === 1
 const KIND = /gelbeseiten|dasoertliche|11880|goyellow|cylex|yelp|werkenntdenbesten|myhammer|check24|branchenbuch|meinestadt|golocal|maler\.org|elektriker\.(org|biz)|handwerker/i
 const kind = (d: string) => (KIND.test(d) ? 'Verzeichnis / Portal' : 'andere Website')
 
-const TAG: Record<ReportV2Row['mark'], [string, string, string]> = {
-  bad: ['Problem', '#A21C22', '#FDE8E8'], partial: ['Teilweise', '#7A4B00', '#FFF3D6'], ok: ['In Ordnung', '#0B5E30', '#E6F6EC'],
-  info: ['Zum Vergleich', '#3D3A35', '#F0EEEA'], skip: ['Entfällt', '#6B665E', '#F0EEEA'], open: ['Auf Anfrage', '#6B665E', '#F7F5F1'],
+// Plaketten wie im Brief: eckig, Rahmen durchgezogen / gestrichelt, Zeichen davor — Farben des Kundenbereichs.
+const TAG: Record<ReportV2Row['mark'], [string, string, string, string, string, string]> = {
+  //       Zeichen, Text,           Schrift,   Hintergrund, Rahmenfarbe, Rahmenart
+  bad: ['✗', 'Problem', '#fff', '#A21C22', '#A21C22', 'solid'],
+  partial: ['~', 'Teilweise', '#7A4B00', '#FFF8E8', '#B7791F', 'dashed'],
+  ok: ['✓', 'In Ordnung', '#0B5E30', '#fff', '#9BCFAE', 'solid'],
+  info: ['i', 'Zum Vergleich', '#3D3A35', '#fff', '#B9B3AA', 'dotted'],
+  skip: ['–', 'Entfällt', '#6B665E', '#F7F5F1', '#D9D5CE', 'solid'],
+  open: ['+', 'Auf Anfrage', '#6B665E', '#fff', '#B9B3AA', 'dashed'],
 }
 function Tag({ m }: { m: ReportV2Row['mark'] }) {
-  const [t, c, b] = TAG[m]
-  return <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, whiteSpace: 'nowrap', color: c, backgroundColor: b }}>{t}</span>
+  const [sym, t, c, bg, bc, bs] = TAG[m]
+  return (
+    <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '3px 7px', borderRadius: 3, whiteSpace: 'nowrap', color: c, backgroundColor: bg, border: `1.5px ${bs} ${bc}` }}>
+      <span aria-hidden>{sym}</span><span>{t}</span>
+    </span>
+  )
 }
 function Stars({ r }: { r: number | null | undefined }) {
   if (r == null) return null
@@ -42,7 +52,7 @@ function Pane({ title, bubble, rows, list, label, you, note }: { title: string; 
       <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--muted)', margin: 0 }}>{title}</p>
       {bubble && <p style={{ backgroundColor: '#F0EEEA', borderRadius: 18, padding: '8px 14px', fontSize: 14, margin: 0 }}>{bubble[0]}<b>{bubble[1]}</b></p>}
       {label && <p style={{ ...muted, margin: 0 }}>{label}</p>}
-      {list && <ol style={{ margin: 0, paddingLeft: 22, fontSize: 14, lineHeight: 1.7 }}>{list.map(n => <li key={n}>{n}</li>)}</ol>}
+      {list && <div style={{ fontSize: 14, lineHeight: 1.7 }}>{list.map((n, k) => <div key={n} style={{ display: 'flex', gap: 8 }}><span style={{ color: 'var(--muted)', minWidth: 18 }}>{`${k + 1}.`}</span><span>{n}</span></div>)}</div>}
       {rows?.map((r, i) => (
         <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <Pin n={r.pin} />
@@ -51,7 +61,7 @@ function Pane({ title, bubble, rows, list, label, you, note }: { title: string; 
       ))}
       <div style={{ flex: 1 }} />
       {you && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: you.ok ? '1.5px solid #BFE3CC' : '1.5px dashed var(--ink)', borderRadius: 12, padding: '10px 12px', backgroundColor: you.ok ? '#F3FBF6' : '#FFFBF7' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: you.ok ? '1.5px solid #9BCFAE' : '1.5px dashed var(--ink)', borderRadius: 4, padding: '10px 12px', backgroundColor: you.ok ? '#F3FBF6' : '#FFFBF7' }}>
           <Pin n={you.pin} dark={false} />
           <div style={{ fontSize: 14, lineHeight: 1.4 }}><b>{you.title}</b>{(you.sub || you.rating != null) && <div style={muted}>{you.rating != null && <>{rating(you.rating)} <Stars r={you.rating} /> · </>}{you.sub}</div>}</div>
         </div>
@@ -104,13 +114,23 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="cab-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
+        {(Object.keys(AREA) as (keyof typeof AREA)[]).map(key => { const ch = scores[CHAN[key]]; return (
+          <div key={key} style={{ ...card, padding: 18 }}>
+            <p style={{ fontWeight: 700, fontSize: 14.5, margin: '0 0 6px' }}>{AREA[key]}</p>
+            <p className="display" style={{ fontSize: 30, lineHeight: 1, margin: '0 0 10px' }}>{ch?.score ?? '—'}<span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500, letterSpacing: 0 }}> / 100</span></p>
+            <div style={{ height: 8, backgroundColor: '#E7E3DC' }}><div style={{ width: `${ch?.score ?? 0}%`, height: '100%', backgroundColor: 'var(--ink)' }} /></div>
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 0' }}>{gradeWord(ch?.score, ch?.points.length ?? 0)}</p>
+          </div>
+        ) })}
+      </div>
       <div style={{ ...card, backgroundColor: '#F7F5F1' }}>
         <p className="display" style={{ fontSize: 'clamp(20px, 2.4vw, 28px)', lineHeight: 1.2, margin: '0 0 8px' }}>{v.headline}</p>
         <p style={{ fontSize: 15, lineHeight: 1.65, margin: 0 }}>{v.lead}</p>
       </div>
 
       {/* 1 — was ein Kunde sieht */}
-      <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>1. {q ? `Das sieht ein Kunde, der «${q}» sucht` : 'Das sieht ein Kunde, der Sie sucht'}</h2>
+      <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>{q ? `1. Das sieht ein Kunde, der «${q}» sucht` : '1. Das sieht ein Kunde, der Sie sucht'}</h2>
       <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
         <Pane title="GOOGLE MAPS" bubble={['Suche: ', q]} rows={comps.slice(0, 3).map((c, i) => ({ pin: String(c.rank ?? i + 1), title: c.name, rating: c.rating, sub: bew(c.reviews) }))} you={mapsYou} note={mapsNote} />
         <Pane title="GOOGLE-SUCHE" bubble={['Suche: ', q]} rows={v.searchTop.map((d, i) => ({ pin: String(i + 1), title: d, sub: kind(d) }))} you={searchYou} note={searchNote} />
@@ -141,7 +161,7 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
             {v.aiNames.map((a, i) => { const ans = answers[i]; return (
               <div key={a.question} style={{ border: '1px solid var(--line-soft)', borderRadius: 16, padding: 16 }}>
                 <p style={{ fontWeight: 700, fontSize: 14, margin: '0 0 8px' }}>«{a.question}»</p>
-                <ol style={{ margin: '0 0 10px', paddingLeft: 22, fontSize: 14, lineHeight: 1.6 }}>{a.names.map((n, k) => <li key={n} style={{ fontWeight: ans?.named && ans.rank === k + 1 ? 700 : 400 }}>{ans?.named && ans.rank === k + 1 ? `${n} ← Sie` : n}</li>)}</ol>
+                <div style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.7 }}>{a.names.map((n, k) => <div key={n} style={{ display: 'flex', gap: 8, fontWeight: ans?.named && ans.rank === k + 1 ? 700 : 400 }}><span style={{ color: 'var(--muted)', minWidth: 18 }}>{`${k + 1}.`}</span><span>{ans?.named && ans.rank === k + 1 ? `${n} ← Sie` : n}</span></div>)}</div>
                 {ans?.named ? <span style={{ ...muted }}>{`genannt · Platz ${ans.rank}`}</span> : <span style={{ fontSize: 13, fontWeight: 700, color: '#A21C22' }}>nicht genannt</span>}
               </div>
             ) })}
@@ -162,7 +182,7 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
                 {ch && <span style={muted}><b style={{ color: 'var(--ink)', fontSize: 15 }}>{ch.score ?? '—'}</b>/100 · {gradeWord(ch.score, ch.points.length)}</span>}
               </div>
               {rows.filter(r => r.mark !== 'open').map((r, i) => (
-                <div key={r.id + i} style={{ display: 'grid', gridTemplateColumns: '118px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
+                <div key={r.id + i} style={{ display: 'grid', gridTemplateColumns: '134px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
                   <div><Tag m={r.mark} /></div>
                   <div style={{ fontSize: 14, lineHeight: 1.5 }}>
                     <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{r.label}</div>
@@ -172,11 +192,11 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
                 </div>
               ))}
               {open.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: '118px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '134px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
                   <div><Tag m="open" /></div>
                   <div style={{ fontSize: 14, lineHeight: 1.5 }}>
                     <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Prüfen wir ausführlich in der persönlichen Beratung – kostenlos</div>
-                    <div style={{ color: 'var(--muted)' }}>{open.map(r => r.label).join(', ')}</div>
+                    <div style={{ color: 'var(--muted)' }}>{open.map((r, k) => <span key={r.id}>{k ? ', ' : ''}<span>{r.label}</span></span>)}</div>
                   </div>
                 </div>
               )}
@@ -185,29 +205,53 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
         })}
       </div>
 
-      {/* 3 — Plan */}
-      {v.plan.length > 0 && (
-        <div style={card}>
-          <h2 className="display" style={h2}>{`3. Ihr Plan: ${v.plan.length} Aufgabe${v.plan.length === 1 ? '' : 'n'} speziell für Sie`}</h2>
-          <p style={sub}>Aus den Ergebnissen der Prüfung, in sinnvoller Reihenfolge: zuerst, was am schnellsten wirkt.</p>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={th}>#</th><th style={th}>Was zu tun ist</th><th style={th}>Bei Ihnen jetzt</th><th style={th}>Was es bringt</th></tr></thead>
-              <tbody>{v.plan.map((t, i) => <tr key={t.id}><td style={td}>{i + 1}</td><td style={{ ...td, fontWeight: 600 }}>{t.what}</td><td style={{ ...td, color: 'var(--muted)' }}>{t.now}</td><td style={td}>{t.effect}</td></tr>)}</tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {v.plan.length > 0 && <PlanCard plan={v.plan} numbered />}
+      <ConsultCta booking={booking} onWrite={onWrite} />
+    </div>
+  )
+}
 
-      <div style={{ ...card, backgroundColor: 'var(--ink)', color: '#fff', border: 'none', display: 'flex', gap: 20, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div style={{ maxWidth: 620 }}>
-          <p style={{ fontWeight: 700, fontSize: 18, margin: '0 0 6px' }}>Fragen zu Ihrem Plan?</p>
-          <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0, color: 'rgba(255,255,255,0.8)' }}>Vereinbaren Sie eine kostenlose persönliche Beratung: In 20 Minuten gehen wir Ihren Plan durch, beantworten Ihre Fragen und sagen Ihnen, was am schnellsten wirkt. Wenn Sie möchten, erklären wir auch, wie wir Ihnen helfen können.</p>
-        </div>
-        {booking
-          ? <a href={booking} target="_blank" rel="noreferrer" className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung vereinbaren <span className="arw">→</span></a>
-          : <button type="button" onClick={onWrite} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung anfragen <span className="arw">→</span></button>}
+/** Der persönliche Plan — einzeln ausgeschrieben, der wichtigste Teil des Berichts (auch in der Übersicht). */
+export function PlanCard({ plan, numbered = false }: { plan: NonNullable<Report['v2']>['plan']; numbered?: boolean }) {
+  return (
+    <div style={card}>
+      <h2 className="display" style={h2}>{`${numbered ? '3. ' : ''}Ihr Plan: ${plan.length} Aufgabe${plan.length === 1 ? '' : 'n'} speziell für Sie`}</h2>
+      <p style={sub}>Aus den Ergebnissen der Prüfung, in sinnvoller Reihenfolge: zuerst, was am schnellsten wirkt.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {plan.map((t, i) => (
+          <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr)', gap: 16, padding: '18px 18px 18px 16px', border: '1px solid var(--line-soft)', borderRadius: 16, backgroundColor: i === 0 ? '#FBFAF8' : '#fff' }}>
+            <span className="display" aria-hidden style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'var(--ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{i + 1}</span>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ fontWeight: 700, fontSize: 16.5, lineHeight: 1.35, margin: '2px 0 10px' }}>{t.what}</p>
+              <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                <div style={{ borderLeft: '3px solid #A21C22', padding: '2px 0 2px 10px' }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 3px' }}>Bei Ihnen jetzt</p>
+                  <p style={{ fontSize: 14, lineHeight: 1.5, margin: 0 }}>{t.now}</p>
+                </div>
+                <div style={{ borderLeft: '3px solid #0B5E30', padding: '2px 0 2px 10px' }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 3px' }}>Was es bringt</p>
+                  <p style={{ fontSize: 14, lineHeight: 1.5, margin: 0 }}>{t.effect}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+    </div>
+  )
+}
+
+/** Einladung zur persönlichen Beratung (Bericht und Übersicht). */
+export function ConsultCta({ booking, onWrite }: { booking: string | null; onWrite: () => void }) {
+  return (
+    <div style={{ ...card, backgroundColor: 'var(--ink)', color: '#fff', border: 'none', display: 'flex', gap: 20, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <div style={{ maxWidth: 620 }}>
+        <p style={{ fontWeight: 700, fontSize: 18, margin: '0 0 6px' }}>Fragen zu Ihrem Plan?</p>
+        <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0, color: 'rgba(255,255,255,0.8)' }}>Vereinbaren Sie eine kostenlose persönliche Beratung: In 20 Minuten gehen wir Ihren Plan durch, beantworten Ihre Fragen und sagen Ihnen, was am schnellsten wirkt. Wenn Sie möchten, erklären wir auch, wie wir Ihnen helfen können.</p>
+      </div>
+      {booking
+        ? <a href={booking} target="_blank" rel="noreferrer" className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung vereinbaren <span className="arw">→</span></a>
+        : <button type="button" onClick={onWrite} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung anfragen <span className="arw">→</span></button>}
     </div>
   )
 }
