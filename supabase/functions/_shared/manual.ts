@@ -3,6 +3,7 @@
 // PageSpeed) уже есть и в задании помечены как проверенные; ИИ дописывает только остальное.
 // Итоговые колонки = строки автопроверки + строки ИИ → та же формула оценок, что у CRM (grade.ts).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { publicFromBelege, queryFromBelege } from './report-v2.js'
 import { parseFindings } from './grade.ts'
 import { publishAnalysis } from './lookup.ts'
 
@@ -119,7 +120,8 @@ export async function saveAnalysis(db: SupabaseClient, r: ParsedResult, source: 
   if (!check) return { id: r.id, ok: false, reason: 'Prüfung nicht gefunden' }
   if (!['pending', 'in_progress'].includes(check.analysis_status)) return { id: r.id, ok: false, reason: `Status «${check.analysis_status}»: wartet nicht auf eine Analyse` }
   const today = new Date().toISOString().slice(0, 10)
-  const columns = mergeColumns(check as QueueCheck, r.columns, today)
+  const columns = { ...mergeColumns(check as QueueCheck, r.columns, today), ...publicFromBelege(r.belege) }
+  if (!columns['Suchbegriff']) { const q = queryFromBelege(r.belege); if (q) columns['Suchbegriff'] = q }
   const { error } = await db.from('checks').update({
     analysis: { columns }, analysis_source: source, analysis_at: today, analysis_status: 'done', analysis_error: null, analysis_taken_at: null,
   }).eq('id', r.id).in('analysis_status', ['pending', 'in_progress'])

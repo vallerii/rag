@@ -11,6 +11,7 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
+import { ReportV2, hasReportV2 } from './ReportV2'
 import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
 import { CompanySwitcher, RecommendedCard, NextStepCard, OfferPanel, bookingLink, type NextStep } from './CabinetExtras'
@@ -531,7 +532,7 @@ export default function CabinetPage() {
                 <Eyebrow>Bericht</Eyebrow>
                 <p className="display" style={{ fontSize: 26, margin: '0 0 6px' }}>Sichtbarkeits-Check</p>
                 <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Detaillierte Auswertung in vier Bereichen.</p>
-                {scored && (() => { const all = chans.flatMap(c => c.points), bad = all.filter(([m]) => m !== 'ok').length
+                {scored && !hasReportV2(check.report) && (() => { const all = chans.flatMap(c => c.points), bad = all.filter(([m]) => m !== 'ok').length
                   return all.length ? <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>{all.length}</span> <span>Prüfpunkte geprüft</span> · <span>{bad}</span> <span>Auffälligkeiten</span> · <span>{all.length - bad}</span> <span>erfüllt</span> · <span>Skala 0–100, ab 75 «gut»</span></p> : null })()}
                 {ready && standAt && <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>Stand:</span> <span>{new Date(standAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>{versions.length > 1 && <> · <span>Version</span> <span>{versions.length}</span></>}</p>}
               </div>
@@ -555,7 +556,8 @@ export default function CabinetPage() {
                 </div>
               </div>
             )}
-            {!scored ? <PendingCard assigned={assigned} /> : (
+            {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} />}
+            {!scored ? <PendingCard assigned={assigned} /> : hasReportV2(check.report) ? null : (
               <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
                 {[...chans].sort((a, b) => (a.score ?? 101) - (b.score ?? 101)).map(c => { const i = chans.indexOf(c); return (
                   <div key={c.key} style={card}>
@@ -576,11 +578,13 @@ export default function CabinetPage() {
                 ) })}
               </div>
             )}
-            {scored && <RecommendationsCard recs={recs} />}
-            {scored && check.report && <PositionsCard report={check.report} />}
-            {scored && check.report && <CompetitorsCard report={check.report} />}
-            {scored && check.report && <AiCard report={check.report} />}
-            {scored && check.report && <DirectoriesCard report={check.report} />}
+            {scored && !hasReportV2(check.report) && <>
+              <RecommendationsCard recs={recs} />
+              {check.report && <PositionsCard report={check.report} />}
+              {check.report && <CompetitorsCard report={check.report} />}
+              {check.report && <AiCard report={check.report} />}
+              {check.report && <DirectoriesCard report={check.report} />}
+            </>}
             {scored && check.report?.source === 'analysis' && (
               <p style={{ fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)', margin: '0 4px' }}>Grundlage sind öffentlich sichtbare Angaben (Google-Unternehmensprofil, Google-Suche und Google Maps, Ihre Website, Social-Media-Profile, Antworten von KI-Assistenten). Die Punkte je Bereich ergeben sich aus dem Anteil der erfüllten Prüfpunkte; bei der KI-Suche zählt zu 70 % die Nennung in KI-Antworten, bei der Website zu 30 % der Platz in der Google-Suche (Platz 1–3 voll, 4–10 halb). Die Gesamtbewertung ist der Durchschnitt der Bereiche.</p>
             )}

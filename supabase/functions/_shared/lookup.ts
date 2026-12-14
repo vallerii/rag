@@ -23,8 +23,8 @@ export async function publishAnalysis(db: Db, checkId: string): Promise<boolean>
   const partial = !!(c?.report as { partial?: boolean } | null)?.partial
   if (!c || c.analysis_status !== 'done' || (c.status === 'ready' && !partial) || !['sheet', 'check', 'grok', 'manual'].includes(c.analysis_source)) return false
   const columns = (c.analysis as { columns?: Record<string, string> } | null)?.columns ?? {}
-  const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean }
-  const company = { name: String(place.name ?? ''), rating: place.manual ? null : place.rating ?? null, reviews: place.manual ? 0 : Number(place.reviews ?? 0) }
+  const place = (c.place ?? {}) as { name?: string; rating?: number | null; reviews?: number; manual?: boolean; website?: string | null }
+  const company = { name: String(place.name ?? ''), rating: place.manual ? null : place.rating ?? null, reviews: place.manual ? 0 : Number(place.reviews ?? 0), website: String(place.website ?? '') }
   const report = analysisReport(columns, c.analysis_at ? String(c.analysis_at).slice(0, 10) : null, new Date(), company)
   if (!Object.keys(report.channels).length) return false
   // Analyse von Grok / manuell kommt später als der Kunde → E-Mail «Ihre vollständige Analyse ist fertig».

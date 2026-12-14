@@ -9,6 +9,7 @@
 //   name:<имя>|<PLZ>  — название без формы (GmbH …) + индекс из адреса, только точное совпадение
 
 import { hasFindings } from './grade.ts'
+import { publicFromBelege, queryFromBelege } from './report-v2.js'
 
 export type Row = Record<string, string>
 export type KeyKind = 'place' | 'cid' | 'web' | 'tel' | 'name'
@@ -158,5 +159,12 @@ export function duplicateGroups(list: Candidate[]): Candidate[][] {
 // Всё остальное (Belege, заметки команды, контакты, приоритет) — только в закрытой таблице для команды.
 const CLIENT_COLUMNS = /^(?:befund\s|platz\s|ki[- ]?antworten|mitbewerber|verzeichnisse|nap[- ]abgleich|empfehlungen|google-profil details|website details|social details|datum der prüfung|suchbegriff)/i
 export function clientColumns(row: Row): Row {
-  return Object.fromEntries(Object.entries(row).filter(([h, v]) => CLIENT_COLUMNS.test(h.trim()) && String(v ?? '').trim()))
+  const out: Row = Object.fromEntries(Object.entries(row).filter(([h, v]) => CLIENT_COLUMNS.test(h.trim()) && String(v ?? '').trim()))
+  // Aus den Belegen nur öffentliche Angaben: von ChatGPT genannte Betriebe, Treffer der Google-Suche, Suchbegriff (report-v2.js).
+  const belege = Object.entries(row).find(([h]) => /^belege$/i.test(h.trim()))?.[1]
+  if (belege) {
+    Object.assign(out, publicFromBelege(belege))
+    if (!Object.keys(out).some(h => /^suchbegriff$/i.test(h.trim()))) { const q = queryFromBelege(belege); if (q) out['Suchbegriff'] = q }
+  }
+  return out
 }

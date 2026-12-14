@@ -3,6 +3,7 @@
 // Области CRM → каналы OrtsFuchs: maps → maps, website → search, social → social, ai → ai.
 import { gradeAnalysis, type Finding, type SectionKey } from './grade.ts'
 import { PRIO, RECS, REC_ORDER } from './audit.ts'
+import { buildReport } from './report-v2.js'
 
 type Mark = 'ok' | 'warn' | 'bad'
 export type AnalysisChannel = { score: number | null; grade: string; summary: string; points: [Mark, string][] }
@@ -12,7 +13,14 @@ export type ReportCompetitor = { name: string; rating: number | null; reviews: n
 export type Position = { rank: number | null; beyond?: number; missing?: boolean; none?: 'profile' | 'website' }
 export type Directory = { name: string; status: 'ok' | 'diff' | 'missing'; note?: string }
 /** Данные самой фирмы для строки «Sie» в сравнении (из checks.place). */
-export type CompanyInfo = { name: string; rating: number | null; reviews: number }
+export type ChecklistRow = { id: string; label: string; mark: 'ok' | 'partial' | 'bad' | 'info' | 'skip' | 'open'; text: string; why: string | null }
+export type ReportV2 = {
+  query: string; headline: string; lead: string; noProfile: boolean; noSite: boolean
+  aiNames: { question: string; names: string[] }[]; searchTop: string[]
+  checklist: Record<'maps' | 'website' | 'social' | 'ai', ChecklistRow[]>
+  plan: { id: string; what: string; now: string; effect: string }[]
+}
+export type CompanyInfo = { name: string; rating: number | null; reviews: number; website?: string }
 export type AnalysisReport = {
   version: 2
   source: 'analysis'
@@ -24,6 +32,8 @@ export type AnalysisReport = {
   /** Места в Google Maps и в Google-поиске — те же значения, что в оценке (grade.ts). */
   positions?: { query: string; maps: Position | null; search: Position | null }
   directories?: Directory[]
+  /** Bericht v2 (wie der Brief, report-v2.js): Überschrift, alle Prüfpunkte, Plan, KI-Nennungen, Google-Treffer. */
+  v2?: ReportV2
   total: number | null
   grade: string
   /** Дата самого анализа (из таблицы — «Datum der Prüfung» / «Checked On»). */
@@ -181,5 +191,7 @@ export function analysisReport(columns: Record<string, string>, at: string | nul
   }
   const dirs = parseDirectories(colValue(columns, /^verzeichnisse$/i))
   if (dirs.length) report.directories = dirs
+  const v2 = buildReport({ sections: g.sections, ranks: g.ranks, columns, company: { name: company?.name ?? '', rating: noProfile ? null : company?.rating ?? null, reviews: noProfile ? null : company?.reviews ?? null, website: company?.website ?? '' }, query: g.query })
+  report.v2 = { query: v2.query, headline: v2.headline, lead: v2.lead, noProfile: v2.noProfile, noSite: v2.noSite, aiNames: v2.aiNames, searchTop: v2.searchTop, checklist: v2.checklist, plan: v2.plan }
   return report
 }

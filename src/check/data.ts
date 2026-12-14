@@ -256,12 +256,21 @@ export type Report = {
   positions?: { query: string; maps: Position | null; search: Position | null }
   ai?: { asked: number; mentioned: number; named: string; answers?: { question: string; named: boolean; rank: number | null }[] }
   directories?: { name: string; status: 'ok' | 'diff' | 'missing'; note?: string }[]
+  /** Bericht v2 wie im Brief: Überschrift, alle Prüfpunkte, Plan (supabase/functions/_shared/report-v2.js). */
+  v2?: ReportV2Data
   collected_at?: string
   /** Teilbericht der Autoprüfung: die vollständige Analyse folgt (docs/lead-flow.md, Ablauf 2). */
   partial?: boolean
   /** 'analysis' = aus fertiger Analyse (Lead-Tabelle / Grok); collected_at ist dann das Datum der Analyse. */
   source?: string
   published_at?: string
+}
+export type ReportV2Row = { id: string; label: string; mark: 'ok' | 'partial' | 'bad' | 'info' | 'skip' | 'open'; text: string; why: string | null }
+export type ReportV2Data = {
+  query: string; headline: string; lead: string; noProfile: boolean; noSite: boolean
+  aiNames: { question: string; names: string[] }[]; searchTop: string[]
+  checklist: Record<'maps' | 'website' | 'social' | 'ai', ReportV2Row[]>
+  plan: { id: string; what: string; now: string; effect: string }[]
 }
 /** website fehlt, wenn unbekannt (Analyse) — dann keine Spalte «Website». */
 export type Competitor = { name: string; rating: number | null; reviews: number; website?: boolean; rank?: number | null }
