@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { dateLocale } from '../i18n'
 import type { Report, ReportV2Row } from './data'
 import { gradeWord } from './ReportExtras'
+import { toast } from './toast'
 
 const card: React.CSSProperties = { backgroundColor: '#fff', borderRadius: 22, border: '1px solid var(--line-soft)', padding: 'clamp(20px, 2.6vw, 28px)' }
 const h2: React.CSSProperties = { fontSize: 'clamp(20px, 2.2vw, 26px)', lineHeight: 1.2, margin: '0 0 6px' }
@@ -85,10 +86,60 @@ function PendingPane({ title, text }: { title: string; text: string }) {
 }
 const PENDING = 'Wird gerade geprüft – kommt mit der vollständigen Analyse.'
 
+/** Platzhalter im Layout des Berichts v2, solange Daten laden oder die Analyse läuft. */
+export function ReportSkeleton({ text = 'Wird gerade geprüft – Ihr Bericht erscheint hier automatisch.' }: { text?: string }) {
+  const bar = (w: string, h = 12, extra: React.CSSProperties = {}) => <span className="cab-skel" style={{ display: 'block', width: w, height: h, ...extra }} />
+  return (
+    <div aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <style>{`@keyframes cab-skel { 0%, 100% { opacity: 0.45 } 50% { opacity: 1 } } .cab-skel { animation: cab-skel 1.6s ease-in-out infinite; background-color: #E4E1DB; border-radius: 6px; } @media (prefers-reduced-motion: reduce) { .cab-skel { animation: none; } }`}</style>
+      <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+          <div>
+            <p className="display" style={{ fontSize: 26, margin: '0 0 6px' }}>Sichtbarkeits-Check</p>
+            <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Detaillierte Auswertung in vier Bereichen.</p>
+          </div>
+          <p style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--muted)', margin: 0 }}><span className="ck-spin" aria-hidden="true" /><span>{text}</span></p>
+        </div>
+        <div style={{ backgroundColor: 'var(--electric)', color: '#fff', borderRadius: 20, padding: '16px 24px', minWidth: 190 }}>
+          <p style={{ fontSize: 12.5, fontWeight: 600, color: 'rgba(255,255,255,0.7)', margin: 0 }}>Sichtbarkeit gesamt</p>
+          <p className="display" style={{ fontSize: 48, lineHeight: 1, margin: '4px 0 0', display: 'flex', alignItems: 'baseline' }}>
+            <span className="cab-skel" style={{ display: 'inline-block', width: '1.3em', height: '0.7em', marginRight: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.28)' }} /><span style={{ fontSize: 17, fontWeight: 500, opacity: 0.6, letterSpacing: 0 }}>/ 100</span>
+          </p>
+          <p style={{ fontSize: 15, fontWeight: 600, margin: '6px 0 0', opacity: 0.8 }}>wird ermittelt</p>
+        </div>
+      </div>
+      <div className="cab-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
+        {(Object.keys(AREA) as (keyof typeof AREA)[]).map((key, i) => (
+          <div key={key} style={{ ...card, padding: 18 }}>
+            <p style={{ fontWeight: 700, fontSize: 14.5, margin: '0 0 10px' }}>{AREA[key]}</p>
+            {bar('2.2em', 28, { marginBottom: 12, animationDelay: `${i * 0.15}s` })}
+            <div style={{ height: 8, backgroundColor: '#E7E3DC' }}><div className="cab-skel" style={{ width: `${[38, 52, 30, 45][i]}%`, height: '100%', borderRadius: 0, backgroundColor: '#CFCAC1', animationDelay: `${i * 0.2}s` }} /></div>
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 0' }}>wird geprüft</p>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...card, backgroundColor: '#F7F5F1', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {bar('72%', 24)}{bar('96%', 12)}{bar('84%', 12)}
+      </div>
+      <h2 className="display" style={{ ...h2, margin: '44px 4px 0' }}>1. Das sieht ein Kunde, der Sie sucht</h2>
+      <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
+        {['GOOGLE MAPS', 'GOOGLE-SUCHE', 'KI-SUCHE · CHATGPT', 'SOCIAL MEDIA'].map(t => (
+          <div key={t} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 230 }}>
+            <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--muted)', margin: 0 }}>{t}</p>
+            {bar('100%', 34, { borderRadius: 18 })}
+            {[0, 1, 2].map(k => <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span className="cab-skel" style={{ width: 24, height: 24, borderRadius: 12, flex: 'none' }} /><span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>{bar(`${[70, 58, 64][k]}%`, 11)}{bar(`${[40, 34, 46][k]}%`, 9)}</span></div>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function hasReportV2(r: Report | null | undefined): boolean { return !!r?.v2?.checklist }
 
 /** Thema der Wettbewerber-Analyse im Anfrage-Korb. */
 export const COMPETITOR_TOPIC = 'Wettbewerber-Analyse: warum Kunden zu den ersten drei in Google Maps gehen'
+const CONSULT_TOPIC = 'Persönliche Beratung zum Plan'
 
 export function ReportV2({ report, booking, onWrite, phone = '', requested = [], onRequest }: {
   report: Report; booking: string | null; onWrite: () => void
@@ -102,7 +153,20 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
   const v = report.v2!
   const [picked, setPicked] = useState<string[]>([])
   const toggle = (t: string) => setPicked(l => (l.includes(t) ? l.filter(x => x !== t) : [...l, t]))
-  const add = (t: string) => setPicked(l => (l.includes(t) ? l : [...l, t]))
+  // Rückruf direkt (Wettbewerber-Block, Beratung): Telefon bekannt → sofort senden, sonst kurz danach fragen.
+  const [ask, setAsk] = useState<string | null>(null)
+  const [quickBusy, setQuickBusy] = useState(false)
+  const sendRequest = async (topics: string[], tel: string) => {
+    if (!onRequest) return false
+    const ok = await onRequest(topics, tel)
+    toast(ok ? 'Ihre Anfrage ist gesendet – wir rufen Sie innerhalb eines Werktags an.' : 'Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.', ok ? 'ok' : 'error')
+    return ok
+  }
+  const quick = async (topic: string) => {
+    if (!onRequest || quickBusy) return
+    if (!phone.trim()) { setAsk(topic); return }
+    setQuickBusy(true); await sendRequest([topic], phone.trim()); setQuickBusy(false)
+  }
   const pending = !!report.partial
   const q = v.query
   const comps = report.competitors?.list ?? []
@@ -202,7 +266,7 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
 
       {comps.length > 0 && onRequest && (
         <CompetitorCta comps={comps.slice(0, 3)} you={v.noProfile ? null : { rank: maps?.rank ?? null, reviews: yr ?? 0, rating: you?.rating ?? null }}
-          state={requested.includes(COMPETITOR_TOPIC) ? 'sent' : picked.includes(COMPETITOR_TOPIC) ? 'picked' : 'none'} onPick={() => add(COMPETITOR_TOPIC)} />
+          state={requested.includes(COMPETITOR_TOPIC) ? 'sent' : 'none'} busy={quickBusy} onPick={() => quick(COMPETITOR_TOPIC)} booking={booking} onWrite={onWrite} />
       )}
 
       {/* 2 — alle Prüfpunkte */}
@@ -254,8 +318,9 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
         </div>
       )}
       <div style={{ height: 26 }} />
-      <ConsultCta booking={booking} onWrite={onWrite} />
-      {onRequest && picked.length > 0 && <RequestBar topics={picked} phone={phone} booking={booking} onRemove={toggle} onClear={() => setPicked([])} onSend={onRequest} />}
+      <ConsultCta booking={booking} onWrite={onWrite} onCallback={onRequest ? () => quick(CONSULT_TOPIC) : undefined} />
+      {onRequest && picked.length > 0 && <RequestBar topics={picked} phone={phone} booking={booking} onRemove={toggle} onClear={() => setPicked([])} onSend={sendRequest} />}
+      {ask && <PhoneModal onClose={() => setAsk(null)} onSend={async tel => { const ok = await sendRequest([ask], tel); if (ok) setAsk(null); return ok }} />}
     </div>
   )
 }
@@ -286,7 +351,7 @@ function OpenItem({ label, why, state, onToggle }: { label: string; why: string 
 }
 
 /** Visueller Block vor «2. Alle Prüfpunkte»: Bewertungen der ersten drei gegen Ihre — mit Rückruf-Knopf. */
-function CompetitorCta({ comps, you, state, onPick }: { comps: { name: string; reviews: number; rating: number | null; rank?: number | null }[]; you: { rank: number | null; reviews: number; rating: number | null } | null; state: PickState; onPick: () => void }) {
+function CompetitorCta({ comps, you, state, busy, onPick, booking, onWrite }: { comps: { name: string; reviews: number; rating: number | null; rank?: number | null }[]; you: { rank: number | null; reviews: number; rating: number | null } | null; state: PickState; busy: boolean; onPick: () => void; booking: string | null; onWrite: () => void }) {
   const rows = [...comps.map((c, i) => ({ name: c.name, rank: c.rank ?? i + 1, reviews: c.reviews, rating: c.rating, me: false })),
     ...(you ? [{ name: 'Ihr Unternehmen', rank: you.rank, reviews: you.reviews, rating: you.rating, me: true }] : [])]
   const max = Math.max(1, ...rows.map(r => r.reviews))
@@ -295,8 +360,11 @@ function CompetitorCta({ comps, you, state, onPick }: { comps: { name: string; r
       <div>
         <p className="display" style={{ fontSize: 'clamp(20px, 2.2vw, 26px)', lineHeight: 1.2, margin: '0 0 10px' }}>Warum rufen Kunden bei Ihren Wettbewerbern an – und nicht bei Ihnen?</p>
         <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: '0 0 16px' }}>Wir sehen uns die ersten drei in Google Maps genau an: Profil, Bewertungen, Fotos, Website und Nennungen in der KI-Suche. Im Gespräch zeigen wir Ihnen, was sie anders machen und was Sie davon sofort übernehmen können.</p>
-        {state === 'sent' ? <p style={{ fontSize: 14.5, fontWeight: 700, color: '#0B5E30', margin: 0 }}>✓ Angefragt – wir rufen Sie an</p>
-          : <button type="button" onClick={onPick} className="btn btn-md btn-electric" disabled={state === 'picked'} style={{ opacity: state === 'picked' ? 0.6 : 1 }}>{state === 'picked' ? '✓ In Ihrer Anfrage' : 'Rückruf anfordern'} {state !== 'picked' && <span className="arw">→</span>}</button>}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}>
+          {state === 'sent' ? <p style={{ fontSize: 14.5, fontWeight: 700, color: '#0B5E30', margin: 0 }}>✓ Angefragt – wir rufen Sie an</p>
+            : <button type="button" onClick={onPick} className="btn btn-md btn-electric" disabled={busy} style={{ opacity: busy ? 0.6 : 1 }}>{busy ? 'Einen Moment…' : 'Rückruf anfordern'} <span className="arw">→</span></button>}
+          <TextAction booking={booking} onWrite={onWrite} />
+        </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <p style={{ ...muted, margin: 0 }}>Bewertungen in Google Maps</p>
@@ -332,7 +400,7 @@ function RequestBar({ topics, phone, booking, onRemove, onClear, onSend }: { top
     setBusy(true); setErr('')
     const done = await onSend(topics, (needPhone ? tel : phone).trim())
     setBusy(false)
-    if (done) onClear(); else setErr('Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.')
+    if (done) onClear(); else setErr('Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.')  // Toast kommt zusätzlich aus onSend
   }
   return (
     <div role="region" aria-label="Ihre Anfrage" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, padding: '0 12px 12px', pointerEvents: 'none' }}>
@@ -361,7 +429,6 @@ function RequestBar({ topics, phone, booking, onRemove, onClear, onSend }: { top
             style={{ flex: '1 1 200px', padding: '11px 12px', border: '1px solid rgba(255,255,255,0.35)', backgroundColor: '#fff', color: 'var(--ink)', fontSize: 14.5, fontFamily: 'inherit', borderRadius: 0 }} />}
           <button type="button" onClick={send} disabled={!ok || busy} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)', opacity: ok && !busy ? 1 : 0.5 }}>{busy ? 'Einen Moment…' : 'Rückruf anfordern'} <span className="arw">→</span></button>
           {booking && <a href={booking} target="_blank" rel="noreferrer" className="ul" style={{ color: '#fff', fontSize: 14 }}>oder Termin selbst wählen</a>}
-          {!needPhone && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}><span>Wir rufen an unter</span> <span>{phone}</span></span>}
         </div>
         {err && <p role="alert" style={{ fontSize: 13.5, color: '#FFB4B4', margin: '10px 0 0' }}>{err}</p>}
       </div>
@@ -401,16 +468,51 @@ export function PlanCard({ plan, numbered = false }: { plan: NonNullable<Report[
 }
 
 /** Einladung zur persönlichen Beratung (Bericht und Übersicht). */
-export function ConsultCta({ booking, onWrite }: { booking: string | null; onWrite: () => void }) {
+/** Textlink «Beratung vereinbaren»: Terminbuchung (sobald der Link da ist), sonst Nachricht ans Team. */
+function TextAction({ booking, onWrite, light = false }: { booking: string | null; onWrite: () => void; light?: boolean }) {
+  const st: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: light ? '#fff' : 'var(--ink)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }
+  return booking
+    ? <a href={booking} target="_blank" rel="noreferrer" className="ul" style={st}>Beratung vereinbaren →</a>
+    : <button type="button" onClick={onWrite} className="ul" style={st}>Beratung vereinbaren →</button>
+}
+
+/** Telefon abfragen, wenn es im Profil fehlt (wird dort gespeichert). */
+function PhoneModal({ onClose, onSend }: { onClose: () => void; onSend: (tel: string) => Promise<boolean> }) {
+  const [tel, setTel] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ok = tel.replace(/\D/g, '').length >= 6
+  const send = async (e: React.FormEvent) => { e.preventDefault(); if (!ok || busy) return; setBusy(true); await onSend(tel.trim()); setBusy(false) }
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="pm-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      onKeyDown={e => { if (e.key === 'Escape') onClose() }}
+      style={{ position: 'fixed', inset: 0, zIndex: 50, backgroundColor: 'rgba(16,17,20,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <form onSubmit={send} style={{ ...card, width: '100%', maxWidth: 440, boxShadow: '0 30px 70px rgba(16,17,20,0.25)' }}>
+        <p id="pm-title" className="display" style={{ fontSize: 22, lineHeight: 1.2, margin: '0 0 8px' }}>Rückruf anfordern</p>
+        <p style={{ ...sub, margin: '0 0 16px' }}>Unter welcher Nummer erreichen wir Sie? Wir speichern sie in Ihrem Profil, damit wir beim nächsten Mal nicht fragen müssen.</p>
+        <input type="tel" autoFocus value={tel} onChange={e => setTel(e.target.value)} placeholder="+49 …" autoComplete="tel" aria-label="Ihre Telefonnummer"
+          style={{ width: '100%', padding: '12px 14px', border: '1px solid rgba(16,17,20,0.14)', borderRadius: 12, fontSize: 15, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+          <button type="submit" className="btn btn-md btn-electric" disabled={!ok || busy} style={{ opacity: ok && !busy ? 1 : 0.45 }}>{busy ? 'Einen Moment…' : 'Rückruf anfordern'} <span className="arw">→</span></button>
+          <button type="button" className="btn btn-md btn-outline-light" onClick={onClose}>Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+export function ConsultCta({ booking, onWrite, onCallback }: { booking: string | null; onWrite: () => void; onCallback?: () => void }) {
   return (
     <div style={{ ...card, backgroundColor: 'var(--ink)', color: '#fff', border: 'none', display: 'flex', gap: 20, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
       <div style={{ maxWidth: 620 }}>
         <p style={{ fontWeight: 700, fontSize: 18, margin: '0 0 6px' }}>Fragen zu Ihrem Plan?</p>
         <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0, color: 'rgba(255,255,255,0.8)' }}>Vereinbaren Sie eine kostenlose persönliche Beratung: In 20 Minuten gehen wir Ihren Plan durch, beantworten Ihre Fragen und sagen Ihnen, was am schnellsten wirkt. Wenn Sie möchten, erklären wir auch, wie wir Ihnen helfen können.</p>
       </div>
-      {booking
-        ? <a href={booking} target="_blank" rel="noreferrer" className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung vereinbaren <span className="arw">→</span></a>
-        : <button type="button" onClick={onWrite} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung anfragen <span className="arw">→</span></button>}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}>
+        {booking
+          ? <a href={booking} target="_blank" rel="noreferrer" className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung vereinbaren <span className="arw">→</span></a>
+          : <button type="button" onClick={onWrite} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)' }}>Beratung vereinbaren <span className="arw">→</span></button>}
+        {onCallback && <button type="button" onClick={onCallback} className="ul" style={{ fontSize: 14, fontWeight: 600, color: '#fff', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>Rückruf anfordern →</button>}
+      </div>
     </div>
   )
 }

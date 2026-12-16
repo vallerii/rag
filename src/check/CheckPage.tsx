@@ -356,19 +356,17 @@ export default function CheckPage() {
     const hadChecks = (await loadMyChecks().catch(() => [])).length > 0
     // Nicht länger als 4 s auf die Quellen warten — sonst leer anlegen und im Kundenbereich ergänzen.
     const empty: Source[] = SOURCE_ORDER.map(key => ({ key, value: '', found: false }))
+    // QR-Code aus dem Brief: die Analyse liegt schon vor → kaum warten.
     const found = touched.current && srcDraft ? srcDraft
-      : await Promise.race([discovery.current ?? Promise.resolve(empty), new Promise<Source[]>(r => setTimeout(() => r(empty), 4000))])
+      : await Promise.race([discovery.current ?? Promise.resolve(empty), new Promise<Source[]>(r => setTimeout(() => r(empty), lead ? 1200 : 4000))])
     // Anmeldung = Bestätigung der Quellen: die Analyse startet sofort (Kundenbereich ruft audit-collect auf).
     const id = await createCheck({
       place: withPhone(place), region: `${place.city} + 30 km`, sources: found.length ? found : empty, contact, confirmed: true,
       sourcePage: params.get('from') ?? (crmRef ? `crm-${crmRef}` : null),
     })
     if (!id) return 'Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
-    // QR-Code aus dem Brief: die Analyse liegt schon vor — Bericht laden (höchstens 45 s), dann direkt in den Kundenbereich.
-    if (lead) {
-      setLoadingReport(true); markAuditStarted(id)
-      await runAuditNow(id)
-    }
+    // Sofort in den Kundenbereich: dort startet die Datensammlung (audit-collect), der Bericht erscheint live
+    // über watchMyData; bis dahin zeigt der Kundenbereich das Bericht-Layout als Platzhalter. Kein Zwischenbildschirm.
     // Neues Konto (gerade angelegt) → Begrüßung; bestehendes Konto → Hinweis «weitere Firma hinzugefügt».
     const fresh = Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000 && !hadChecks
     window.location.href = `/kabinett?firma=${id}&${fresh ? 'welcome=1' : 'neu=1'}`

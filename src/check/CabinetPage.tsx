@@ -11,7 +11,8 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
-import { ReportV2, hasReportV2 } from './ReportV2'
+import { ReportSkeleton, ReportV2, hasReportV2 } from './ReportV2'
+import { Toaster, toast } from './toast'
 import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
 import { CompanySwitcher, RecommendedCard, NextStepCard, OfferPanel, bookingLink, type NextStep } from './CabinetExtras'
@@ -104,10 +105,21 @@ function PendingCard({ assigned }: { assigned: boolean }) {
   )
 }
 
+// Beim Öffnen: dieselbe Kopfzeile und das Bericht-Layout als Platzhalter — kein leerer Zwischenbildschirm.
 function Loading() {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, color: 'var(--muted)', fontSize: 15 }}>
-      <span className="ck-spin" aria-hidden="true" />Kundenbereich wird geladen…
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge) 48px' }}>
+        <div style={{ height: 66, display: 'flex', alignItems: 'center', gap: 14, borderBottom: '1px solid #E4E1DB' }}>
+          <Logo />
+          <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)' }}>Kundenbereich</span>
+        </div>
+        <div style={{ padding: 'clamp(28px, 4vw, 48px) 0 28px' }}>
+          <span className="cab-skel" style={{ display: 'block', width: 'min(420px, 70%)', height: 34, marginBottom: 10 }} />
+          <span className="cab-skel" style={{ display: 'block', width: 'min(240px, 50%)', height: 14 }} />
+        </div>
+        <ReportSkeleton text="Ihr Kundenbereich wird geladen…" />
+      </div>
     </div>
   )
 }
@@ -296,7 +308,7 @@ export default function CabinetPage() {
     setSending(true)
     const m = await sendMessage(text)
     setSending(false)
-    if (m) { setMsgs(list => [...list, m]); setDraft('') }
+    if (m) { setMsgs(list => [...list, m]); setDraft('') } else toast('Die Nachricht wurde nicht gesendet. Bitte versuchen Sie es noch einmal.', 'error')
   }
   // Anfrage aus dem Bericht (Punkte «Auf Anfrage», Wettbewerber-Analyse): als Nachricht an das Team, Telefon ins Profil.
   const REQ_HEAD = 'Anfrage aus dem Bericht – bitte um Rückruf:'
@@ -306,13 +318,14 @@ export default function CabinetPage() {
       const next = { name: contact.name, phone }
       if (await saveMyContact(next)) setContact(next)
     }
-    const m = await sendMessage([REQ_HEAD, ...topics.map(t => `– ${t}`), `Telefon: ${phone}`].join('\n'))
+    const m = await sendMessage([REQ_HEAD, ...topics.map(t => `– ${t}`), ...(place?.name ? [`Firma: ${place.name}`] : []), `Telefon: ${phone}`].join('\n'))
     if (m) setMsgs(list => [...list, m])
     return !!m
   }
   const saveSources = async () => {
     if (!check) return
-    if (await updateSources(check.id, sourcesDraft)) putCheck({ ...check, sources: sourcesDraft })
+    if (await updateSources(check.id, sourcesDraft)) { putCheck({ ...check, sources: sourcesDraft }); toast('Gespeichert.') }
+    else toast('Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.', 'error')
     setEditing(false)
   }
 
@@ -355,6 +368,7 @@ export default function CabinetPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)' }}>
+      <Toaster />
       <header style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--ink)', position: 'relative', zIndex: 5 }}>
         {/* Punkte im eigenen Rahmen beschneiden — der Header selbst darf nicht clippen (Firmen-Menü ragt heraus). */}
         <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
@@ -471,45 +485,7 @@ export default function CabinetPage() {
               defaults={{ company: place?.name ?? '', phone: contact.phone, website: check?.sources.find(x => x.key === 'website')?.value ?? '', city: place?.city ?? '', industry: place?.category ?? '' }} />
           </div>
             )}
-            {check && !scratch && !scored && (
-              <div style={{ ...card, backgroundColor: 'var(--electric)', color: '#fff', border: 'none' }}>
-                <Eyebrow color="rgba(255,255,255,0.7)">Sichtbarkeit gesamt</Eyebrow>
-                <p className="display" style={{ fontSize: 'clamp(64px, 8vw, 96px)', lineHeight: 0.95, margin: '6px 0 4px' }}>
-                  {scored ? (total ?? '—') : <span className="cab-skel" aria-label="Wird ermittelt" style={{ display: 'inline-block', width: '1.6em', height: '0.62em', marginRight: 10, verticalAlign: 'baseline', borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.3)' }} />}<span style={{ fontSize: 22, fontWeight: 500, opacity: 0.6, letterSpacing: 0 }}> / 100</span><Delta d={diff.total} />
-                </p>
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: 'rgba(255,255,255,0.78)', margin: '12px 0 0', maxWidth: 360 }}>
-                  {scored
-                    ? 'Kein SEO-Score, sondern ein Arbeitsbild: wo Ihr Unternehmen schon gut dasteht und wo die größten Lücken sind.'
-                    : 'Wird gerade ermittelt. Sobald Ihr Bericht fertig ist, sehen Sie hier die Gesamtbewertung und später die Entwicklung.'}
-                </p>
-              </div>
-            )}
-            {check && !scratch && !scored && (
-            <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
-              {chans.map((c, i) => (
-                <div key={c.key} style={{ ...card, display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
-                    <span className="d-tile d-tile-sm" aria-hidden>{CHAN_ICON[i] ?? CHAN_ICON[0]}</span>
-                    {scored ? <span className="display" style={{ fontSize: 28, lineHeight: 1 }}>{c.score !== null ? c.score : '—'}<Delta d={diff.ch(c.key)} /></span>
-                      : <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--electric)', backgroundColor: '#F0EEEA', borderRadius: 999, padding: '5px 10px' }}>Wird geprüft</span>}
-                  </div>
-                  <p style={{ fontWeight: 700, fontSize: 16, margin: '0 0 6px', letterSpacing: '-0.01em' }}>{c.title}</p>
-                  <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--muted)', margin: 0, flex: 1 }}>{c.desc}</p>
-                  <div style={{ height: 5, borderRadius: 3, backgroundColor: '#F0EEEA', marginTop: 18 }}>
-                    {scored
-                      ? <div style={{ width: c.score !== null ? `${c.score}%` : '0%', height: '100%', borderRadius: 3, backgroundColor: 'var(--electric)', transition: 'width 0.9s var(--ease)' }} />
-                      : <div className="cab-skel" style={{ width: `${[38, 52, 30, 45][i] ?? 40}%`, height: '100%', borderRadius: 3, animationDelay: `${i * 0.2}s` }} />}
-                  </div>
-                </div>
-              ))}
-            </div>
-            )}
-            {check && !scored && !scratch && (
-              <div style={card}>
-                <p style={{ fontWeight: 700, fontSize: 16, margin: '0 0 6px' }}>Was wir zuerst empfehlen</p>
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--muted)', margin: 0 }}>Die drei wichtigsten Schritte für Ihr Unternehmen stehen im Bericht.</p>
-              </div>
-            )}
+            {check && !scratch && !scored && <ReportSkeleton />}
             {rec && !offer && !scored && <RecommendedCard rec={rec} booking={book} onWrite={write} />}
             {!check && !intake && (
           <div style={{ ...card, display: 'flex', gap: 20, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>

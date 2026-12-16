@@ -141,7 +141,7 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
 
   const logoutHere = async () => { await signOut(); setUser(null) }
 
-  if (!checked || (busy && user && !error)) return <p style={{ fontSize: 14.5, color: 'var(--muted)' }}>{checked ? 'Ihr Kundenbereich wird geöffnet…' : '…'}</p>
+  if (!checked || (busy && user && !error)) return <p style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14.5, color: 'var(--muted)', margin: 0 }}><span className="ck-spin" aria-hidden="true" />{checked ? 'Ihr Kundenbereich wird geöffnet…' : '…'}</p>
 
   return (
     <form onSubmit={submit}>
