@@ -55,10 +55,14 @@
 - Строки целиком в базу RAG не копируются — только строка того, кто зарегистрировался.
 
 ## Поток 1. Пришёл по QR из письма
-1. Grok заполнил строку, CRM отправила письмо. QR сейчас: `/check?place=<place_id>&ref=<код>`, без place_id — `/check?q=<название город>&ref=<код>`. В таблицах place_id нет, поэтому **CRM добавляет в QR `cid`**, если он есть в ссылке Google Maps: `/check?cid=<cid>&ref=<код>` (одна правка в `ragLink`, `lib/letters/rag.js`).
-2. Человек сканирует QR → RAG по `cid` находит строку и показывает только название компании и город → **короткая регистрация: e-mail + пароль** (или Google). Без шагов «проверьте сайт и соцсети».
+1. Grok заполнил строку, CRM отправила письмо. **QR и адрес в письме (с 16.12.2026):** `/bericht/KA-<код>`; без смартфона человек открывает `/bericht` и вводит код из письма (`KA-XXXXXX`, 6 знаков без I, O, 0, 1).
+   - CRM при создании письма сохраняет фирму в `crm_letters.recipient.target` (`placeId`, `cid` из ссылки Google Maps, `q` = название + город; `ragTarget` в `lib/letters/rag.js`).
+   - Страница `/bericht/KA-…` (`src/check/BerichtPage.tsx`) → Edge Function `lead-preview` с `{ code }` → CRM `GET /api/letter-code?code=…` (заголовок `x-rag-key` = секрет `RAG_LINK_SECRET`, одинаковый в Vercel CRM и в Supabase) → дальше поиск строки по `cid`, как раньше. CRM отдаёт только название, `cid`/`placeId` и `q`.
+   - Неизвестный код → «Diesen Code kennen wir nicht»; нет ни анализа, ни карточки → обычный `/check?q=…`.
+   - Старые ссылки `/check?cid=<cid>&q=…&ref=<код>` (письма до 16.12.2026) работают как раньше.
+2. Человек сканирует QR → на фоне размытый макет отчёта, сверху название компании и дата анализа → **короткая регистрация: e-mail + пароль** (или Google, после возврата сразу дальше). Без шагов «проверьте сайт и соцсети».
 3. RAG копирует строку в проверку, считает оценки той же формулой, что CRM, публикует отчёт системой. Экран загрузки с честным текстом «загружаем вашу проверку от <дата>».
-4. Человек сразу в кабинете с полным отчётом (все находки, конкуренты, ответы ИИ, рекомендации), «Stand: <дата проверки>», без колонки Belege. Письма «отчёт готов» нет.
+4. Человек сразу в кабинете (`/kundenbereich`, бывший `/kabinett`) с полным отчётом (все находки, конкуренты, ответы ИИ, рекомендации), «Stand: <дата проверки>», без колонки Belege. Письма «отчёт готов» нет.
 5. Places-автопроверка не запускается. Источник заявки — `crm-<код>` (уже работает).
 6. Без `cid` в QR (у компании нет Google-карточки) — как сейчас: поиск по названию, затем поиск строки по домену / телефону / названию + индексу.
 
@@ -136,15 +140,15 @@ Grok получает: что уже известно (для контекста
 Правила работы: отдельная ветка, без коммита и деплоя без «ок»; `.env` и секреты не трогать; SQL идемпотентный, как существующие `supabase/*.sql`; тексты на сайте — на немецком.
 
 ## Деплой (по порядку)
-1. **Supabase → секреты** (`npx supabase secrets set --project-ref bmajnndqvpemerecvjfz …`): `GOOGLE_SERVICE_ACCOUNT_JSON` (тот же JSON, что у CRM), `ANALYSIS_CRON_SECRET` и `GROK_MCP_KEY` (длинные случайные).
+1. **Supabase → секреты** (`npx supabase secrets set --project-ref bmajnndqvpemerecvjfz …`): `GOOGLE_SERVICE_ACCOUNT_JSON` (тот же JSON, что у CRM), `ANALYSIS_CRON_SECRET` и `GROK_MCP_KEY` (длинные случайные), `RAG_LINK_SECRET` (тот же, что в Vercel CRM; создать: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`), при другом адресе CRM — `CRM_URL` (по умолчанию `https://lead-crm-campaigns.vercel.app`).
 2. **SQL Editor:** `analysis.sql` (после schema/admin/project/flow/addendum), затем `notify.sql` (письма: без «Bericht fertig» для системных отчётов, новое «Analyse fertig»). После любого повторного запуска `schema.sql` — снова `analysis.sql`.
 3. **Edge Functions:** `npx supabase functions deploy audit-collect analysis-lookup lead-sheets lead-preview analysis-queue analysis-cron notify grok-mcp --project-ref bmajnndqvpemerecvjfz`; старую удалить: `npx supabase functions delete prospects --project-ref bmajnndqvpemerecvjfz`.
 4. **Расписание:** включить pg_cron (Supabase → Integrations → Cron), положить в Vault `analysis_cron_url` и `analysis_cron_secret` (команды в начале `supabase/cron.sql`), выполнить `cron.sql`.
 5. **Сайт RAG** (Vercel) — ветка `lead-flow`. Перед этим `npm run build`, `npm run test:db`, `npm run test:fn` локально.
 6. **Админка → «Lead-Tabellen»:** подключить вкладки таблиц лидов (расшарить на e-mail сервисного аккаунта — его показывает страница), «Auf Dubletten prüfen».
-7. **CRM** (Vercel) — ветка `lead-flow`: QR с `cid`, новый промпт.
+7. **CRM** (Vercel): переменная `RAG_LINK_SECRET` (до деплоя), QR `/bericht/KA-<код>`, `api/letter-code.js`. Письма, созданные до 16.12.2026 и не отправленные, пересоздать.
 8. **Grok:** когда будет доступ — подключить коннектор и автоматизацию по `docs/grok-mcp.md`.
-9. **Проверка:** `/check?cid=<номер карточки из таблицы>&ref=TEST` → короткая регистрация → отчёт сразу, оценки как в письме; самостоятельная регистрация компании не из таблиц → первые результаты + очередь в «Analysen».
+9. **Проверка:** `/bericht` → код тестового письма (или `/check?cid=<номер карточки из таблицы>&ref=TEST`) → короткая регистрация → отчёт сразу, оценки как в письме; самостоятельная регистрация компании не из таблиц → первые результаты + очередь в «Analysen».
 
 ## Требует проверки
 - **ИИ-поиск в письме.** Во всех 79 проверенных строках таблицы «Köln 134» Befund KI-Suche написан как ответы ChatGPT («In 3 von 3 Antworten von ChatGPT genannt»). Grok Bot, скорее всего, не может открыть ChatGPT и отвечает сам за себя — тогда в официальном письме стоит неподтверждённое утверждение. Решено пока оставить как есть. Проверить: как Grok на самом деле получает эти ответы; если сам — писать «laut KI-Suche (Grok)» или проверять пункт вручную.
@@ -157,3 +161,11 @@ Grok получает: что уже известно (для контекста
 - Grok — подписка ($30/мес), API не подключаем.
 - Places: поток 1 — только поиск компании (без автопроверки); поток 2 — 3–5 запросов на регистрацию. При ~500 регистраций в месяц — в бесплатном лимите.
 - Ручная проверка 500 компаний — ~250 ч/мес; Grok + выборочная проверка (~10 %) заметно дешевле.
+
+## Адреса сайта (16.12.2026)
+- `/check` — бесплатная проверка (3 шага: поиск фирмы → найденные сайт и соцсети → регистрация). Фирмы нет в Google → форма «Nicht dabei?».
+- `/fragebogen` (бывший `/start`) — 4 вопроса для тех, у кого ещё нет сайта или карточки; результат — рекомендация в кабинете.
+- `/bericht`, `/bericht/KA-<код>` — вход для получателей письма (QR или код вручную).
+- `/kundenbereich` (бывший `/kabinett`) — кабинет.
+- Старые `/start` и `/kabinett` перенаправляются (`vercel.json → redirects`, плюс подстраховка в роутере `src/App.tsx`).
+- Supabase → Authentication → Redirect URLs: должны проходить `/kundenbereich`, `/check?…` и `/bericht/**` (проще всего маска `https://ortsfuchs.vercel.app/**`, после переезда — то же для ortsfuchs.de).
