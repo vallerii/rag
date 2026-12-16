@@ -8,8 +8,8 @@ import AccountStep from './AccountStep'
 import { Logo, useNoindex } from './CheckPage'
 import { ReportSkeleton } from './ReportV2'
 import {
-  SOURCE_ORDER, createCheck, discoverSources, findMyCheck, getCompany, letterPreview, loadMyChecks, normalizeLetterCode,
-  type Contact, type LeadPreview, type Place, type Source,
+  SOURCE_ORDER, createCheck, discoverSources, findMyCheck, getCompany, letterPreview, loadMyChecks, normalizeLetterCode, searchCompanies,
+  type Contact, type LeadPreview, type Place, type Source, type Suggestion,
 } from './data'
 
 const VALID = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/
@@ -26,6 +26,12 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
   const [place, setPlace] = useState<Place | null>(null)
   const [placeBusy, setPlaceBusy] = useState(false)
   const discovery = useRef<Promise<Source[]> | null>(null)
+  // Firma zum Brief nicht eindeutig (keine Kartennummer im Brief): hier auf der Seite auswählen, nicht neu suchen lassen.
+  const [choices, setChoices] = useState<Suggestion[] | null>(null)
+  const pick = (id: string) => {
+    setPlaceBusy(true); setChoices(null)
+    getCompany(id).then(p => { setPlace(p); if (p) discovery.current = discoverSources(p).catch(() => []) }).finally(() => setPlaceBusy(false))
+  }
 
   const load = () => {
     if (!VALID.test(code)) { setState({ kind: 'unknown' }); return }
@@ -33,13 +39,12 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
     letterPreview(code).then(r => {
       if (!r) { setState({ kind: 'error' }); return }
       if (r.unknown) { setState({ kind: 'unknown' }); return }
-      // Weder Analyse noch Google-Profil bekannt → normaler Check mit dem Namen aus dem Brief.
-      if (!r.found && !r.placeId) { window.location.replace(`/check?${new URLSearchParams({ q: r.q || r.name || '', ref: code })}`); return }
       setState({ kind: 'ready', lead: r })
-      if (r.placeId) {
-        setPlaceBusy(true)
-        getCompany(r.placeId).then(p => { setPlace(p); if (p) discovery.current = discoverSources(p).catch(() => []) }).finally(() => setPlaceBusy(false))
-      }
+      if (r.placeId) { pick(r.placeId); return }
+      // Google-Profil nicht eindeutig: Treffer zum Namen aus dem Brief zur Auswahl (höchstens 3).
+      const q = r.q || r.name || ''
+      if (q) { setPlaceBusy(true); searchCompanies(q).then(list => setChoices(list.slice(0, 3))).catch(() => setChoices([])).finally(() => setPlaceBusy(false)) }
+      else setChoices([])
     })
   }
   useEffect(() => { if (code) load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,8 +139,28 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
                   ? <span>Melden Sie sich kostenlos an – Ihr vollständiger Bericht mit allen Prüfpunkten und Ihrem persönlichen Plan öffnet sich sofort.</span>
                   : <span>Melden Sie sich kostenlos an – erste Ergebnisse sehen Sie sofort, den vollständigen Bericht innerhalb von 24 Stunden.</span>}
               </p>
-              <AccountStep compact submitLabel="Bericht öffnen" loggedInLabel="Bericht öffnen" onAuthed={createAndGo}
-                googleNext={`/bericht/KA-${code}`} ready={!!place && !placeBusy} />
+              {choices && (
+                <div style={{ margin: '0 0 18px' }}>
+                  <p style={{ fontWeight: 700, fontSize: 15, margin: '0 0 8px' }}>Welches ist Ihr Unternehmen?</p>
+                  {choices.length ? (
+                    <div style={{ border: '1px solid var(--line)', borderRadius: 16, overflow: 'hidden' }}>
+                      {choices.map((c, i) => (
+                        <button key={c.id} type="button" onClick={() => pick(c.id)} className="ck-result"
+                          style={{ display: 'flex', gap: 12, alignItems: 'center', width: '100%', padding: '14px 16px', border: 'none', borderTop: i ? '1px solid var(--line-soft)' : 'none', backgroundColor: '#fff', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink)' }}>
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: 'block', fontWeight: 600, fontSize: 14.5 }}>{c.main}</span>
+                            <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)', marginTop: 3 }}>{c.secondary}</span>
+                          </span>
+                          <span style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>Das bin ich →</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}><span>Wir konnten Ihr Google-Profil nicht finden.</span> <a href={`/check?${new URLSearchParams({ q: lead.q || name, ref: code })}`} className="ul" style={{ color: 'var(--ink)', fontWeight: 600 }}>Unternehmen suchen →</a></p>}
+                </div>
+              )}
+              {place && !choices && <p style={{ fontSize: 13.5, color: 'var(--muted)', margin: '-6px 0 16px' }}>{place.address}</p>}
+              {!choices && <AccountStep compact submitLabel="Bericht öffnen" loggedInLabel="Bericht öffnen" onAuthed={createAndGo}
+                googleNext={`/bericht/KA-${code}`} ready={!!place && !placeBusy} />}
             </>
           )}
         </section>
