@@ -128,6 +128,8 @@ export default function CabinetPage() {
   useNoindex('Kundenbereich | OrtsFuchs')
   const [loading, setLoading] = useState(true)
   const [userEmail, setUserEmail] = useState('')
+  // Anmeldearten des Kontos (Supabase app_metadata.providers): 'email' = mit Passwort, 'google' = mit Google.
+  const [providers, setProviders] = useState<string[]>([])
   const [check, setCheck] = useState<CheckRow | null>(null)
   const [checks, setChecks] = useState<CheckRow[]>([])
   const [order, setOrder] = useState<OrderRow | null>(null)
@@ -173,6 +175,7 @@ export default function CabinetPage() {
       const u = await currentUser()
       if (!u) { window.location.replace('/login?next=' + encodeURIComponent('/kundenbereich')); return }
       setUserEmail(u.email ?? '')
+      setProviders(((u.app_metadata?.providers as string[] | undefined) ?? [u.app_metadata?.provider as string]).filter(Boolean))
       const [c, o, m, mg, of, ap, ct, pj, qz] = await Promise.all([loadMyChecks(), loadLatestOrder(), loadMessages(), loadMyManager(), loadMyOffers(), loadMyAppointments(), loadMyContact(u), loadMyProjects(), loadMyQuiz()])
       // Gewählte Firma: ?firma=<id>, sonst die zuletzt geprüfte.
       const want = new URLSearchParams(window.location.search).get('firma')
@@ -450,11 +453,7 @@ export default function CabinetPage() {
             <strong>Diese Firma prüfen wir bereits.</strong> Hier sehen Sie den aktuellen Stand, ein zweiter Check ist nicht nötig.
           </div>
         )}
-        {notice === 'welcome' && (
-          <div style={{ marginBottom: 18, padding: '14px 18px', borderRadius: 16, backgroundColor: '#E6F6EC', color: '#0B5E30', fontSize: 14.5, lineHeight: 1.55 }}>
-            <strong>Ihr Kundenbereich ist angelegt.</strong> Melden Sie sich künftig mit Ihrer E-Mail und Ihrem Passwort an.
-          </div>
-        )}
+        {/* welcome=1: kein Hinweis mehr — wer mit Google kam, hat kein Passwort; die Anmeldung kennt der Kunde ohnehin. */}
 
         {tab === 'offer' && offer && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -660,7 +659,7 @@ export default function CabinetPage() {
 
         {tab === 'termine' && <AppointmentsPanel list={appts} booking={book} locked={canBook ? undefined : lockedHint} onWrite={write} />}
 
-        {tab === 'konto' && <AccountPanel email={userEmail} contact={contact} onContact={setContact} />}
+        {tab === 'konto' && <AccountPanel email={userEmail} contact={contact} onContact={setContact} google={providers.includes('google')} hasPassword={!providers.length || providers.includes('email')} />}
 
         {tab === 'messages' && (
           <div className="cab-grid-msg" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 18, alignItems: 'start' }}>

@@ -3161,5 +3161,11 @@
   "Welches ist Ihr Unternehmen?": "Какая из этих компаний ваша?",
   "Das bin ich →": "Это я →",
   "Wir konnten Ihr Google-Profil nicht finden.": "Мы не нашли ваш профиль в Google.",
-  "Unternehmen suchen →": "Найти компанию →"
+  "Unternehmen suchen →": "Найти компанию →",
+  "Anmeldung mit": "Способ входа",
+  "E-Mail und Passwort": "E-mail и пароль",
+  "Passwort festlegen (optional)": "Задать пароль (по желанию)",
+  "Passwort festlegen": "Задать пароль",
+  "Passwort gespeichert.": "Пароль сохранён.",
+  "Sie melden sich mit Google an, ein Passwort brauchen Sie dafür nicht. Wenn Sie möchten, legen Sie eines fest – dann können Sie sich auch mit E-Mail und Passwort anmelden.": "Вы входите через Google — пароль для этого не нужен. Если хотите, задайте его: тогда сможете входить и по e-mail с паролем."
 }

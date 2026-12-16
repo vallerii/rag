@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dateLocale } from '../i18n'
 import { LockedBooking } from './CabinetExtras'
-import { changePassword, deleteMyAccount, saveMyContact, type Appointment, type MyContact } from './data'
+import { changePassword, deleteMyAccount, saveMyContact, setFirstPassword, type Appointment, type MyContact } from './data'
 
 const card: React.CSSProperties = { backgroundColor: '#fff', borderRadius: 22, border: '1px solid var(--line-soft)', padding: 'clamp(20px, 2.6vw, 28px)' }
 const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '10px 12px', border: '1px solid rgba(16,17,20,0.14)', borderRadius: 12, fontSize: 14, fontFamily: 'inherit', outline: 'none', color: 'var(--ink)', backgroundColor: '#fff' }
@@ -144,16 +144,23 @@ export function ConfirmDialog({ title, children, confirmLabel, busyLabel = 'Eine
   )
 }
 
-export function AccountPanel({ email, contact, onContact }: { email: string; contact: MyContact; onContact: (c: MyContact) => void }) {
+export function AccountPanel({ email, contact, onContact, google = false, hasPassword = true }: {
+  email: string; contact: MyContact; onContact: (c: MyContact) => void
+  /** Anmeldung mit Google verknüpft */
+  google?: boolean
+  /** Konto hat ein Passwort (Anmeldung mit E-Mail). Nur Google → «Passwort festlegen» statt «Passwort ändern». */
+  hasPassword?: boolean
+}) {
   const [pw, setPw] = useState({ cur: '', next: '' }), [pwBusy, setPwBusy] = useState(false), [pwMsg, setPwMsg] = useState<'' | 'ok' | 'wrong' | 'error'>('')
+  const [withPw, setWithPw] = useState(hasPassword)
   const [del, setDel] = useState(false)
   const changePw = async (e: React.FormEvent) => {
     e.preventDefault()
     if (pw.next.length < 8 || pwBusy) return
     setPwBusy(true); setPwMsg('')
-    const r = await changePassword(email, pw.cur, pw.next)
+    const r = withPw ? await changePassword(email, pw.cur, pw.next) : await setFirstPassword(pw.next)
     setPwBusy(false); setPwMsg(r)
-    if (r === 'ok') setPw({ cur: '', next: '' })
+    if (r === 'ok') { setPw({ cur: '', next: '' }); setWithPw(true) }
   }
   const remove = async () => {
     const r = await deleteMyAccount()
@@ -167,18 +174,22 @@ export function AccountPanel({ email, contact, onContact }: { email: string; con
           {kick('Anmeldung')}
           <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 4px' }}>E-Mail</p>
           <p style={{ fontWeight: 600, fontSize: 15, margin: 0, overflowWrap: 'anywhere' }}>{email}</p>
+          <p style={{ fontSize: 13, color: 'var(--muted)', margin: '12px 0 4px' }}>Anmeldung mit</p>
+          <p style={{ fontWeight: 600, fontSize: 15, margin: 0 }}>{[google && 'Google', withPw && 'E-Mail und Passwort'].filter(Boolean).join(' · ') || 'E-Mail'}</p>
         </section>
         <ContactForm contact={contact} onSaved={onContact} title="Kontaktdaten" />
       </div>
       <div style={{ display: 'grid', gap: 18 }}>
         <form onSubmit={changePw} style={{ ...card, display: 'grid', gap: 14 }}>
-          {kick('Passwort ändern')}
-          <label style={label}>Aktuelles Passwort<input style={field} type="password" value={pw.cur} onChange={e => setPw({ ...pw, cur: e.target.value })} autoComplete="current-password" required /></label>
+          {kick(withPw ? 'Passwort ändern' : 'Passwort festlegen (optional)')}
+          {withPw
+            ? <label style={label}>Aktuelles Passwort<input style={field} type="password" value={pw.cur} onChange={e => setPw({ ...pw, cur: e.target.value })} autoComplete="current-password" required /></label>
+            : <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>Sie melden sich mit Google an, ein Passwort brauchen Sie dafür nicht. Wenn Sie möchten, legen Sie eines fest – dann können Sie sich auch mit E-Mail und Passwort anmelden.</p>}
           <label style={label}>Neues Passwort<input style={field} type="password" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" required /></label>
           <p style={{ fontSize: 12.5, margin: '-6px 2px 0', color: pw.next.length >= 8 ? '#0F7A3E' : 'var(--muted)' }}>Mindestens 8 Zeichen</p>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="submit" className="btn btn-md btn-electric" disabled={pwBusy || pw.next.length < 8 || !pw.cur}>{pwBusy ? 'Wird gespeichert…' : 'Passwort ändern'}</button>
-            {pwMsg === 'ok' && ok('Passwort geändert.')}
+            <button type="submit" className="btn btn-md btn-electric" disabled={pwBusy || pw.next.length < 8 || (withPw && !pw.cur)}>{pwBusy ? 'Wird gespeichert…' : withPw ? 'Passwort ändern' : 'Passwort festlegen'}</button>
+            {pwMsg === 'ok' && ok('Passwort gespeichert.')}
             {pwMsg === 'wrong' && bad('Das aktuelle Passwort stimmt nicht.')}
             {pwMsg === 'error' && bad('Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.')}
           </div>

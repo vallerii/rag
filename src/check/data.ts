@@ -582,6 +582,11 @@ export async function changePassword(email: string, current: string, next: strin
   const { error } = await s.auth.updateUser({ password: next })
   return error ? 'error' : 'ok'
 }
+/** Konto nur mit Google: Passwort zusätzlich festlegen (dann geht auch die Anmeldung mit E-Mail + Passwort). */
+export async function setFirstPassword(next: string): Promise<'ok' | 'error'> {
+  const { error } = await (await getSupabase()).auth.updateUser({ password: next })
+  return error ? 'error' : 'ok'
+}
 export async function deleteMyAccount(): Promise<boolean> {
   const s = await getSupabase()
   const { error } = await s.rpc('delete_my_account')
