@@ -386,12 +386,11 @@ export default function CabinetPage() {
             <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)' }}>Kundenbereich</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button type="button" onClick={() => setContactTopic(CONSULT_TOPIC)} className="btn btn-md btn-electric ck-hide-sm" style={{ padding: '9px 16px', fontSize: 13.5 }}>Beratung vereinbaren</button>
             <LangSwitch />
+            <button type="button" onClick={() => setContactTopic(CONSULT_TOPIC)} className="btn btn-md btn-electric ck-hide-sm" style={{ padding: '9px 16px', fontSize: 13.5 }}>Beratung vereinbaren</button>
             <button type="button" onClick={() => setTab('konto')} title="Konto & Einstellungen" aria-label="Konto & Einstellungen" aria-current={tab === 'konto' ? 'page' : undefined}
-              className="cab-profile" style={{ display: 'flex', alignItems: 'center', gap: 10, background: tab === 'konto' ? '#fff' : 'none', border: 'none', borderRadius: 999, padding: '4px 12px 4px 4px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}>
+              className="cab-profile" style={{ display: 'flex', alignItems: 'center', gap: 10, background: tab === 'konto' ? '#fff' : 'none', border: 'none', borderRadius: 999, padding: 4, cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}>
               <span style={{ width: 34, height: 34, borderRadius: '50%', backgroundColor: 'var(--electric)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{initials(displayName)}</span>
-              <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600 }}>{displayName}</span>
             </button>
             <button type="button" onClick={logout} className="ul" style={{ background: 'none', border: 'none', color: 'var(--muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', marginLeft: 6 }}>Abmelden</button>
           </div>
