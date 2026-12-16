@@ -393,9 +393,9 @@ export default function CheckPage() {
 
       <div ref={topRef} style={{ scrollMarginTop: 80 }} />
       <main id="inhalt" style={{ maxWidth: 1280, margin: '0 auto', padding: '20px var(--rx-edge) 40px' }}>
-        <nav aria-label="Breadcrumb" style={{ maxWidth: step !== 'find' ? 680 : undefined, margin: '0 auto 14px' }}>
+        <nav aria-label="Breadcrumb" style={{ margin: '0 0 20px' }}>
           <ol style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 9, listStyle: 'none', margin: 0, padding: 0, fontSize: 13.5, fontWeight: 600 }}>
-            <li><a href="/" className="ul" style={{ color: 'var(--muted)' }}>Startseite</a></li>
+            <li><a href="/" className="ul" style={{ color: 'var(--muted)' }}>Start</a></li>
             <li aria-hidden style={{ color: 'var(--muted)', opacity: 0.55 }}>/</li>
             <li aria-current="page">Sichtbarkeits-Check</li>
           </ol>

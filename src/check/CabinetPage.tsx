@@ -419,8 +419,8 @@ export default function CabinetPage() {
         </div>
         <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge)' }}>
           {tab === 'konto' ? (
-            <div style={{ padding: 'clamp(28px, 4vw, 48px) 0 24px' }}>
-              <nav aria-label="Brotkrümel" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, marginBottom: 14, color: 'var(--muted)' }}>
+            <div style={{ padding: '20px 0 24px' }}>
+              <nav aria-label="Brotkrümel" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, marginBottom: 'clamp(20px, 3vw, 36px)', color: 'var(--muted)' }}>
                 <button type="button" onClick={() => setTab('overview')} className="ul" style={{ background: 'none', border: 'none', padding: 0, color: 'var(--ink)', fontWeight: 600, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit' }}>Kundenbereich</button>
                 <span aria-hidden>›</span>
                 <span aria-current="page">Konto & Einstellungen</span>

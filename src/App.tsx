@@ -4772,7 +4772,19 @@ const ratgeberArticles: RatgeberArticle[] = [
 
 type Crumb = { label: string; href?: string }
 
-function Breadcrumbs({ items, tone = 'dark' }: { items: Crumb[]; tone?: 'dark' | 'light' }) {
+/** Brotkrümel überall an derselben Stelle: eigener Streifen direkt unter der Kopfzeile, 20 px Abstand,
+ *  links bündig mit Logo und Inhalt (SHELL). Danach folgt der Seitenkopf der jeweiligen Seite. */
+function PageCrumbs({ items }: { items: Crumb[] }) {
+  return (
+    <div className="rx-page-crumbs" style={{ position: 'relative', zIndex: 2, padding: '20px var(--rx-edge) 0', backgroundColor: 'var(--bone)' }}>
+      <div style={SHELL}><Breadcrumbs items={items} tone="light" flush /></div>
+    </div>
+  )
+}
+/** Oberer Innenabstand eines Seitenkopfs, wenn darüber PageCrumbs stehen. */
+const AFTER_CRUMBS = 'clamp(32px, 4vw, 56px)'
+
+function Breadcrumbs({ items, tone = 'dark', flush = false }: { items: Crumb[]; tone?: 'dark' | 'light'; flush?: boolean }) {
   const dim = tone === 'dark' || tone === 'light' ? 'var(--muted)' : 'var(--muted)'
   const current = 'var(--ink)'
   const origin = siteOrigin()
@@ -4787,7 +4799,7 @@ function Breadcrumbs({ items, tone = 'dark' }: { items: Crumb[]; tone?: 'dark' |
     })),
   }
   return (
-    <nav aria-label="Breadcrumb" style={{ marginBottom: 22 }}>
+    <nav aria-label="Breadcrumb" style={{ marginBottom: flush ? 0 : 22 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ol style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 9, listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map((it, i) => (
@@ -4890,16 +4902,18 @@ function ContentCTA() {
 
 function ContentHero({ kicker, title, sub, meta, crumbs }: { kicker: string; title: React.ReactNode; sub: string; meta?: string; crumbs?: Crumb[] }) {
   return (
-    <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: 'clamp(140px, 16vh, 190px) var(--rx-edge) clamp(64px, 7vw, 104px)', position: 'relative', overflow: 'hidden' }}>
+    <>
+    {crumbs && <PageCrumbs items={crumbs} />}
+    <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: `${crumbs ? AFTER_CRUMBS : 'clamp(140px, 16vh, 190px)'} var(--rx-edge) clamp(64px, 7vw, 104px)`, position: 'relative', overflow: 'hidden' }}>
       <MapBackdrop fade="left" shift={120} pins={false} />
       <div style={{ ...SHELL, position: 'relative' }}>
-        {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
         <p className="kick" style={{ marginBottom: 18 }}>{kicker}</p>
         <h1 className="display h-lg" style={{ marginBottom: 22, maxWidth: 900 }}>{accent(title)}</h1>
         <p className="lead" style={{ color: 'var(--muted)', maxWidth: 660, margin: 0 }}>{sub}</p>
         {meta && <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)', margin: '20px 0 0', letterSpacing: '0.02em' }}>{meta}</p>}
       </div>
     </section>
+    </>
   )
 }
 
@@ -5509,10 +5523,10 @@ function ServicesIndex() {
           url: siteOrigin() + '/leistungen/' + m.slug,
         })),
       }} />
-      <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: 'clamp(140px, 16vh, 190px) var(--rx-edge) clamp(70px, 8vw, 110px)', position: 'relative', overflow: 'hidden' }}>
+      <PageCrumbs items={[{ label: 'Start', href: '/' }, { label: 'Wo man Sie sucht' }]} />
+      <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: `${AFTER_CRUMBS} var(--rx-edge) clamp(70px, 8vw, 110px)`, position: 'relative', overflow: 'hidden' }}>
         <MapBackdrop fade="left" shift={120} pins={false} />
         <div style={{ ...SHELL, position: 'relative' }}>
-          <Breadcrumbs items={[{ label: 'Start', href: '/' }, { label: 'Wo man Sie sucht' }]} tone="light" />
           <p className="kick" style={{ marginBottom: 18 }}>Wo man Sie sucht</p>
           <h1 className="display h-lg" style={{ marginBottom: 22, maxWidth: 900 }}>
             Woraus lokale <span className="serif italic-serif">Sichtbarkeit besteht</span>
@@ -6267,10 +6281,10 @@ function ServicePage({ slug }: { slug: string }) {
       }} />
 
       {/* 1 — Hero + Check-Formular */}
-      <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: 'clamp(140px, 16vh, 190px) var(--rx-edge) clamp(70px, 8vw, 110px)', position: 'relative', overflow: 'hidden' }}>
+      <PageCrumbs items={[{ label: 'Start', href: '/' }, { label: 'Wo man Sie sucht', href: '/leistungen' }, { label: moduleLabel ?? content.title }]} />
+      <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: `${AFTER_CRUMBS} var(--rx-edge) clamp(70px, 8vw, 110px)`, position: 'relative', overflow: 'hidden' }}>
         <MapBackdrop fade="left" shift={120} pins={false} />
         <div style={{ ...SHELL, position: 'relative' }}>
-          <Breadcrumbs items={[{ label: 'Start', href: '/' }, { label: 'Wo man Sie sucht', href: '/leistungen' }, { label: moduleLabel ?? content.title }]} tone="light" />
           <div className="svc-hero" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) minmax(0, 0.8fr)', gap: 'clamp(28px, 4vw, 56px)', alignItems: 'center' }}>
             <div>
               <h1 className="display" style={{ fontSize: 'clamp(36px, 4.6vw, 64px)', lineHeight: 1.03, letterSpacing: '-0.04em', marginBottom: 24 }}>{accent(content.title)}</h1>
@@ -7034,12 +7048,12 @@ function StartQuizPage() {
     <>
       <Nav />
       <main id="inhalt">
-        <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: 'clamp(130px, 15vh, 170px) var(--rx-edge) var(--sec-y, 110px)', position: 'relative', overflow: 'hidden', minHeight: '80vh' }}>
+        <PageCrumbs items={[{ label: 'Start', href: '/' }, { label: 'Fragebogen' }]} />
+        <section style={{ backgroundColor: 'var(--bone)', color: 'var(--ink)', padding: `${AFTER_CRUMBS} var(--rx-edge) var(--sec-y, 110px)`, position: 'relative', overflow: 'hidden', minHeight: '80vh' }}>
           <MapBackdrop fade="center" pins={!done} />
           <div style={{ position: 'relative', maxWidth: done ? 980 : 680, margin: '0 auto' }}>
             {!done ? (
               <>
-                <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Fragebogen' }]} />
                 <div style={{ textAlign: 'center', marginBottom: 28 }}>
                   <Kicker>In 4 Fragen zu Ihrem Plan</Kicker>
                   <div aria-hidden style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 18 }}>
