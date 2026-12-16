@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import CompanySearch from './CompanySearch'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, sourceShown, createCheck, discoverSources, findMyCheck, getCompany, leadPreview, loadMyChecks, markAuditStarted, runAuditNow, type LeadPreview, manualPlace, newSessionToken, searchCompanies,
+  SOURCE_LABELS, SOURCE_ORDER, sourceShown, savePendingCheck, discoverSources, getCompany, leadPreview, type LeadPreview, manualPlace, newSessionToken, searchCompanies,
   type Contact, type Place, type Source, type SourceKey, type Suggestion,
 } from './data'
 import AccountStep from './AccountStep'
@@ -355,40 +355,20 @@ export default function CheckPage() {
   const withPhone = (p: Place): Place => p
 
   // Nach Registrierung/Anmeldung: Check anlegen und in den Kundenbereich weiter.
-  const createAndGo = async (user: User, contact: Contact): Promise<string | null> => {
+  const createAndGo = async (_user: User, contact: Contact): Promise<string | null> => {
     if (!place) return loadingPlace ? 'Das Profil lädt noch, bitte einen Moment.' : 'Bitte wählen Sie zuerst Ihr Unternehmen.'
-    // Diese Firma ist im Konto schon geprüft → keinen zweiten Check anlegen, den vorhandenen öffnen.
-    const existing = await findMyCheck(place).catch(() => null)
-    if (existing) { window.location.href = `/kundenbereich?firma=${existing}&bereits=1`; return null }
-    const hadChecks = (await loadMyChecks().catch(() => [])).length > 0
-    // Nicht länger als 4 s auf die Quellen warten — sonst leer anlegen und im Kundenbereich ergänzen.
-    const empty: Source[] = SOURCE_ORDER.map(key => ({ key, value: '', found: false }))
-    // QR-Code aus dem Brief: die Analyse liegt schon vor → kaum warten.
-    const found = touched.current && srcDraft ? srcDraft
-      : await Promise.race([discovery.current ?? Promise.resolve(empty), new Promise<Source[]>(r => setTimeout(() => r(empty), lead ? 1200 : 4000))])
-    // Anmeldung = Bestätigung der Quellen: die Analyse startet sofort (Kundenbereich ruft audit-collect auf).
-    const id = await createCheck({
-      place: withPhone(place), region: `${place.city} + 30 km`, sources: found.length ? found : empty, contact, confirmed: true,
-      sourcePage: params.get('from') ?? (crmRef ? `crm-${crmRef}` : null),
-    })
-    if (!id) return 'Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
-    // Sofort in den Kundenbereich: dort startet die Datensammlung (audit-collect), der Bericht erscheint live
-    // über watchMyData; bis dahin zeigt der Kundenbereich das Bericht-Layout als Platzhalter. Kein Zwischenbildschirm.
-    // Neues Konto (gerade angelegt) → Begrüßung; bestehendes Konto → Hinweis «weitere Firma hinzugefügt».
-    const fresh = Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000 && !hadChecks
-    window.location.href = `/kundenbereich?firma=${id}&${fresh ? 'welcome=1' : 'neu=1'}`
+    // Sofort in den Kundenbereich: dort wird der Check angelegt (oder der vorhandene geöffnet), der Kunde sieht dabei
+    // schon den Kundenbereich. Quellen: was Schritt 2 bisher gefunden/korrigiert hat; der Rest ergänzt die Analyse.
+    savePendingCheck({ place: withPhone(place), sources: srcDraft ?? found ?? null, sourcePage: params.get('from') ?? (crmRef ? `crm-${crmRef}` : null), contact })
+    window.location.href = '/kundenbereich'
     return null
   }
 
-  // Adresse, zu der Google nach der Anmeldung zurückleitet: dieselbe Firma, Schritt 3.
-  const googleNext = place ? (() => {
-    const sp = new URLSearchParams(window.location.search)
-    sp.set('place', place.id); sp.set('step', '3'); sp.delete('c'); sp.delete('manual'); sp.delete('q')
-    return `/check?${sp.toString()}`
-  })() : undefined
+  // Google leitet direkt in den Kundenbereich zurück; dort wird der Check zur gemerkten Firma angelegt (savePendingCheck).
+  const googleNext = place ? '/kundenbereich' : undefined
   const keepDraftForGoogle = () => {
     if (!place) return
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ place, sources: srcDraft } satisfies ReturnDraft)) } catch { /* Speicher gesperrt: Korrekturen gehen verloren, Analyse läuft trotzdem */ }
+    savePendingCheck({ place: withPhone(place), sources: srcDraft ?? found ?? null, sourcePage: params.get('from') ?? (crmRef ? `crm-${crmRef}` : null) })
   }
 
   const stepIdx = step === 'find' ? 0 : step === 'review' ? 1 : 2

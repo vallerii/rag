@@ -6980,6 +6980,16 @@ function StartQuizPage() {
   // Quiz mit Konto: Antworten werden erst nach der Registrierung gespeichert (Lead → Konto).
   // Im Kundenbereich trägt der Kunde dann sein Unternehmen ein; bei «Noch nichts davon» ist der Termin sofort frei.
   const fromScratch = a.have.includes('none')
+  // Mit Google: Antworten vor der Weiterleitung speichern; der Kundenbereich ordnet sie nach der Rückkehr dem Konto zu.
+  const saveForGoogle = async () => {
+    const id = (() => { try { return crypto.randomUUID() } catch { return null } })()
+    if (!id) return
+    const { getSupabase, rememberLead } = await import('./check/data')
+    const { error } = await (await getSupabase()).from('leads').insert({
+      id, source: 'quiz', from_page: from || null, email: null, answers: a, recommendations: quizRecommendations(a).map(r => r.title),
+    })
+    if (!error) rememberLead(id)
+  }
   const saveAndGo = async (user: { email?: string | null; created_at?: string }): Promise<string | null> => {
     const id = (() => { try { return crypto.randomUUID() } catch { return null } })()
     if (!id) return 'Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
@@ -7082,7 +7092,8 @@ function StartQuizPage() {
                         : 'Legen Sie Ihren Kundenbereich an und tragen Sie Ihr Unternehmen ein. Wir analysieren Google, Website, KI-Suche und Social Media. Den Bericht und einen Termin für das Gespräch finden Sie danach dort.'}
                     </p>
                   </div>
-                  <AccountStep submitLabel="Kundenbereich anlegen" loggedInLabel="Weiter zum Kundenbereich" onAuthed={saveAndGo} />
+                  <AccountStep submitLabel="Kundenbereich anlegen" loggedInLabel="Weiter zum Kundenbereich" onAuthed={saveAndGo}
+                    googleNext="/kundenbereich" onBeforeGoogle={saveForGoogle} />
                 </div>
                 <p style={{ textAlign: 'center', margin: '20px 0 0' }}>
                   <button type="button" onClick={() => setStep(0)} className="d-link" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', fontWeight: 700, fontSize: 15 }}>Antworten ändern</button>

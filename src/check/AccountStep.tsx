@@ -49,7 +49,7 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
   /** Pfad (innerhalb der Website), zu dem Google nach der Anmeldung zurückleitet. */
   googleNext?: string
   /** Wird direkt vor der Weiterleitung zu Google aufgerufen (z. B. um Eingaben zu sichern). */
-  onBeforeGoogle?: () => void
+  onBeforeGoogle?: () => void | Promise<void>
   /** Kurze Registrierung (QR-Code aus dem Brief): nur E-Mail und Passwort, kein Telefon. */
   compact?: boolean
   /** false, solange die Seite noch lädt (z. B. das Google-Profil): die Weiterleitung nach Google wartet darauf. */
@@ -133,8 +133,9 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
   const google = async () => {
     if (!googleNext || busy) return
     setError(''); setNotice('')
-    onBeforeGoogle?.()
-    try { sessionStorage.setItem(GOOGLE_RETURN, '1') } catch { /* ignore: dann wie bisher mit Knopf */ }
+    await onBeforeGoogle?.()
+    // Rückkehr auf dieselbe Seite → dort ohne zweiten Klick weiter. Rückkehr direkt in den Kundenbereich braucht das nicht.
+    if (!googleNext.startsWith('/kundenbereich')) try { sessionStorage.setItem(GOOGLE_RETURN, '1') } catch { /* ignore: dann wie bisher mit Knopf */ }
     const err = await signInWithGoogle(googleNext)
     if (err) setError(authErrorText(err))
   }

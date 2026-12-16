@@ -1,7 +1,7 @@
 import LangSwitch from '../LangSwitch'
 import AccountStep from './AccountStep'
 import { Logo, useNoindex } from './CheckPage'
-import { createOrder, orderTotal, type OrderItem } from './data'
+import { createOrder, orderTotal, savePendingOrder, type OrderItem } from './data'
 import { accent } from '../home/accent'
 
 // /anfrage?pkg=onepager|local|aiplus|profile&social=1 — Paket-Anfrage, Schritt 2 von 2.
@@ -74,7 +74,8 @@ export default function OrderPage({ items }: { items: OrderItem[] }) {
               <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--muted)', margin: '0 0 26px', maxWidth: 540 }}>
                 Legen Sie ein Konto an oder melden Sie sich an. Im Kundenbereich tragen Sie kurz Ihr Unternehmen ein, danach startet die Analyse.
               </p>
-              <AccountStep submitLabel="Weiter" onAuthed={createAndGo} />
+              <AccountStep submitLabel="Weiter" onAuthed={createAndGo}
+                googleNext="/kundenbereich" onBeforeGoogle={() => savePendingOrder(items, from)} />
             </>
           )}
         </section>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dateLocale } from '../i18n'
 import { Logo, StarsRow, useNoindex } from './CheckPage'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, saveMyContact, sourceShown, upgradeReport, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
+  SOURCE_LABELS, SOURCE_ORDER, saveMyContact, takePendingCheck, finishPendingCheck, finishPendingOrder, claimRememberedLead, sourceShown, upgradeReport, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
   type Appointment, type ClientProject, type CheckRow, type ReportVersion, type ClientOffer, type MyContact, type Manager, type MessageRow, type OrderRow, type QuizLead, type Source,
 } from './data'
 import SourcesEditor from './SourcesEditor'
@@ -165,7 +165,7 @@ export default function CabinetPage() {
   // Kontakt-Fenster (Kopfzeile, Wettbewerber-Block, Beratung). Hooks vor jedem frühen return!
   const [contactTopic, setContactTopic] = useState<string | null>(null)
   // Direkt nach der Registrierung (/kundenbereich?welcome=1) begrüßen, dann den Parameter entfernen.
-  const [notice] = useState<'welcome' | 'neu' | 'bereits' | null>(() => {
+  const [notice, setNotice] = useState<'welcome' | 'neu' | 'bereits' | null>(() => {
     const q = new URLSearchParams(window.location.search)
     return q.get('welcome') === '1' ? 'welcome' : q.get('neu') === '1' ? 'neu' : q.get('bereits') === '1' ? 'bereits' : null
   })
@@ -176,10 +176,22 @@ export default function CabinetPage() {
       if (!u) { window.location.replace('/login?next=' + encodeURIComponent('/kundenbereich')); return }
       setUserEmail(u.email ?? '')
       setProviders(((u.app_metadata?.providers as string[] | undefined) ?? [u.app_metadata?.provider as string]).filter(Boolean))
+      // Zurück von Google (aus /check oder /bericht): Check zur gewählten Firma jetzt anlegen — der Kunde sieht dabei schon den Kundenbereich.
+      try { sessionStorage.removeItem('rag.googleReturn') } catch { /* ignore */ }
+      // Zurück von Google aus dem Fragebogen / der Paket-Anfrage: Antworten bzw. Anfrage dem Konto zuordnen.
+      await claimRememberedLead().catch(() => undefined)
+      await finishPendingOrder().catch(() => null)
+      const pending = takePendingCheck()
+      const made = pending ? await finishPendingCheck(pending, u).catch(() => null) : null
+      if (made) {
+        history.replaceState(null, '', `/kundenbereich?firma=${made.id}${window.location.hash}`)
+        if (made.existed) setNotice('bereits')
+      }
       const [c, o, m, mg, of, ap, ct, pj, qz] = await Promise.all([loadMyChecks(), loadLatestOrder(), loadMessages(), loadMyManager(), loadMyOffers(), loadMyAppointments(), loadMyContact(u), loadMyProjects(), loadMyQuiz()])
       // Gewählte Firma: ?firma=<id>, sonst die zuletzt geprüfte.
       const want = new URLSearchParams(window.location.search).get('firma')
       const sel = c.find(x => x.id === want) ?? c[0] ?? null
+      if (made && !made.existed && c.length > 1) setNotice('neu')
       setChecks(c); setCheck(sel); setOrder(o?.merged_into ? null : o); setQuiz(qz); setMsgs(m); setManager(mg); setOffers(of); setAppts(ap); setContact(ct); setProjects(pj)
       if (sel) setConfirmDraft(allSources(sel.sources))
       // Bestätigt, aber noch nicht analysiert (z. B. Tab geschlossen) → Datensammlung nachholen.

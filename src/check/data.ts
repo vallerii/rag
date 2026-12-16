@@ -372,6 +372,44 @@ export async function loadMyChecks(): Promise<CheckRow[]> {
 
 const normName = (s: string | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim()
 /** Gibt es diese Firma im Konto schon? Google-Profil: gleiche place_id; ohne Profil: gleicher Name + Ort. */
+// ── Anmeldung mit Google aus /check oder /bericht ─────────────────────────────
+// Google leitet direkt in den Kundenbereich zurück (kein Zwischenbildschirm). Die gewählte Firma liegt bis dahin
+// im Browser (sessionStorage, derselbe Tab); der Kundenbereich legt den Check an, bevor er lädt.
+const PENDING_KEY = 'rag.pendingCheck'
+export type PendingCheck = { place: Place; sources: Source[] | null; sourcePage: string | null; contact?: Contact; at: number }
+export function savePendingCheck(p: Omit<PendingCheck, 'at'>) {
+  try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...p, at: Date.now() })) } catch { /* gesperrt: dann wie früher über die Seite */ }
+}
+export function takePendingCheck(): PendingCheck | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY); sessionStorage.removeItem(PENDING_KEY)
+    const p = raw ? (JSON.parse(raw) as PendingCheck) : null
+    return p?.place && Date.now() - p.at < 30 * 60_000 ? p : null
+  } catch { return null }
+}
+// Paket-Anfrage (/anfrage) mit Google: Pakete merken, der Kundenbereich legt die Anfrage nach der Rückkehr an.
+const PENDING_ORDER_KEY = 'rag.pendingOrder'
+export function savePendingOrder(items: OrderItem[], sourcePage: string | null) {
+  try { sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({ items, sourcePage, at: Date.now() })) } catch { /* gesperrt */ }
+}
+export async function finishPendingOrder(): Promise<string | null> {
+  let p: { items: OrderItem[]; sourcePage: string | null; at: number } | null = null
+  try { p = JSON.parse(sessionStorage.getItem(PENDING_ORDER_KEY) ?? 'null'); sessionStorage.removeItem(PENDING_ORDER_KEY) } catch { /* */ }
+  if (!p?.items?.length || Date.now() - p.at > 30 * 60_000) return null
+  return createOrder(p.items, p.sourcePage)
+}
+
+/** Check zur gemerkten Firma anlegen (oder den vorhandenen nehmen). existed = Firma war im Konto schon da. */
+export async function finishPendingCheck(p: PendingCheck, u: User): Promise<{ id: string; existed: boolean } | null> {
+  const existing = await findMyCheck(p.place).catch(() => null)
+  if (existing) return { id: existing, existed: true }
+  const meta = u.user_metadata ?? {}
+  const contact: Contact = p.contact ?? { name: String(meta.name ?? meta.full_name ?? ''), phone: String(meta.phone ?? ''), email: u.email ?? '', okEmail: true, okPhone: false }
+  const empty: Source[] = SOURCE_ORDER.map(key => ({ key, value: '', found: false }))
+  const id = await createCheck({ place: p.place, region: `${p.place.city} + 30 km`, sources: p.sources?.length ? p.sources : empty, contact, confirmed: true, sourcePage: p.sourcePage })
+  return id ? { id, existed: false } : null
+}
+
 export async function findMyCheck(place: Place): Promise<string | null> {
   const list = await loadMyChecks()
   const hit = list.find(c => c.place?.id === place.id

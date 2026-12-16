@@ -8,7 +8,7 @@ import AccountStep from './AccountStep'
 import { Logo, useNoindex } from './CheckPage'
 import { ReportSkeleton } from './ReportV2'
 import {
-  SOURCE_ORDER, createCheck, discoverSources, findMyCheck, getCompany, letterPreview, loadMyChecks, normalizeLetterCode, searchCompanies,
+  discoverSources, savePendingCheck, getCompany, letterPreview, normalizeLetterCode, searchCompanies,
   type Contact, type LeadPreview, type Place, type Source, type Suggestion,
 } from './data'
 
@@ -57,17 +57,11 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
   }
 
   // Nach Anmeldung: Check anlegen (die Analyse liegt meist schon vor) und direkt in den Kundenbereich.
-  const createAndGo = async (user: User, contact: Contact): Promise<string | null> => {
+  const createAndGo = async (_user: User, contact: Contact): Promise<string | null> => {
     if (!place) return placeBusy ? 'Ihr Unternehmen wird noch geladen, bitte einen Moment.' : 'Ihr Unternehmen konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.'
-    const existing = await findMyCheck(place).catch(() => null)
-    if (existing) { window.location.href = `/kundenbereich?firma=${existing}&bereits=1`; return null }
-    const hadChecks = (await loadMyChecks().catch(() => [])).length > 0
-    const empty: Source[] = SOURCE_ORDER.map(key => ({ key, value: '', found: false }))
-    const sources = await Promise.race([discovery.current ?? Promise.resolve(empty), new Promise<Source[]>(r => setTimeout(() => r(empty), 1200))])
-    const id = await createCheck({ place, region: `${place.city} + 30 km`, sources: sources.length ? sources : empty, contact, confirmed: true, sourcePage: `crm-${code}` })
-    if (!id) return 'Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
-    const fresh = Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000 && !hadChecks
-    window.location.href = `/kundenbereich?firma=${id}&${fresh ? 'welcome=1' : 'neu=1'}`
+    // Sofort in den Kundenbereich; dort wird der Check angelegt (savePendingCheck → finishPendingCheck).
+    savePendingCheck({ place, sources: null, sourcePage: `crm-${code}`, contact })
+    window.location.href = '/kundenbereich'
     return null
   }
 
@@ -159,7 +153,8 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
                 </div>
               )}
               {!choices && <AccountStep compact submitLabel="Bericht öffnen" loggedInLabel="Bericht öffnen" onAuthed={createAndGo}
-                googleNext={`/bericht/KA-${code}`} ready={!!place && !placeBusy} />}
+                googleNext={place ? '/kundenbereich' : undefined} ready={!!place && !placeBusy}
+                onBeforeGoogle={() => { if (place) savePendingCheck({ place, sources: null, sourcePage: `crm-${code}` }) }} />}
             </>
           )}
         </section>
