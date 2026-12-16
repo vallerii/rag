@@ -9,7 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { handler, json, placesKey } from '../_shared/http.ts'
 import { placeIdByCid, sameCompany, searchPlaces } from '../_shared/google.ts'
-import { bestMatch, column } from '../_shared/leadkey.ts'
+import { bestMatch, cidFrom, column, keysOfPlace } from '../_shared/leadkey.ts'
 import { sheetRows } from '../_shared/lookup.ts'
 
 const SERVER_KEY = Deno.env.get('SB_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -17,7 +17,7 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, SERVER_KEY, { auth: { per
 
 const CRM_URL = (Deno.env.get('CRM_URL') ?? 'https://lead-crm-campaigns.vercel.app').replace(/\/$/, '')
 const LINK_SECRET = Deno.env.get('RAG_LINK_SECRET') ?? ''
-type Letter = { code: string; name: string; placeId: string | null; cid: string | null; q: string }
+type Letter = { code: string; name: string; address?: string; website?: string | null; placeId: string | null; cid: string | null; q: string }
 
 /** Firma zum Code aus dem Brief (nur Name, Kartennummer/Place ID, Suchbegriff). null = unbekannt, 'error' = CRM nicht erreichbar. */
 async function letterByCode(raw: string): Promise<Letter | null | 'error'> {
@@ -40,8 +40,11 @@ async function placeForLetter(l: Letter, cid: string): Promise<string | null> {
     const byCid = await placeIdByCid(placesKey(), cid, query).catch(() => null)
     if (byCid) return byCid
   }
-  const hits = await searchPlaces(placesKey(), query).catch(() => [])
-  return hits.find(h => sameCompany(l.name || query, h))?.id ?? null
+  // Name + Adresse aus dem Brief: der Treffer mit derselben PLZ und passendem Namen.
+  const plz = /\b(\d{5})\b/.exec(l.address ?? '')?.[1]
+  const hits = await searchPlaces(placesKey(), [l.name, l.address].filter(Boolean).join(' ') || query).catch(() => [])
+  return hits.find(h => sameCompany(l.name || query, h) && (!plz || h.secondary.includes(plz)))?.id
+    ?? hits.find(h => sameCompany(l.name || query, h))?.id ?? null
 }
 
 Deno.serve(handler(20, async (req, body) => {
@@ -54,12 +57,14 @@ Deno.serve(handler(20, async (req, body) => {
     letter = l
     cid = (l.cid ?? '').replace(/^0+/, '')
   } else if (!/^\d{5,25}$/.test(cid)) return json(req, { error: 'cid' }, 400)
-  // Aus dem Brief, aber ohne Kartennummer/Analyse: die Seite startet den normalen Check für diese Firma.
   const fromLetter = letter ? { code: letter.code, name: letter.name, q: letter.q, placeId: letter.placeId } : {}
-  if (letter && !/^\d{5,25}$/.test(cid)) return json(req, { found: false, ...fromLetter, placeId: await placeForLetter(letter, cid) })
 
   const { list, where, errors } = await sheetRows(db, Deno.env.get('GOOGLE_SERVICE_ACCOUNT_JSON'))
-  const { best } = bestMatch([`cid:${cid}`], list)
+  // Brief: die Zeile über alle Schlüssel suchen (Kartennummer, Place ID, Website, Name + PLZ) — wie die CRM sie im Brief hatte.
+  const keys = letter
+    ? keysOfPlace({ id: letter.placeId, name: letter.name, address: letter.address, website: letter.website, mapsUrl: /^\d{5,25}$/.test(cid) ? `https://maps.google.com/?cid=${cid}` : '' })
+    : [`cid:${cid}`]
+  const { best } = bestMatch(keys, list)
   if (!best?.analysed) {
     // Brief ohne fertige Analyse: Firma trotzdem über die Kartennummer laden, damit der Empfänger sich direkt anmelden kann.
     if (letter) return json(req, { found: false, retry: errors.length > 0, ...fromLetter, placeId: await placeForLetter(letter, cid) })
@@ -73,7 +78,9 @@ Deno.serve(handler(20, async (req, body) => {
   const cityCol = tab.headers.find(h => /^(?:location|stadt|ort|city|город)$/i.test(h.trim()))
   const city = (cityCol ? best.row[cityCol]?.trim() : '') || /\b\d{5}\s+([^,]+)/.exec(address)?.[1]?.trim() || ''
   // Google Place ID für die Firmenkarte; fehlt sie, sucht die Seite die Firma ganz normal.
-  let placeId = await placeIdByCid(placesKey(), cid, [name, address || city].filter(Boolean).join(' ')).catch(e => { console.error('placeIdByCid', e); return null })
+  // Kartennummer aus der Zeile hat Vorrang (der Brief hatte sie evtl. nicht).
+  const rowCid = cidFrom(v('maps')) || cid
+  let placeId = /^\d{5,25}$/.test(rowCid) ? await placeIdByCid(placesKey(), rowCid, [name, address || city].filter(Boolean).join(' ')).catch(e => { console.error('placeIdByCid', e); return null }) : null
   if (!placeId && letter) placeId = await placeForLetter(letter, cid)
-  return json(req, { found: true, name: name || letter?.name || '', city, date: best.date, placeId: placeId ?? null, cid, ...(letter ? { code: letter.code, q: letter.q } : {}) })
+  return json(req, { found: true, name: name || letter?.name || '', city, date: best.date, placeId: placeId ?? null, cid: rowCid, ...(letter ? { code: letter.code, q: letter.q } : {}) })
 }, { human: true }))
