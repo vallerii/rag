@@ -529,14 +529,16 @@ export default function CabinetPage() {
         {/* Bericht direkt in der Übersicht, sobald er fertig ist (auch der Teilbericht der Autoprüfung). */}
         {tab === 'overview' && check && scored && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-              <div>
-                <Eyebrow>Bericht</Eyebrow>
+            <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: 16, flexWrap: 'wrap' }}>
+              {/* links: Titel oben, Stand unten (Abstand dazwischen wie die Höhe der Gesamtnote) */}
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+                <div>
                 <p className="display" style={{ fontSize: 26, margin: '0 0 6px' }}>Sichtbarkeits-Check</p>
                 <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>Detaillierte Auswertung in vier Bereichen.</p>
+                </div>
                 {scored && !hasReportV2(check.report) && (() => { const all = chans.flatMap(c => c.points), bad = all.filter(([m]) => m !== 'ok').length
                   return all.length ? <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>{all.length}</span> <span>Prüfpunkte geprüft</span> · <span>{bad}</span> <span>Auffälligkeiten</span> · <span>{all.length - bad}</span> <span>erfüllt</span> · <span>Skala 0–100, ab 75 «gut»</span></p> : null })()}
-                {ready && standAt && <p style={{ fontSize: 13, color: 'var(--muted)', margin: '6px 0 0' }}><span>Stand:</span> <span>{new Date(standAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>{versions.length > 1 && <> · <span>Version</span> <span>{versions.length}</span></>}</p>}
+                {ready && standAt && <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}><span>Stand:</span> <span>{new Date(standAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>{versions.length > 1 && <> · <span>Version</span> <span>{versions.length}</span></>}</p>}
               </div>
               {scored && total !== null && (
                 <div style={{ backgroundColor: 'var(--electric)', color: '#fff', borderRadius: 20, padding: '16px 24px', minWidth: 190 }}>

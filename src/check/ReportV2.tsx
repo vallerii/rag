@@ -159,7 +159,7 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
       </div>
 
       {/* 1 — was ein Kunde sieht */}
-      <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>{q ? `1. Das sieht ein Kunde, der «${q}» sucht` : '1. Das sieht ein Kunde, der Sie sucht'}</h2>
+      <h2 className="display" style={{ ...h2, margin: '44px 4px 0' }}>{q ? `1. Das sieht ein Kunde, der «${q}» sucht` : '1. Das sieht ein Kunde, der Sie sucht'}</h2>
       <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
         <Pane title="GOOGLE MAPS" bubble={['Suche: ', q]} rows={comps.slice(0, 3).map((c, i) => ({ pin: String(c.rank ?? i + 1), title: c.name, rating: c.rating, sub: bew(c.reviews) }))} you={mapsYou} note={mapsNote} />
         {pending && !searchYou && !v.searchTop.length ? <PendingPane title="GOOGLE-SUCHE" text={PENDING} />
@@ -206,7 +206,7 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
       )}
 
       {/* 2 — alle Prüfpunkte */}
-      <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>2. Alle Prüfpunkte</h2>
+      <h2 className="display" style={{ ...h2, margin: '44px 4px 0' }}>2. Alle Prüfpunkte</h2>
       <p style={{ ...sub, margin: '0 4px' }}>Was wir geprüft haben, was wir gefunden haben und warum es wichtig ist. Die Punkte je Bereich ergeben sich aus den wichtigsten Prüfpunkten, die übrigen ergänzen das Bild.</p>
       <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18, alignItems: 'stretch' }}>
         {(Object.keys(AREA) as (keyof typeof AREA)[]).map(key => {
@@ -248,11 +248,12 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
       </div>
 
       {v.plan.length > 0 ? <PlanCard plan={v.plan} numbered /> : pending && (
-        <div style={card}>
+        <div style={{ ...card, marginTop: 44 }}>
           <h2 className="display" style={h2}>3. Ihr Plan</h2>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'var(--muted)', fontSize: 14.5 }}><span className="ck-spin" aria-hidden="true" /><span>Ihren persönlichen Plan erstellen wir mit der vollständigen Analyse.</span></div>
         </div>
       )}
+      <div style={{ height: 26 }} />
       <ConsultCta booking={booking} onWrite={onWrite} />
       {onRequest && picked.length > 0 && <RequestBar topics={picked} phone={phone} booking={booking} onRemove={toggle} onClear={() => setPicked([])} onSend={onRequest} />}
     </div>
@@ -370,13 +371,14 @@ function RequestBar({ topics, phone, booking, onRemove, onClear, onSend }: { top
 
 /** Der persönliche Plan — einzeln ausgeschrieben, der wichtigste Teil des Berichts (auch in der Übersicht). */
 export function PlanCard({ plan, numbered = false }: { plan: NonNullable<Report['v2']>['plan']; numbered?: boolean }) {
+  // Im Bericht (numbered): keine weiße Unterlage, nur die Aufgaben als Karten — wie die Abschnitte 1 und 2.
   return (
-    <div style={card}>
-      <h2 className="display" style={h2}>{`${numbered ? '3. ' : ''}Ihr Plan: ${plan.length} Aufgabe${plan.length === 1 ? '' : 'n'} speziell für Sie`}</h2>
-      <p style={sub}>Aus den Ergebnissen der Prüfung, in sinnvoller Reihenfolge: zuerst, was am schnellsten wirkt.</p>
+    <div style={numbered ? { marginTop: 44 } : card}>
+      <h2 className="display" style={numbered ? { ...h2, margin: '0 4px 6px' } : h2}>{`${numbered ? '3. ' : ''}Ihr Plan: ${plan.length} Aufgabe${plan.length === 1 ? '' : 'n'} speziell für Sie`}</h2>
+      <p style={numbered ? { ...sub, margin: '0 4px 16px' } : sub}>Aus den Ergebnissen der Prüfung, in sinnvoller Reihenfolge: zuerst, was am schnellsten wirkt.</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {plan.map((t, i) => (
-          <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr)', gap: 16, padding: '18px 18px 18px 16px', border: '1px solid var(--line-soft)', borderRadius: 16, backgroundColor: i === 0 ? '#FBFAF8' : '#fff' }}>
+          <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr)', gap: 16, padding: numbered ? 'clamp(18px, 2.2vw, 24px)' : '18px 18px 18px 16px', border: '1px solid var(--line-soft)', borderRadius: numbered ? 22 : 16, backgroundColor: !numbered && i === 0 ? '#FBFAF8' : '#fff' }}>
             <span className="display" aria-hidden style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'var(--ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{i + 1}</span>
             <div style={{ minWidth: 0 }}>
               <p style={{ fontWeight: 700, fontSize: 16.5, lineHeight: 1.35, margin: '2px 0 10px' }}>{t.what}</p>
