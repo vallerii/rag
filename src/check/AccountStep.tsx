@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { authErrorText, currentUser, signIn, signInWithGoogle, signOut, signUp, type AuthError, type Contact } from './data'
 
@@ -26,7 +26,7 @@ function PasswordField({ value, onChange, autoComplete }: { value: string; onCha
   )
 }
 
-function GoogleG() {
+export function GoogleG() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0 }}>
       <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z" />
@@ -39,7 +39,7 @@ function GoogleG() {
 
 const GOOGLE_RETURN = 'rag.googleReturn'
 
-export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBack, googleNext, onBeforeGoogle, compact }: {
+export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBack, googleNext, onBeforeGoogle, compact, ready = true }: {
   submitLabel: string
   /** Text des Knopfs, wenn schon angemeldet (Standard: submitLabel) */
   loggedInLabel?: string
@@ -52,6 +52,8 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
   onBeforeGoogle?: () => void
   /** Kurze Registrierung (QR-Code aus dem Brief): nur E-Mail und Passwort, kein Telefon. */
   compact?: boolean
+  /** false, solange die Seite noch lädt (z. B. das Google-Profil): die Weiterleitung nach Google wartet darauf. */
+  ready?: boolean
 }) {
   const [mode, setMode] = useState<Mode>('register')
   const [user, setUser] = useState<User | null>(null)
@@ -67,20 +69,26 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
   const [notice, setNotice] = useState('')
 
   // Rückkehr von Google: der Kunde hat sich gerade dafür entschieden → ohne zweiten Klick weiter in den Kundenbereich.
+  // Die Seite lädt dann oft noch das Google-Profil (ready=false) — wir warten darauf und rufen die aktuelle onAuthed auf.
+  const authedRef = useRef(onAuthed)
+  authedRef.current = onAuthed
+  const [autoGo, setAutoGo] = useState(false)
   useEffect(() => {
-    currentUser().then(async u => {
+    currentUser().then(u => {
       setUser(u)
       let back = false
       try { back = sessionStorage.getItem(GOOGLE_RETURN) === '1'; sessionStorage.removeItem(GOOGLE_RETURN) } catch { /* ignore */ }
+      if (u && back) { setBusy(true); setAutoGo(true) }
       setChecked(true)
-      if (u && back) {
-        setBusy(true)
-        const err = await onAuthed(u, { name: ((u.user_metadata?.name ?? u.user_metadata?.full_name) as string | undefined) ?? '', phone: (u.user_metadata?.phone as string | undefined) ?? '', email: u.email ?? '', okEmail: true, okPhone: false })
-        if (err) { setError(err); setBusy(false) }
-      }
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  useEffect(() => {
+    if (!autoGo || !user || !ready) return
+    setAutoGo(false)
+    const u = user
+    authedRef.current(u, { name: ((u.user_metadata?.name ?? u.user_metadata?.full_name) as string | undefined) ?? '', phone: (u.user_metadata?.phone as string | undefined) ?? '', email: u.email ?? '', okEmail: true, okPhone: false })
+      .then(err => { if (err) { setError(err); setBusy(false) } })
+  }, [autoGo, user, ready])
 
   const switchTo = (m: Mode) => { setMode(m); setError(''); setNotice('') }
 

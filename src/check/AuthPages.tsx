@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNoindex } from './CheckPage'
-import { authErrorText, currentUser, getSupabase, sendPasswordReset, setNewPassword, signIn, type AuthError } from './data'
+import { authErrorText, currentUser, getSupabase, sendPasswordReset, setNewPassword, signIn, signInWithGoogle, type AuthError } from './data'
+import { GoogleG } from './AccountStep'
 import { accent } from '../home/accent'
 
 // Anmeldung für Bestandskunden: /login · /passwort-vergessen · /passwort-neu
@@ -69,9 +70,24 @@ export function LoginPage() {
     window.location.href = nextPath()
   }
 
+  // Anmeldung mit Google: Google leitet direkt zurück in den Kundenbereich (bzw. ?next=).
+  const google = async () => {
+    if (busy) return
+    setBusy(true); setError(null)
+    const err = await signInWithGoogle(nextPath())
+    if (err) { setError(err); setBusy(false) }
+  }
+
   const ok = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length > 0
   return (
     <AuthShell eyebrow="Kundenbereich" title="Anmelden" sub="Melden Sie sich an, um den Stand Ihres Sichtbarkeits-Checks und Ihren Bericht zu sehen.">
+      <button type="button" onClick={google} disabled={busy}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '13px 16px', borderRadius: 14, border: '1px solid rgba(16,17,20,0.14)', backgroundColor: '#fff', color: 'var(--ink)', fontFamily: 'inherit', fontSize: 15, fontWeight: 600, cursor: busy ? 'default' : 'pointer' }}>
+        <GoogleG />Mit Google anmelden
+      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0', color: 'var(--muted)', fontSize: 13 }}>
+        <span style={{ flex: 1, height: 1, backgroundColor: 'var(--line)' }} />oder mit E-Mail<span style={{ flex: 1, height: 1, backgroundColor: 'var(--line)' }} />
+      </div>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div><label style={labelSt} htmlFor="li-email">E-Mail</label><input id="li-email" type="email" style={field} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></div>
         <div>

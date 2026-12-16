@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dateLocale } from '../i18n'
 import { Logo, StarsRow, useNoindex } from './CheckPage'
 import {
-  SOURCE_LABELS, SOURCE_ORDER, sourceShown, upgradeReport, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
+  SOURCE_LABELS, SOURCE_ORDER, saveMyContact, sourceShown, upgradeReport, confirmSources, currentUser, initials, auditRecentlyStarted, loadLatestOrder, loadMyChecks, loadMyQuiz, loadMessages, deleteMyCheck, loadReportVersions, loadMyAppointments, loadMyContact, loadMyManager, loadMyOffers, loadMyProjects, resultVisible, runAudit, sendMessage, signOut, updateSources, watchMyData,
   type Appointment, type ClientProject, type CheckRow, type ReportVersion, type ClientOffer, type MyContact, type Manager, type MessageRow, type OrderRow, type QuizLead, type Source,
 } from './data'
 import SourcesEditor from './SourcesEditor'
@@ -298,6 +298,18 @@ export default function CabinetPage() {
     setSending(false)
     if (m) { setMsgs(list => [...list, m]); setDraft('') }
   }
+  // Anfrage aus dem Bericht (Punkte «Auf Anfrage», Wettbewerber-Analyse): als Nachricht an das Team, Telefon ins Profil.
+  const REQ_HEAD = 'Anfrage aus dem Bericht – bitte um Rückruf:'
+  const requested = msgs.filter(m => m.author === 'client' && m.body.startsWith(REQ_HEAD)).flatMap(m => m.body.split('\n').filter(l => l.startsWith('– ')).map(l => l.slice(2)))
+  const requestFromReport = async (topics: string[], phone: string): Promise<boolean> => {
+    if (phone && phone !== contact.phone.trim()) {
+      const next = { name: contact.name, phone }
+      if (await saveMyContact(next)) setContact(next)
+    }
+    const m = await sendMessage([REQ_HEAD, ...topics.map(t => `– ${t}`), `Telefon: ${phone}`].join('\n'))
+    if (m) setMsgs(list => [...list, m])
+    return !!m
+  }
   const saveSources = async () => {
     if (!check) return
     if (await updateSources(check.id, sourcesDraft)) putCheck({ ...check, sources: sourcesDraft })
@@ -552,7 +564,7 @@ export default function CabinetPage() {
                 </p>
               </div>
             )}
-            {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} />}
+            {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} phone={contact.phone} requested={requested} onRequest={requestFromReport} />}
             {!scored ? <PendingCard assigned={assigned} /> : hasReportV2(check.report) ? null : (
               <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
                 {[...chans].sort((a, b) => (a.score ?? 101) - (b.score ?? 101)).map(c => { const i = chans.indexOf(c); return (

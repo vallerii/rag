@@ -491,14 +491,14 @@ export default function CheckPage() {
                 </p>
                 <SelectedCompany place={place} loading={loadingPlace} onChange={backToFind} />
                 <AccountStep compact submitLabel="Bericht ansehen" loggedInLabel="Bericht ansehen" onAuthed={createAndGo}
-                  googleNext={googleNext} onBeforeGoogle={keepDraftForGoogle} />
+                  googleNext={googleNext} onBeforeGoogle={keepDraftForGoogle} ready={!!place && !loadingPlace} />
               </>
             )
           ) : step === 'account' ? (
             <>
               <StepHead n="Schritt 3 von 3" title="Ihr Kundenbereich" sub="In Ihrem Kundenbereich sehen Sie den Stand der Analyse und Ihren Bericht: wo Sie bei Google Maps stehen, wie Sie im Vergleich zu Wettbewerbern dastehen und was Sie an Ihrer Website verbessern können. Erste Ergebnisse sehen Sie sofort, den vollständigen Bericht innerhalb von 24 Stunden." />
               <AccountStep submitLabel="Analyse starten" loggedInLabel="Analyse starten" onAuthed={createAndGo} onBack={() => setStep('review')}
-                googleNext={googleNext} onBeforeGoogle={keepDraftForGoogle} />
+                googleNext={googleNext} onBeforeGoogle={keepDraftForGoogle} ready={!!place && !loadingPlace} />
             </>
           ) : null}
         </section>

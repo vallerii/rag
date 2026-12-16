@@ -2,6 +2,7 @@
 // 1) was ein Kunde sieht (Google Maps, Google-Suche, KI-Suche, Social Media), Vergleich mit den ersten drei, alle KI-Fragen;
 // 2) alle Prüfpunkte mit Begründung; 3) der persönliche Plan; danach die Einladung zur Beratung.
 // Die Daten kommen fertig aus report.v2 (supabase/functions/_shared/report-v2.js), hier wird nur dargestellt.
+import { useState } from 'react'
 import { dateLocale } from '../i18n'
 import type { Report, ReportV2Row } from './data'
 import { gradeWord } from './ReportExtras'
@@ -86,8 +87,22 @@ const PENDING = 'Wird gerade geprüft – kommt mit der vollständigen Analyse.'
 
 export function hasReportV2(r: Report | null | undefined): boolean { return !!r?.v2?.checklist }
 
-export function ReportV2({ report, booking, onWrite }: { report: Report; booking: string | null; onWrite: () => void }) {
+/** Thema der Wettbewerber-Analyse im Anfrage-Korb. */
+export const COMPETITOR_TOPIC = 'Wettbewerber-Analyse: warum Kunden zu den ersten drei in Google Maps gehen'
+
+export function ReportV2({ report, booking, onWrite, phone = '', requested = [], onRequest }: {
+  report: Report; booking: string | null; onWrite: () => void
+  /** Telefon aus dem Profil (leer → im Korb abfragen) */
+  phone?: string
+  /** schon angefragte Themen (aus den Nachrichten) */
+  requested?: string[]
+  /** Anfrage senden: Themen + Telefon. true = gesendet. */
+  onRequest?: (topics: string[], phone: string) => Promise<boolean>
+}) {
   const v = report.v2!
+  const [picked, setPicked] = useState<string[]>([])
+  const toggle = (t: string) => setPicked(l => (l.includes(t) ? l.filter(x => x !== t) : [...l, t]))
+  const add = (t: string) => setPicked(l => (l.includes(t) ? l : [...l, t]))
   const pending = !!report.partial
   const q = v.query
   const comps = report.competitors?.list ?? []
@@ -127,7 +142,7 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
   const scores = report.channels ?? {}
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: onRequest && picked.length ? 240 : 0 }}>
       <div className="cab-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
         {(Object.keys(AREA) as (keyof typeof AREA)[]).map(key => { const ch = scores[CHAN[key]]; return (
           <div key={key} style={{ ...card, padding: 18 }}>
@@ -185,6 +200,11 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
         </div>
       )}
 
+      {comps.length > 0 && onRequest && (
+        <CompetitorCta comps={comps.slice(0, 3)} you={v.noProfile ? null : { rank: maps?.rank ?? null, reviews: yr ?? 0, rating: you?.rating ?? null }}
+          state={requested.includes(COMPETITOR_TOPIC) ? 'sent' : picked.includes(COMPETITOR_TOPIC) ? 'picked' : 'none'} onPick={() => add(COMPETITOR_TOPIC)} />
+      )}
+
       {/* 2 — alle Prüfpunkte */}
       <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>2. Alle Prüfpunkte</h2>
       <p style={{ ...sub, margin: '0 4px' }}>Was wir geprüft haben, was wir gefunden haben und warum es wichtig ist. Die Punkte je Bereich ergeben sich aus den wichtigsten Prüfpunkten, die übrigen ergänzen das Bild.</p>
@@ -213,11 +233,12 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
                 </div>
               )}
               {open.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: '134px 1fr', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line-soft)' }}>
-                  <div><Tag m="open" /></div>
-                  <div style={{ fontSize: 14, lineHeight: 1.5 }}>
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Prüfen wir ausführlich in der persönlichen Beratung – kostenlos</div>
-                    <div style={{ color: 'var(--muted)' }}>{open.map((r, k) => <span key={r.id}>{k ? ', ' : ''}<span>{r.label}</span></span>)}</div>
+                <div style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 12, marginTop: 2 }}>
+                  <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 8px', lineHeight: 1.5 }}>{onRequest ? 'Diese Punkte prüfen wir auf Wunsch persönlich für Sie – kostenlos. Wählen Sie aus, was Sie interessiert:' : 'Prüfen wir ausführlich in der persönlichen Beratung – kostenlos'}</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {open.map(r => { const t = `${AREA[key]}: ${r.label}`; return (
+                      <OpenItem key={r.id} label={r.label} why={r.why} state={requested.includes(t) ? 'sent' : picked.includes(t) ? 'picked' : 'none'} onToggle={onRequest ? () => toggle(t) : undefined} />
+                    ) })}
                   </div>
                 </div>
               )}
@@ -233,6 +254,117 @@ export function ReportV2({ report, booking, onWrite }: { report: Report; booking
         </div>
       )}
       <ConsultCta booking={booking} onWrite={onWrite} />
+      {onRequest && picked.length > 0 && <RequestBar topics={picked} phone={phone} booking={booking} onRemove={toggle} onClear={() => setPicked([])} onSend={onRequest} />}
+    </div>
+  )
+}
+
+type PickState = 'none' | 'picked' | 'sent'
+
+/** Ein Prüfpunkt «Auf Anfrage»: ganze Zeile anklickbar, ausgewählt → kommt in den Anfrage-Korb unten. */
+function OpenItem({ label, why, state, onToggle }: { label: string; why: string | null; state: PickState; onToggle?: () => void }) {
+  const [hover, setHover] = useState(false)
+  const on = state === 'picked', sent = state === 'sent'
+  const active = !!onToggle && !sent
+  return (
+    <button type="button" disabled={!active} onClick={onToggle} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} aria-pressed={on}
+      style={{ display: 'grid', gridTemplateColumns: '134px 1fr auto', gap: 10, alignItems: 'center', width: '100%', textAlign: 'left', fontFamily: 'inherit', color: 'var(--ink)',
+        padding: '9px 10px', borderRadius: 0, cursor: active ? 'pointer' : 'default', transition: 'background-color .15s, border-color .15s',
+        border: on ? '1.5px solid var(--ink)' : `1.5px dashed ${hover && active ? 'var(--ink)' : '#D9D5CE'}`,
+        backgroundColor: on ? '#FFF8E8' : hover && active ? '#FBFAF8' : '#fff' }}>
+      <span><Tag m="open" /></span>
+      <span style={{ fontSize: 14, lineHeight: 1.45 }}>
+        <span style={{ display: 'block', fontWeight: on ? 600 : 400 }}>{label}</span>
+        {why && <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)', marginTop: 1 }}>{why}</span>}
+      </span>
+      <span style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', color: sent ? '#0B5E30' : on ? 'var(--ink)' : 'var(--electric)' }}>
+        {sent ? '✓ Angefragt' : on ? '✓ Ausgewählt' : onToggle ? '+ Anfragen' : ''}
+      </span>
+    </button>
+  )
+}
+
+/** Visueller Block vor «2. Alle Prüfpunkte»: Bewertungen der ersten drei gegen Ihre — mit Rückruf-Knopf. */
+function CompetitorCta({ comps, you, state, onPick }: { comps: { name: string; reviews: number; rating: number | null; rank?: number | null }[]; you: { rank: number | null; reviews: number; rating: number | null } | null; state: PickState; onPick: () => void }) {
+  const rows = [...comps.map((c, i) => ({ name: c.name, rank: c.rank ?? i + 1, reviews: c.reviews, rating: c.rating, me: false })),
+    ...(you ? [{ name: 'Ihr Unternehmen', rank: you.rank, reviews: you.reviews, rating: you.rating, me: true }] : [])]
+  const max = Math.max(1, ...rows.map(r => r.reviews))
+  return (
+    <div style={{ ...card, backgroundColor: '#F7F5F1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(18px, 3vw, 36px)', alignItems: 'center' }}>
+      <div>
+        <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--muted)', margin: '0 0 8px' }}>WETTBEWERBER-ANALYSE · KOSTENLOS</p>
+        <p className="display" style={{ fontSize: 'clamp(20px, 2.2vw, 26px)', lineHeight: 1.2, margin: '0 0 10px' }}>Warum rufen Kunden bei Ihren Wettbewerbern an – und nicht bei Ihnen?</p>
+        <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: '0 0 16px' }}>Wir sehen uns die ersten drei in Google Maps genau an: Profil, Bewertungen, Fotos, Website und Nennungen in der KI-Suche. Im Gespräch zeigen wir Ihnen, was sie anders machen und was Sie davon sofort übernehmen können.</p>
+        {state === 'sent' ? <p style={{ fontSize: 14.5, fontWeight: 700, color: '#0B5E30', margin: 0 }}>✓ Angefragt – wir rufen Sie an</p>
+          : <button type="button" onClick={onPick} className="btn btn-md btn-electric" disabled={state === 'picked'} style={{ opacity: state === 'picked' ? 0.6 : 1 }}>{state === 'picked' ? '✓ In Ihrer Anfrage' : 'Rückruf anfordern'} {state !== 'picked' && <span className="arw">→</span>}</button>}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <p style={{ ...muted, margin: 0 }}>Bewertungen in Google Maps</p>
+        {rows.map(r => (
+          <div key={r.name} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr)', gap: 10, alignItems: 'center' }}>
+            <Pin n={r.rank != null ? String(r.rank) : '?'} dark={!r.me} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13.5, marginBottom: 4 }}>
+                <span style={{ fontWeight: r.me ? 700 : 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+                <span style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{r.rating != null && <>{rating(r.rating)} ★ · </>}<b style={{ color: 'var(--ink)' }}>{r.reviews.toLocaleString(dateLocale())}</b></span>
+              </div>
+              <div style={{ height: 10, backgroundColor: '#E7E3DC' }}>
+                <div style={{ width: `${Math.max(2, (r.reviews / max) * 100)}%`, height: '100%', backgroundColor: r.me ? '#A21C22' : 'var(--ink)' }} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Anfrage-Korb: schwebt unten, sobald etwas ausgewählt ist. Telefon nur, wenn es im Profil fehlt. */
+function RequestBar({ topics, phone, booking, onRemove, onClear, onSend }: { topics: string[]; phone: string; booking: string | null; onRemove: (t: string) => void; onClear: () => void; onSend: (topics: string[], phone: string) => Promise<boolean> }) {
+  const [tel, setTel] = useState(phone)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [open, setOpen] = useState(true)
+  const needPhone = !phone.trim()
+  const ok = !needPhone || tel.replace(/\D/g, '').length >= 6
+  const send = async () => {
+    if (!ok || busy) return
+    setBusy(true); setErr('')
+    const done = await onSend(topics, (needPhone ? tel : phone).trim())
+    setBusy(false)
+    if (done) onClear(); else setErr('Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.')
+  }
+  return (
+    <div role="region" aria-label="Ihre Anfrage" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, padding: '0 12px 12px', pointerEvents: 'none' }}>
+      <div style={{ maxWidth: 760, margin: '0 auto', backgroundColor: 'var(--ink)', color: '#fff', padding: '16px 18px', boxShadow: '0 20px 50px rgba(16,17,20,0.28)', pointerEvents: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <button type="button" onClick={() => setOpen(o => !o)} style={{ background: 'none', border: 'none', color: '#fff', padding: 0, fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}>
+            <span>Ihre Anfrage</span> · <span>{topics.length}</span> <span>{topics.length === 1 ? 'Punkt' : 'Punkte'}</span> <span aria-hidden style={{ opacity: 0.7 }}>{open ? '▾' : '▴'}</span>
+          </button>
+          <button type="button" onClick={onClear} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', padding: 0, fontFamily: 'inherit', fontSize: 13, cursor: 'pointer' }}>Leeren</button>
+        </div>
+        {open && (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0 12px', maxHeight: 120, overflowY: 'auto' }}>
+              {topics.map(t => (
+                <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, padding: '4px 6px 4px 10px', border: '1px solid rgba(255,255,255,0.3)' }}>
+                  <span>{t.replace(/^Wettbewerber-Analyse:.*/, 'Wettbewerber-Analyse')}</span>
+                  <button type="button" aria-label="Entfernen" onClick={() => onRemove(t)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 14, lineHeight: 1, padding: '0 2px' }}>×</button>
+                </span>
+              ))}
+            </div>
+            <p style={{ fontSize: 13.5, lineHeight: 1.55, margin: '0 0 12px', color: 'rgba(255,255,255,0.8)' }}>Wir prüfen diese Punkte für Sie und rufen Sie innerhalb eines Werktags an – kostenlos und unverbindlich.</p>
+          </>
+        )}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          {needPhone && <input type="tel" value={tel} onChange={e => setTel(e.target.value)} placeholder="Ihre Telefonnummer" autoComplete="tel" aria-label="Ihre Telefonnummer"
+            style={{ flex: '1 1 200px', padding: '11px 12px', border: '1px solid rgba(255,255,255,0.35)', backgroundColor: '#fff', color: 'var(--ink)', fontSize: 14.5, fontFamily: 'inherit', borderRadius: 0 }} />}
+          <button type="button" onClick={send} disabled={!ok || busy} className="btn btn-md" style={{ backgroundColor: '#fff', color: 'var(--ink)', opacity: ok && !busy ? 1 : 0.5 }}>{busy ? 'Einen Moment…' : 'Rückruf anfordern'} <span className="arw">→</span></button>
+          {booking && <a href={booking} target="_blank" rel="noreferrer" className="ul" style={{ color: '#fff', fontSize: 14 }}>oder Termin selbst wählen</a>}
+          {!needPhone && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}><span>Wir rufen an unter</span> <span>{phone}</span></span>}
+        </div>
+        {err && <p role="alert" style={{ fontSize: 13.5, color: '#FFB4B4', margin: '10px 0 0' }}>{err}</p>}
+      </div>
     </div>
   )
 }
