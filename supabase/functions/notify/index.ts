@@ -80,7 +80,7 @@ async function mailsFor(a: Activity): Promise<Mail[]> {
   const client = info.person
   const hello = client?.name ? `Hallo ${client.name.split(' ')[0]},` : 'Hallo,'
   const toClient = (subject: string, title: string, lines: string[], hash = '', pause?: Mail['pause']) => {
-    if (client && a.client_key.startsWith('user:')) out.push({ to: client, subject, title, lines: [hello, ...lines], cta: { label: 'Zum Kundenbereich', href: `${SITE}/kabinett${hash}` }, pause })
+    if (client && a.client_key.startsWith('user:')) out.push({ to: client, subject, title, lines: [hello, ...lines], cta: { label: 'Zum Kundenbereich', href: `${SITE}/kundenbereich${hash}` }, pause })
   }
 
   switch (a.kind) {

@@ -187,7 +187,7 @@ function reportRef(r: ReportForPrint) {
 
 async function reportDoc(r: ReportForPrint): Promise<string> {
   const ref = reportRef(r)
-  const qr = await qrSvg(`${siteUrl()}/kabinett`)
+  const qr = await qrSvg(`${siteUrl()}/kundenbereich`)
   const chans = CHAN_DE.filter(([k]) => r.channels[k])
   const once = (u: string) => u === 'einmalig'
   const items = r.items?.length ? r.items : r.recommended ? [{ name: r.recommended.name, description: '', price: r.recommended.price, unit: r.recommended.unit }] : []
@@ -210,7 +210,7 @@ async function reportDoc(r: ReportForPrint): Promise<string> {
         <tbody>${items.map((i, n) => `<tr><td class="mono">${n + 1}</td><td><b>${esc(i.name)}</b>${i.description ? `<br><span class="small">${esc(i.description)}</span>` : ''}</td><td class="mono">${once(i.unit) ? 'einmalig' : 'monatlich'}</td><td class="mono num">${eur(i.price)}</td></tr>`).join('')}</tbody>
         <tfoot>${sumOnce ? `<tr><td></td><td colspan="2">Summe einmalig</td><td class="mono num">${eur(sumOnce)}</td></tr>` : ''}${sumMonth ? `<tr><td></td><td colspan="2">Summe monatlich</td><td class="mono num">${eur(sumMonth)}</td></tr>` : ''}</tfoot></table>
         <p class="small">${vat}${r.recommended?.why ? ` ${esc(r.recommended.why)}` : ''}</p>
-        <p class="small">Annehmen können Sie das Angebot in Ihrem Kundenbereich (QR-Code oben): ${esc(shortUrl(siteUrl()))}/kabinett</p></div>` : ''}
+        <p class="small">Annehmen können Sie das Angebot in Ihrem Kundenbereich (QR-Code oben): ${esc(shortUrl(siteUrl()))}/kundenbereich</p></div>` : ''}
       <div class="keep"><p class="sig">Mit freundlichen Grüßen<br>Ihr OrtsFuchs-Prüfteam</p>
       ${MACH}</div>
       <div class="ch keep"><h2>Hinweise</h2><p class="small">Grundlage der Prüfung sind öffentlich zugängliche Daten (Google-Unternehmensprofil, Google-Suche und Google Maps, Ihre Website, Social-Media-Profile, Antworten von KI-Assistenten) zum Stand ${esc(r.date)}. Die Punkte je Prüfbereich (0–100) ergeben sich aus den aufgeführten Prüfpunkten; die Gesamtbewertung ist ihr Durchschnitt. Ergebnisse können sich durch Änderungen bei Google und den Plattformen jederzeit ändern. Dies ist ein Bericht eines privaten Dienstleisters, keine behördliche Mitteilung.</p></div>

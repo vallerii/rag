@@ -13,6 +13,7 @@ import SiteHeader from './home/SiteHeader'
 import { accent } from './home/accent'
 import CheckPage from './check/CheckPage'
 import CabinetPage from './check/CabinetPage'
+import BerichtPage from './check/BerichtPage'
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage } from './check/AuthPages'
 import OrderPage from './check/OrderPage'
 import AccountStep from './check/AccountStep'
@@ -2173,7 +2174,7 @@ function BusinessCheck() {
               </Reveal>
               <Reveal delay={0.22}>
                 <div style={{ marginTop: 28, paddingTop: 22, borderTop: '1px solid rgba(255,255,255,0.22)', display: 'flex', alignItems: 'center', gap: '12px 20px', flexWrap: 'wrap' }}>
-                  <p style={{ fontSize: 15, lineHeight: 1.6, color: '#E4E1DB', margin: 0, maxWidth: 360 }}><span>Noch keine Website oder kein Google-Profil?</span>{' '}<a href="/start?from=home" style={{ color: '#fff', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>In 4 Fragen zu Ihrem Plan →</a></p>
+                  <p style={{ fontSize: 15, lineHeight: 1.6, color: '#E4E1DB', margin: 0, maxWidth: 360 }}><span>Noch keine Website oder kein Google-Profil?</span>{' '}<a href="/fragebogen?from=home" style={{ color: '#fff', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>In 4 Fragen zu Ihrem Plan →</a></p>
                   <button type="button" onClick={() => setOrder(true)} className="btn btn-md btn-on-brand">Google-Profil · 149 € einmalig <span className="arw">→</span></button>
                 </div>
               </Reveal>
@@ -6285,7 +6286,7 @@ function ServicePage({ slug }: { slug: string }) {
                 {SERVICE_CONSULT[slug] && (
                   <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--muted)', margin: '16px 0 0' }}>
                     <span>{SERVICE_CONSULT[slug].lead}</span>{' '}
-                    <a href={`/start?from=${slug}`} className="d-link" style={{ fontWeight: 700 }}>{SERVICE_CONSULT[slug].link} <span className="arw">→</span></a>
+                    <a href={`/fragebogen?from=${slug}`} className="d-link" style={{ fontWeight: 700 }}>{SERVICE_CONSULT[slug].link} <span className="arw">→</span></a>
                   </p>
                 )}
               </div>
@@ -6803,7 +6804,7 @@ export function prerenderRoutes(): string[] {
     ...ratgeberArticles.map(a => `/ratgeber/${a.slug}`),
     '/glossar',
     ...glossarEntries.map(g => `/glossar/${g.slug}`),
-    '/start',
+    '/fragebogen',
     '/impressum',
     '/datenschutz',
     '/agb',
@@ -6845,6 +6846,11 @@ export default function App() {
     return <CheckPage />
   }
   if (/^\/kabinett\/?$/.test(path)) {
+    // alter Pfad (E-Mails, Lesezeichen) → /kundenbereich
+    if (!isServer) window.history.replaceState(null, '', '/kundenbereich' + window.location.search + window.location.hash)
+    return <CabinetPage />
+  }
+  if (/^\/kundenbereich\/?$/.test(path)) {
     return <CabinetPage />
   }
   if (/^\/anfrage\/?$/.test(path)) {
@@ -6862,7 +6868,16 @@ export default function App() {
   if (/^\/preise\/?$/.test(path)) {
     return <PreisePage />
   }
+  const berichtMatch = path.match(/^\/bericht(?:\/([^/]+))?\/?$/)
+  if (berichtMatch) {
+    return <BerichtPage code={berichtMatch[1] ? decodeURIComponent(berichtMatch[1]) : undefined} />
+  }
   if (/^\/start\/?$/.test(path)) {
+    // alter Pfad → /fragebogen
+    if (!isServer) window.history.replaceState(null, '', '/fragebogen' + window.location.search + window.location.hash)
+    return <StartQuizPage />
+  }
+  if (/^\/fragebogen\/?$/.test(path)) {
     return <StartQuizPage />
   }
   if (/^\/glossar\/?$/.test(path)) {
@@ -6977,7 +6992,7 @@ function StartQuizPage() {
     await s.rpc('claim_lead', { p_lead: id })
     // Begrüßung nur für ein gerade angelegtes Konto.
     const fresh = !!user.created_at && Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000
-    window.location.href = fresh ? '/kabinett?welcome=1' : '/kabinett'
+    window.location.href = fresh ? '/kundenbereich?welcome=1' : '/kundenbereich'
     return null
   }
   const label = <T extends string>(list: QuizOption<T>[], id: T | null) => list.find(o => o.id === id)?.label ?? ''
@@ -7014,6 +7029,7 @@ function StartQuizPage() {
           <div style={{ position: 'relative', maxWidth: done ? 980 : 680, margin: '0 auto' }}>
             {!done ? (
               <>
+                <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Fragebogen' }]} />
                 <div style={{ textAlign: 'center', marginBottom: 28 }}>
                   <Kicker>In 4 Fragen zu Ihrem Plan</Kicker>
                   <div aria-hidden style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 18 }}>

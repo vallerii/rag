@@ -22,7 +22,7 @@ Disallow: /
 # User-agent: Applebot-Extended
 # Allow: /
 # Disallow: /rag-intern
-# Disallow: /kabinett
+# Disallow: /kundenbereich
 # Disallow: /check
 # Disallow: /anfrage
 # Disallow: /login

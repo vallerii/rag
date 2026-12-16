@@ -12,8 +12,8 @@ const labelSt: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWei
 
 /** Nur interne Pfade als Weiterleitung zulassen. */
 function nextPath(): string {
-  const n = new URLSearchParams(window.location.search).get('next') || '/kabinett'
-  return n.startsWith('/') && !n.startsWith('//') ? n : '/kabinett'
+  const n = new URLSearchParams(window.location.search).get('next') || '/kundenbereich'
+  return n.startsWith('/') && !n.startsWith('//') ? n : '/kundenbereich'
 }
 
 function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode }) {
@@ -186,7 +186,7 @@ export function ResetPasswordPage() {
     setBusy(false)
     if (err) { setError(err); return }
     setDone(true)
-    setTimeout(() => { window.location.href = '/kabinett' }, 1500)
+    setTimeout(() => { window.location.href = '/kundenbereich' }, 1500)
   }
 
   if (ready === 'invalid') {
@@ -199,7 +199,7 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <AuthShell eyebrow="Passwort zurücksetzen" title="Passwort geändert" sub="Wir leiten Sie zu Ihrem Kundenbereich weiter …">
-        <a href="/kabinett" className="btn btn-lg btn-electric" style={{ width: '100%' }}>Zum Kundenbereich <span className="arw">→</span></a>
+        <a href="/kundenbereich" className="btn btn-lg btn-electric" style={{ width: '100%' }}>Zum Kundenbereich <span className="arw">→</span></a>
       </AuthShell>
     )
   }

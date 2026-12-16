@@ -3,9 +3,13 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/start", "destination": "/fragebogen", "permanent": true },
+    { "source": "/kabinett", "destination": "/kundenbereich", "permanent": true }
+  ],
   "rewrites": [
     {
-      "source": "/(check|kabinett|anfrage|login|passwort-vergessen|passwort-neu|rag-intern)(/.*)?",
+      "source": "/(check|kundenbereich|kabinett|bericht|anfrage|login|passwort-vergessen|passwort-neu|rag-intern)(/.*)?",
       "destination": "/app.html"
     }
   ],

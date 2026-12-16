@@ -85,7 +85,7 @@ export default function CompanyForm({ order, quiz, checks, contact }: {
     await attachRequests(id, order?.id ?? null)
     // Analyse im Hintergrund starten (kann bis zu einer Minute dauern) — nicht darauf warten.
     if (isNew && !isScratch) { markAuditStarted(id); void runAudit(id); await new Promise(r => setTimeout(r, 400)) }
-    window.location.href = `/kabinett?firma=${id}`
+    window.location.href = `/kundenbereich?firma=${id}`
   }
 
   return (

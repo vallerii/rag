@@ -189,7 +189,11 @@ function NotListed({ query, nothingFound, startOpen = false, onManual }: { query
   const [f, setF] = useState({ name: query, category: '', city: '', website: '' })
   useEffect(() => { setOpen(nothingFound || startOpen); setF(x => ({ ...x, name: query })) }, [query, nothingFound, startOpen])
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(x => ({ ...x, [k]: e.target.value }))
+  // Den Namen gibt es schon im Suchfeld oben — eigenes Feld nur, wenn dort nichts steht.
+  const askName = query.trim().length < 2
   const ok = f.name.trim().length > 1 && f.city.trim().length > 1
+  const [tried, setTried] = useState(false)
+  const missing = [f.name.trim().length > 1 ? '' : 'Firmenname', f.city.trim().length > 1 ? '' : 'Ort'].filter(Boolean)
   if (!open) return (
     <button type="button" onClick={() => setOpen(true)} className="ul"
       style={{ marginTop: 14, background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14.5, fontWeight: 600, color: 'var(--electric)' }}>
@@ -202,15 +206,18 @@ function NotListed({ query, nothingFound, startOpen = false, onManual }: { query
       <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--muted)', margin: '0 0 16px' }}>
         Suchen Sie genauer, mit Ort oder Straße im Suchfeld oben. Ist Ihr Unternehmen nicht bei Google eingetragen, prüfen wir Website und Social Media trotzdem und zeigen, was ein Google-Profil bringen würde.
       </p>
-      <form onSubmit={e => { e.preventDefault(); if (ok) onManual(manualPlace(f)) }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-        <label style={{ fontSize: 13, fontWeight: 600 }}>Firmenname<input value={f.name} onChange={set('name')} required autoComplete="organization" style={{ ...fieldStyle, marginTop: 6 }} /></label>
+      <form onSubmit={e => { e.preventDefault(); setTried(true); if (ok) onManual(manualPlace(f)) }} noValidate style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+        {askName
+          ? <label style={{ fontSize: 13, fontWeight: 600 }}>Firmenname<input value={f.name} onChange={set('name')} autoComplete="organization" style={{ ...fieldStyle, marginTop: 6 }} /></label>
+          : <p style={{ gridColumn: '1 / -1', fontSize: 14, margin: '0 0 2px' }}><span style={{ color: 'var(--muted)' }}>Firma:</span> <strong>{f.name}</strong></p>}
         <label style={{ fontSize: 13, fontWeight: 600 }}>Branche<input value={f.category} onChange={set('category')} placeholder="z. B. Elektriker" style={{ ...fieldStyle, marginTop: 6 }} /></label>
-        <label style={{ fontSize: 13, fontWeight: 600 }}>Ort<input value={f.city} onChange={set('city')} required placeholder="z. B. München" autoComplete="address-level2" style={{ ...fieldStyle, marginTop: 6 }} /></label>
+        <label style={{ fontSize: 13, fontWeight: 600 }}>Ort *<input value={f.city} onChange={set('city')} aria-invalid={tried && f.city.trim().length < 2} placeholder="z. B. München" autoComplete="address-level2" style={{ ...fieldStyle, marginTop: 6 }} /></label>
         <label style={{ fontSize: 13, fontWeight: 600 }}>Website (falls vorhanden)<input value={f.website} onChange={set('website')} placeholder="beispiel.de" inputMode="url" style={{ ...fieldStyle, marginTop: 6 }} /></label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-          <button type="submit" className="btn btn-md btn-electric" disabled={!ok}>Ohne Google-Profil prüfen <span className="arw">→</span></button>
-          <a href="/start?from=check" className="ul" style={{ fontSize: 14, color: 'var(--electric)', fontWeight: 600 }}>Oder: 4 kurze Fragen statt Check →</a>
+          <button type="submit" className="btn btn-md btn-electric" style={{ opacity: ok ? 1 : 0.55 }}>Ohne Google-Profil prüfen <span className="arw">→</span></button>
+          <a href="/fragebogen?from=check" className="ul" style={{ fontSize: 14, color: 'var(--electric)', fontWeight: 600 }}>Oder: 4 kurze Fragen statt Check →</a>
         </div>
+        {tried && !ok && <p role="alert" style={{ gridColumn: '1 / -1', fontSize: 13.5, color: '#B3261E', margin: 0 }}><span>Bitte ergänzen Sie:</span> <span>{missing.join(', ')}</span></p>}
       </form>
     </div>
   )
@@ -352,7 +359,7 @@ export default function CheckPage() {
     if (!place) return loadingPlace ? 'Das Profil lädt noch, bitte einen Moment.' : 'Bitte wählen Sie zuerst Ihr Unternehmen.'
     // Diese Firma ist im Konto schon geprüft → keinen zweiten Check anlegen, den vorhandenen öffnen.
     const existing = await findMyCheck(place).catch(() => null)
-    if (existing) { window.location.href = `/kabinett?firma=${existing}&bereits=1`; return null }
+    if (existing) { window.location.href = `/kundenbereich?firma=${existing}&bereits=1`; return null }
     const hadChecks = (await loadMyChecks().catch(() => [])).length > 0
     // Nicht länger als 4 s auf die Quellen warten — sonst leer anlegen und im Kundenbereich ergänzen.
     const empty: Source[] = SOURCE_ORDER.map(key => ({ key, value: '', found: false }))
@@ -369,7 +376,7 @@ export default function CheckPage() {
     // über watchMyData; bis dahin zeigt der Kundenbereich das Bericht-Layout als Platzhalter. Kein Zwischenbildschirm.
     // Neues Konto (gerade angelegt) → Begrüßung; bestehendes Konto → Hinweis «weitere Firma hinzugefügt».
     const fresh = Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000 && !hadChecks
-    window.location.href = `/kabinett?firma=${id}&${fresh ? 'welcome=1' : 'neu=1'}`
+    window.location.href = `/kundenbereich?firma=${id}&${fresh ? 'welcome=1' : 'neu=1'}`
     return null
   }
 
@@ -406,6 +413,13 @@ export default function CheckPage() {
 
       <div ref={topRef} style={{ scrollMarginTop: 80 }} />
       <main id="inhalt" style={{ maxWidth: 1280, margin: '0 auto', padding: '20px var(--rx-edge) 40px' }}>
+        <nav aria-label="Breadcrumb" style={{ maxWidth: step !== 'find' ? 680 : undefined, margin: '0 auto 14px' }}>
+          <ol style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 9, listStyle: 'none', margin: 0, padding: 0, fontSize: 13.5, fontWeight: 600 }}>
+            <li><a href="/" className="ul" style={{ color: 'var(--muted)' }}>Startseite</a></li>
+            <li aria-hidden style={{ color: 'var(--muted)', opacity: 0.55 }}>/</li>
+            <li aria-current="page">Sichtbarkeits-Check</li>
+          </ol>
+        </nav>
         <section className="ck-card" style={{ backgroundColor: '#fff', borderRadius: 26, padding: 'clamp(20px, 2.6vw, 30px)', boxShadow: '0 30px 70px rgba(16,17,20,0.06)', minWidth: 0, maxWidth: step !== 'find' ? 680 : undefined, margin: '0 auto' }}>
 
           {step === 'find' && (
@@ -445,7 +459,7 @@ export default function CheckPage() {
               </div>
               <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--muted)', margin: '26px 0 0' }}>
                 Ihr Unternehmen ist noch nicht bei Google?{' '}
-                <a href="/start?from=check" className="ul" style={{ color: 'var(--electric)', fontWeight: 600 }}>Beantworten Sie 4 kurze Fragen →</a>
+                <a href="/fragebogen?from=check" className="ul" style={{ color: 'var(--electric)', fontWeight: 600 }}>Beantworten Sie 4 kurze Fragen →</a>
               </p>
               <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--muted)', margin: '18px 0 0' }}>Kostenlos und unverbindlich. Erste Ergebnisse sehen Sie sofort, den vollständigen Bericht erhalten Sie innerhalb von 24 Stunden.</p>
             </>

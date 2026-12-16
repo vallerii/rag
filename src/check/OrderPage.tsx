@@ -15,7 +15,7 @@ export default function OrderPage({ items }: { items: OrderItem[] }) {
   const createAndGo = async (): Promise<string | null> => {
     const id = await createOrder(items, from)
     if (!id) return 'Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
-    window.location.href = '/kabinett?welcome=1'
+    window.location.href = '/kundenbereich?welcome=1'
     return null
   }
 

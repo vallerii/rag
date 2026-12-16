@@ -26,7 +26,7 @@ function allSources(list: Source[] | null | undefined): Source[] {
   return [...fixed, ...extra]
 }
 
-// /kabinett — Kundenbereich nach dem Check (Prototyp «rag_client_cabinet_v1», 25.09.2026).
+// /kundenbereich — Kundenbereich nach dem Check (Prototyp «rag_client_cabinet_v1», 25.09.2026).
 // Tabs: Übersicht · Bericht · Unternehmen · Nachrichten. Die vier Kanäle in derselben
 // Reihenfolge wie auf der Startseite: 01 KI-Suche · 02 Google Maps · 03 Website & Google Search · 04 Social Media.
 // Daten aus Supabase (checks, messages). Ohne Anmeldung → /login. Den Bericht trägt das Team
@@ -160,7 +160,9 @@ export default function CabinetPage() {
   const [confirmDraft, setConfirmDraft] = useState<Source[]>([])
   const [confirming, setConfirming] = useState(false)
   const [confirmError, setConfirmError] = useState(false)
-  // Direkt nach der Registrierung (/kabinett?welcome=1) begrüßen, dann den Parameter entfernen.
+  // Kontakt-Fenster (Kopfzeile, Wettbewerber-Block, Beratung). Hooks vor jedem frühen return!
+  const [contactTopic, setContactTopic] = useState<string | null>(null)
+  // Direkt nach der Registrierung (/kundenbereich?welcome=1) begrüßen, dann den Parameter entfernen.
   const [notice] = useState<'welcome' | 'neu' | 'bereits' | null>(() => {
     const q = new URLSearchParams(window.location.search)
     return q.get('welcome') === '1' ? 'welcome' : q.get('neu') === '1' ? 'neu' : q.get('bereits') === '1' ? 'bereits' : null
@@ -169,7 +171,7 @@ export default function CabinetPage() {
   useEffect(() => {
     (async () => {
       const u = await currentUser()
-      if (!u) { window.location.replace('/login?next=' + encodeURIComponent('/kabinett')); return }
+      if (!u) { window.location.replace('/login?next=' + encodeURIComponent('/kundenbereich')); return }
       setUserEmail(u.email ?? '')
       const [c, o, m, mg, of, ap, ct, pj, qz] = await Promise.all([loadMyChecks(), loadLatestOrder(), loadMessages(), loadMyManager(), loadMyOffers(), loadMyAppointments(), loadMyContact(u), loadMyProjects(), loadMyQuiz()])
       // Gewählte Firma: ?firma=<id>, sonst die zuletzt geprüfte.
@@ -223,7 +225,7 @@ export default function CabinetPage() {
   useEffect(() => {
     if (loading) return
     const q = checks.length > 1 && check ? `?firma=${check.id}` : ''
-    history.replaceState(null, '', `/kabinett${q}${tab === 'overview' ? '' : `#${tab}`}`)
+    history.replaceState(null, '', `/kundenbereich${q}${tab === 'overview' ? '' : `#${tab}`}`)
   }, [tab, loading, check, checks.length])
 
   // Geänderten Check in Auswahl und Liste übernehmen.
@@ -323,7 +325,6 @@ export default function CabinetPage() {
     return !!m
   }
   // Kontakt-Fenster (Kopfzeile, Wettbewerber-Block, Beratung): Rückruf oder Termin selbst wählen.
-  const [contactTopic, setContactTopic] = useState<string | null>(null)
   const callback = async (tel: string) => {
     const ok = await requestFromReport([contactTopic ?? CONSULT_TOPIC], tel)
     toast(ok ? 'Ihre Anfrage ist gesendet – wir rufen Sie innerhalb eines Werktags an.' : 'Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.', ok ? 'ok' : 'error')

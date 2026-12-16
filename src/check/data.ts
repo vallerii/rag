@@ -138,13 +138,25 @@ export async function getCompany(id: string, _sessionToken?: string): Promise<Pl
 
 /** Website + Social-Profile (Edge Function liest die Website und sucht Links). */
 /** QR-Code aus dem Brief der Lead-CRM (/check?cid=…): Firma in den Lead-Tabellen. Nur Name, Ort, Datum der Analyse, Place ID. */
-export type LeadPreview = { found: boolean; name?: string; city?: string; date?: string | null; placeId?: string | null }
+export type LeadPreview = { found: boolean; name?: string; city?: string; date?: string | null; placeId?: string | null; cid?: string; code?: string; q?: string; unknown?: boolean }
 export async function leadPreview(cid: string): Promise<LeadPreview | null> {
   if (!PROXY) return null
   try {
     const res = await humanFetch(`${PROXY}/lead-preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid }) })
     return res.ok ? ((await res.json()) as LeadPreview) : null
   } catch { return null }
+}
+/** Code aus dem Brief (KA-XXXXXX) → Firma. null = Dienst nicht erreichbar; { unknown: true } = Code gibt es nicht. */
+export async function letterPreview(code: string): Promise<LeadPreview | null> {
+  if (!PROXY) return null
+  try {
+    const res = await humanFetch(`${PROXY}/lead-preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })
+    return res.ok ? ((await res.json()) as LeadPreview) : null
+  } catch { return null }
+}
+/** «ka-ab12 cd» → «AB12CD» (gültig: 6 Zeichen ohne I, O, 0, 1). */
+export function normalizeLetterCode(v: string): string {
+  return v.toUpperCase().replace(/^\s*KA\s*[-–—]?\s*/, '').replace(/[^A-Z0-9]/g, '').slice(0, 6)
 }
 
 export async function discoverSources(place: Place): Promise<Source[]> {
