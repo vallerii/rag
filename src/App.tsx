@@ -4259,6 +4259,127 @@ const SRC_GOOGLE_REVIEWS: RatgeberSource = { label: 'Google Maps: Verbotene und 
 
 const ratgeberArticles: RatgeberArticle[] = [
   {
+    slug: 'google-unternehmensprofil-aktualisieren',
+    title: 'Google Unternehmensprofil aktualisieren: Was prüfen Kunden vor dem Anruf?',
+    metaTitle: 'Google Unternehmensprofil aktualisieren: Was Kunden prüfen',
+    metaDescription: 'Was Kunden im Google-Profil vor dem Anruf prüfen: Öffnungszeiten, Telefon, Leistungen, Fotos, Antworten auf Bewertungen. Wie und wann Sie es aktualisieren.',
+    keyword: 'Google Unternehmensprofil aktualisieren',
+    teaser: 'Öffnungszeiten, Feiertage, Telefon, Leistungen, Fotos und Antworten auf Bewertungen. Was Kunden im Profil ansehen, bevor sie anrufen, und wie Sie es vom Handy aus aktuell halten.',
+    minutes: 6,
+    kurz: 'Das Google Unternehmensprofil zu aktualisieren heißt: Öffnungszeiten, Sonderöffnungszeiten für Feiertage und Urlaub, Telefonnummer, Leistungen, Fotos und Antworten auf Bewertungen aktuell halten. Genau das prüfen Kunden, bevor sie anrufen. Fast alles erledigen Sie am Handy in Google Maps unter „Profil bearbeiten“, oft schon in einer Mittagspause.',
+    intro: 'Was heißt es eigentlich, das Google Unternehmensprofil zu aktualisieren? Sie behalten Öffnungszeiten, Sonderöffnungszeiten für Feiertage und Urlaub, Telefonnummer, Leistungen, aktuelle Fotos und Ihre Antworten auf Bewertungen im Blick. Genau das prüfen potenzielle Kunden, bevor sie zum Telefon greifen. Fehlt dort etwas oder wirkt es wenig überzeugend, rufen sie eben beim Mitbewerber an.',
+    introImage: { src: '/ratgeber/google-unternehmensprofil-aktualisieren/profil-aktuell-halten.webp', alt: 'Der OrtsFuchs mit Klemmbrett neben dem Google-Unternehmensprofil eines Elektrobetriebs: Öffnungszeiten, Telefon und Leistungen sind abgehakt, Fotos und Bewertungen noch offen.', width: 1200, height: 900 },
+    sections: [
+      {
+        h: 'Öffnungszeiten: Warum entscheidet „Geöffnet“ darüber, ob jemand anruft?',
+        p: [
+          'Den Status „Geöffnet“ oder „Geschlossen“ sehen Kunden noch vor Ihren Leistungen und Bewertungen. Steht im Profil „Geschlossen“, obwohl Sie da sind, ruft niemand an. Steht dort „Geöffnet“, aber keiner nimmt ab oder antwortet auf Nachrichten, ruft der Kunde woanders an. Im schlimmsten Fall hinterlässt er Ihnen noch eine schlechte Bewertung.',
+          'Tragen Sie deshalb die Zeiten ein, in denen wirklich jemand ans Telefon geht. Im Handwerk sind das oft nicht dieselben Zeiten wie auf der Baustelle. Wenn Sie ab 7 Uhr beim Kunden sind, aber vor 9 Uhr niemand Anrufe oder Nachrichten beantwortet, schreiben Sie als Beginn 9 Uhr ins Profil.',
+          'Die Öffnungszeiten bei Google ändern Sie unter „Profil bearbeiten“, Punkt „Öffnungszeiten“. Google prüft die Änderung zuerst und zeigt sie erst danach im Profil an. Das kann länger dauern, als man denkt. Ändern Sie die Zeiten deshalb am selben Tag, an dem sie sich ändern, und nicht erst am Abend vor dem Feiertag.',
+        ],
+      },
+      {
+        h: 'Feiertage und Urlaub: Wie tragen Sie Sonderöffnungszeiten ein?',
+        p: [
+          'Für einzelne Tage gibt es im Profil das Feld „Sonderöffnungszeiten“. Dort legen Sie fest, dass Ihr Betrieb an einem bestimmten Datum geschlossen ist oder kürzer arbeitet. Google empfiehlt, die Zeiten an gesetzlichen Feiertagen zu bestätigen, auch wenn sie sich nicht von den normalen Zeiten unterscheiden.',
+          'So tragen Sie Sonderöffnungszeiten bei Google ein:',
+        ],
+        list: [
+          'Öffnen Sie Ihr Profil und wählen Sie „Profil bearbeiten“ und dann „Öffnungszeiten“.',
+          'Tippen Sie neben „Sonderöffnungszeiten“ auf „Bearbeiten“.',
+          'Prüfen Sie die Termine, die Google vorschlägt, oder fügen Sie ein eigenes Datum hinzu.',
+          'Lassen Sie „Geschlossen“ angehakt oder tragen Sie die verkürzten Zeiten ein.',
+          'Speichern, fertig.',
+        ],
+        ordered: true,
+        after: [
+          'Sonderöffnungszeiten erscheinen nur, wenn im Profil die regulären Zeiten mit dem Status „Mit Hauptöffnungszeiten geöffnet“ hinterlegt sind. Schauen Sie vor Weihnachten auch auf die Tage zwischen den Feiertagen. Am 24. und 31. Dezember arbeiten viele Betriebe kürzer, und ob Sie einen Brückentag nehmen, erfährt der Kunde meist nur über Ihr Profil.',
+          'Sonderöffnungszeiten sind für Schließungen bis etwa eine Woche gedacht. Ist der Betrieb länger zu, rät Google zum Status „vorübergehend geschlossen“. Unsere Sicht: Wenn im Urlaub ein Notdienst läuft und jemand Anrufe annimmt, ist der Betrieb geöffnet. Dann tragen Sie Sonderöffnungszeiten genau für die Tage und Stunden ein, in denen das Telefon tatsächlich besetzt ist.',
+        ],
+        image: { src: '/ratgeber/google-unternehmensprofil-aktualisieren/feiertage-sonderoeffnungszeiten.webp', alt: 'Kalender Dezember 2026: Am 24. und 31. Dezember geöffnet bis 12 Uhr, am 25. und 26. Dezember geschlossen. Darunter der Hinweis „Sonderöffnungszeiten eingetragen“, daneben der OrtsFuchs mit Weihnachtsmütze.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Telefon: Geht unter dieser Nummer jemand ran?',
+        p: [
+          'Ins Profil gehört die Nummer, unter der während der Öffnungszeiten ein Mensch abnimmt. Das alte Handy eines ehemaligen Mitarbeiters oder die Durchwahl der Buchhaltung passen dafür nicht.',
+          'Machen Sie den Test: Rufen Sie die Nummer aus Ihrem Google-Profil von einem anderen Telefon aus an, einmal während der Arbeitszeit und einmal abends. Sie hören dann genau das, was Ihre Kunden hören, Anrufbeantworter eingeschlossen.',
+          'Eine funktionierende Nummer braucht auch Google selbst. Google kann Ihre bestätigte Nummer anrufen oder per SMS bzw. Nachricht kontaktieren, um Ihre Unternehmensdaten zu prüfen, und das Profil anhand der Antworten aktualisieren. Was dabei gesammelt wurde, sehen Sie unter „Profil bearbeiten“ im Bereich „Erfasste Informationen“, sofern er für Ihr Profil verfügbar ist.',
+          'Wenn Sie die Telefonnummer im Google Unternehmensprofil ändern, ändern Sie sie am selben Tag auch auf der Website und am Firmenwagen.',
+        ],
+      },
+      {
+        h: 'Leistungen und Fotos: Findet der Kunde dort seinen Auftrag?',
+        p: [
+          'Oft sucht der Kunde gar nicht nach einem Betrieb, sondern googelt sein Problem: „Wallbox“, „Sicherungskasten tauschen“, „Badsanierung“. Haben Sie eine neue Leistung im Angebot, die im Profil fehlt, erfährt der Kunde nichts davon. Und was Sie nicht mehr machen, nehmen Sie heraus, damit Sie nicht bei jedem zweiten Anruf „nein“ sagen müssen.',
+          'Stammt das letzte Foto im Profil aus dem Gründungsjahr, denkt der Kunde womöglich, den Betrieb gibt es nicht mehr. Laden Sie nach sehenswerten Aufträgen neue Fotos im Google Unternehmensprofil hoch: der fertige Zählerschrank, das neue Bad, der Heizungsraum vorher und nachher.',
+          'Laut Google-Hilfe:',
+        ],
+        list: [
+          'Format JPG oder PNG, 10 KB bis 5 MB;',
+          'empfohlene Größe 720 × 720 Pixel;',
+          'scharf, gut ausgeleuchtet, kaum bearbeitet und ohne starke Filter;',
+          'ein neues Foto erscheint nach 24 bis 48 Stunden im Profil.',
+        ],
+        after: [
+          'Mitarbeiter und Kunden zeigen Sie nur mit deren Einverständnis, am besten schriftlich. Das Gleiche gilt für fremde Häuser, wenn auf dem Foto Adresse, Hausnummer oder der Name am Briefkasten zu sehen sind.',
+        ],
+      },
+      {
+        h: 'Wie antworten Sie auf Google-Bewertungen?',
+        p: [
+          'Google rät, kurz, freundlich und professionell zu antworten, niemals private Daten des Verfassers preiszugeben und nicht wie ein Verkäufer zu klingen. Ihre Antwort erscheint nach einer Prüfung durch Google unter der Bewertung, meist innerhalb von 10 Minuten, und der Verfasser wird darüber benachrichtigt.',
+          'Eine Antwort auf eine positive Bewertung könnte so lauten:',
+          '„Vielen Dank für Ihre Bewertung. Schön, dass die neue Steckdose im Bad einwandfrei funktioniert. Wenn Sie wieder etwas brauchen, wissen Sie ja, wo Sie uns finden.“',
+          'Eine Antwort auf eine kritische Bewertung könnte so lauten:',
+          '„Es tut uns leid, dass Sie auf unseren Rückruf warten mussten. Da waren wir nicht aufmerksam genug. Wir möchten das klären: Rufen Sie uns bitte im Betrieb an, dann schauen wir gemeinsam, was passiert ist.“',
+          'Schreiben Sie in der Antwort keine Adresse, keine Auftragsdetails, keinen Rechnungsbetrag und keinen Namen, wenn der Kunde ihn nicht selbst angegeben hat. Auch wenn eine Bewertung ungerecht ist: Einzelheiten klären Sie am Telefon, nicht in der Antwort.',
+        ],
+        image: { src: '/ratgeber/google-unternehmensprofil-aktualisieren/bewertungen-beantworten.webp', alt: 'Zwei Google-Bewertungen mit Antwort des Betriebs: eine 5-Sterne-Bewertung mit Dank und eine 2-Sterne-Bewertung wegen eines späten Rückrufs mit einer Entschuldigung und der Bitte um einen Anruf.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Was lässt sich in der Mittagspause am Handy erledigen?',
+        p: [
+          'Fast alles. Sie können Ihr Google Unternehmensprofil am Handy bearbeiten, direkt in der Google-Maps-App: Wählen Sie im Tab Ihres Unternehmens „Profil bearbeiten“ (Google-Hilfe: Unternehmensprofil bearbeiten, Stand: Dezember 2026). Eine eigene App brauchen Sie dafür nicht, nur die Anmeldung mit dem Google-Konto, mit dem das Profil verknüpft ist.',
+          'Drei Aufgaben für eine Mittagspause:',
+        ],
+        list: [
+          'Öffnen Sie „Sonderöffnungszeiten“ und prüfen Sie, ob alle Feiertage bis Ende nächsten Monats eingetragen sind.',
+          'Laden Sie ein Foto von der Baustelle vom Vormittag hoch. Ein normales Handyfoto reicht für das Profil völlig.',
+          'Beantworten Sie eine Bewertung, die noch ohne Antwort ist. Fangen Sie mit der neuesten an.',
+        ],
+        ordered: true,
+        after: [
+          'Einmal im Monat suchen Sie Ihren Betrieb am Handy bei Google und gehen das Profil Zeile für Zeile durch. Was nicht mehr stimmt, korrigieren Sie sofort.',
+          'Ist Ihr Profil noch gar nicht richtig eingerichtet, kümmern Sie sich zuerst um die Grundlagen (dazu unser Artikel „Google Unternehmensprofil einrichten: Was gehört hinein?“) und halten es danach aktuell. Auf ortsfuchs.de zeigen wir, wie wir Google-Profile einrichten, von der Kategorie bis zu den ersten Fotos.',
+        ],
+        image: { src: '/ratgeber/google-unternehmensprofil-aktualisieren/mittagspause-drei-aufgaben.webp', alt: 'Der OrtsFuchs macht auf der Baustelle Mittagspause mit Brot und Handy. Daneben „Google Maps · Profil bearbeiten“ mit drei Aufgaben: Sonderöffnungszeiten prüfen, Baustellenfoto hochladen, eine Bewertung beantworten, zusammen etwa 10 Minuten.', width: 1200, height: 900 },
+      },
+    ],
+    faq: [
+      { q: 'Warum haben sich die Öffnungszeiten in meinem Profil geändert, obwohl ich nichts angefasst habe?', a: 'Google aktualisiert Profildaten regelmäßig aus mehreren Quellen, unter anderem aus Hinweisen von Nutzern und lizenzierten Daten. Prüfen Sie deshalb einmal im Monat, ob im Profil noch Ihre Angaben stehen. Eine falsche Änderung korrigieren Sie über „Profil bearbeiten“.' },
+      { q: 'Schadet der Status „vorübergehend geschlossen“?', a: 'Laut Google können solche Betriebe in allgemeinen Suchergebnissen nach geöffneten Betrieben erscheinen, je nach Kategorie und Zahl ähnlicher Unternehmen. Setzen Sie diesen Status also nur, wenn Ihr Betrieb wirklich länger als eine Woche nicht erreichbar ist, und nehmen Sie ihn am ersten Arbeitstag wieder heraus.' },
+      { q: 'Muss ich auf jede Bewertung antworten?', a: 'Pflicht ist das nicht. Wir raten aber, auf jede kritische Bewertung ausführlich zu antworten und auf positive kurz, wenn Sie ein paar Minuten Zeit haben. Stehen unter den Bewertungen über Jahre hinweg Antworten, sieht der Kunde: Der Betrieb arbeitet und kümmert sich regelmäßig um sein Profil.' },
+      { q: 'Was ist mit dem Bereich „Fragen und Antworten“ passiert?', a: 'Seit Ende 2025 ersetzt Google diesen Bereich in Google Maps durch eine Schaltfläche, über die eine KI Antworten auf Basis der Unternehmensdaten erstellt (Search Engine Roundtable, Stand: Dezember 2026). Das ändert die Arbeit am Profil: Antworten auf häufige Kundenfragen gehören jetzt in die Unternehmensbeschreibung, in die Leistungen und auf die Website.' },
+      { q: 'Kann ich eine Antwort auf eine Bewertung später ändern?', a: 'Ja, jede Antwort können Sie jederzeit bearbeiten oder löschen. Auch der Verfasser kann seine Bewertung nachträglich ändern, zum Beispiel nachdem Sie das Problem gelöst haben.' },
+    ],
+    sources: [
+      { label: 'Google Unternehmensprofil-Hilfe: Sonderöffnungszeiten festlegen', url: 'https://support.google.com/business/answer/6303076?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Unternehmen als vorübergehend geschlossen kennzeichnen', url: 'https://support.google.com/business/answer/15300196?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Unternehmensprofil bearbeiten', url: 'https://support.google.com/business/answer/3039617?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Automatische Anrufe und Nachrichten von Google', url: 'https://support.google.com/business/answer/7690269?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Google-Updates für Ihr Unternehmensprofil', url: 'https://support.google.com/business/answer/3480441?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Fotos zum Unternehmensprofil hinzufügen', url: 'https://support.google.com/business/answer/6103862?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Rezensionen lesen und beantworten', url: 'https://support.google.com/business/answer/3474050?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Tipps zum Beantworten von Rezensionen', url: 'https://support.google.com/business/answer/3474122?hl=de', stand: 'Dezember 2026' },
+      { label: 'Search Engine Roundtable: Google Maps ersetzt Fragen und Antworten durch „Ask“', url: 'https://www.seroundtable.com/google-maps-qa-feature-ask-40594.html', stand: 'Dezember 2026' },
+    ],
+    published: '2026-12-17',
+    updated: '2026-12-17',
+    terms: ['Google-Unternehmensprofil', 'Bewertungen', 'NAP-Konsistenz', 'Local Pack'],
+    serviceSlug: 'google-unternehmensprofil',
+    serviceNote: 'Wir halten Ihr Google-Profil aktuell: Sonderöffnungszeiten, neue Fotos, Leistungen und Antworten auf Bewertungen. Ihr Teil sind ein paar Baustellenfotos und ein kurzer Hinweis, wenn sich etwas ändert.',
+  },
+  {
     slug: 'google-unternehmensprofil-einrichten',
     title: 'Google Unternehmensprofil einrichten: Was gehört hinein?',
     metaDescription: 'Google Unternehmensprofil einrichten: Name, Kategorie, Leistungen, Einsatzgebiet und Fotos. Was in jedes Feld gehört und was Sie besser lassen.',
