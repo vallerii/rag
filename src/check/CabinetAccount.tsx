@@ -183,9 +183,12 @@ export function AccountPanel({ email, contact, onContact }: { email: string; con
             {pwMsg === 'error' && bad('Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.')}
           </div>
         </form>
-        <section style={{ ...card, borderColor: '#F3C7C9' }}>
+      </div>
+      <section style={{ ...card, borderColor: '#F3C7C9', gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+          <div style={{ maxWidth: 680 }}>
           {kick('Konto löschen', '#A21C22')}
-          <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 14px' }}>Wir löschen Ihr Konto mit allen Daten: Check, Bericht, Anfragen, Nachrichten, Angebote und Termine. Das lässt sich nicht rückgängig machen.</p>
+          <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>Wir löschen Ihr Konto mit allen Daten: Check, Bericht, Anfragen, Nachrichten, Angebote und Termine. Das lässt sich nicht rückgängig machen.</p>
+          </div>
           <button type="button" className="btn btn-md btn-outline-danger" onClick={() => setDel(true)}>Konto löschen…</button>
           {del && (
             <ConfirmDialog title="Konto endgültig löschen?" confirmLabel="Endgültig löschen" busyLabel="Wird gelöscht…"
@@ -194,8 +197,7 @@ export function AccountPanel({ email, contact, onContact }: { email: string; con
               <p style={{ margin: 0 }}>Wir löschen Ihr Konto mit allen Firmen, Berichten, Anfragen, Nachrichten, Angeboten und Terminen. Das lässt sich nicht rückgängig machen.</p>
             </ConfirmDialog>
           )}
-        </section>
-      </div>
+      </section>
     </div>
   )
 }

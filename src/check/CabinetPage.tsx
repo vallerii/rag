@@ -11,7 +11,7 @@ import SourcesEditor from './SourcesEditor'
 import OrderPanel, { orderStatusLabel } from './OrderPanel'
 import CompanyForm, { SCRATCH_NOTE, WishSummary } from './CompanyForm'
 import { AccountPanel, AppointmentsPanel, ConfirmDialog, ContactForm, fmtWhen, upcoming } from './CabinetAccount'
-import { ReportSkeleton, ReportV2, hasReportV2 } from './ReportV2'
+import { CONSULT_TOPIC, ContactModal, ReportSkeleton, ReportV2, hasReportV2 } from './ReportV2'
 import { Toaster, toast } from './toast'
 import { AiCard, CompetitorsCard, Delta, DirectoriesCard, HistoryCard, PositionsCard, RecommendationsCard, WHY, deltas, gradeWord } from './ReportExtras'
 import { ProjectPanel, ResultView, projectHeadline } from './ProjectView'
@@ -322,6 +322,13 @@ export default function CabinetPage() {
     if (m) setMsgs(list => [...list, m])
     return !!m
   }
+  // Kontakt-Fenster (Kopfzeile, Wettbewerber-Block, Beratung): Rückruf oder Termin selbst wählen.
+  const [contactTopic, setContactTopic] = useState<string | null>(null)
+  const callback = async (tel: string) => {
+    const ok = await requestFromReport([contactTopic ?? CONSULT_TOPIC], tel)
+    toast(ok ? 'Ihre Anfrage ist gesendet – wir rufen Sie innerhalb eines Werktags an.' : 'Das Senden hat nicht geklappt. Bitte versuchen Sie es noch einmal.', ok ? 'ok' : 'error')
+    return ok
+  }
   const saveSources = async () => {
     if (!check) return
     if (await updateSources(check.id, sourcesDraft)) { putCheck({ ...check, sources: sourcesDraft }); toast('Gespeichert.') }
@@ -369,34 +376,40 @@ export default function CabinetPage() {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bone)' }}>
       <Toaster />
+      {/* Kopfzeile bleibt beim Scrollen oben: Logo, Beratung, Sprache, Konto. */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 30, backgroundColor: 'var(--brand-soft)', borderBottom: '1px solid #E4E1DB' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge)' }}>
+        <div style={{ height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Logo />
+            <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)' }}>Kundenbereich</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button type="button" onClick={() => setContactTopic(CONSULT_TOPIC)} className="btn btn-md btn-electric ck-hide-sm" style={{ padding: '9px 16px', fontSize: 13.5 }}>Beratung vereinbaren</button>
+            <LangSwitch />
+            <button type="button" onClick={() => setTab('konto')} title="Konto & Einstellungen" aria-label="Konto & Einstellungen" aria-current={tab === 'konto' ? 'page' : undefined}
+              className="cab-profile" style={{ display: 'flex', alignItems: 'center', gap: 10, background: tab === 'konto' ? '#fff' : 'none', border: 'none', borderRadius: 999, padding: '4px 12px 4px 4px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}>
+              <span style={{ width: 34, height: 34, borderRadius: '50%', backgroundColor: 'var(--electric)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{initials(displayName)}</span>
+              <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600 }}>{displayName}</span>
+            </button>
+            <button type="button" onClick={logout} className="ul" style={{ background: 'none', border: 'none', color: 'var(--muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', marginLeft: 6 }}>Abmelden</button>
+          </div>
+        </div>
+        </div>
+      </div>
       <header style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--ink)', position: 'relative', zIndex: 5 }}>
         {/* Punkte im eigenen Rahmen beschneiden — der Header selbst darf nicht clippen (Firmen-Menü ragt heraus). */}
         <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
           <div className="d-dots" style={{ position: 'absolute', right: -40, top: -40, width: 360, height: 360, opacity: 0.8 }} />
         </div>
         <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge)' }}>
-          <div style={{ height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, borderBottom: '1px solid #E4E1DB' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <Logo />
-              <span className="ck-hide-sm" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--muted)' }}>Kundenbereich</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <LangSwitch />
-              <button type="button" onClick={() => setTab('konto')} title="Konto & Einstellungen" aria-label="Konto & Einstellungen" aria-current={tab === 'konto' ? 'page' : undefined}
-                className="cab-profile" style={{ display: 'flex', alignItems: 'center', gap: 10, background: tab === 'konto' ? '#fff' : 'none', border: 'none', borderRadius: 999, padding: '4px 12px 4px 4px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}>
-                <span style={{ width: 34, height: 34, borderRadius: '50%', backgroundColor: 'var(--electric)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{initials(displayName)}</span>
-                <span className="ck-hide-sm" style={{ lineHeight: 1.3 }}>
-                  <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600 }}>{displayName}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>{email}</span>
-                </span>
-              </button>
-              <button type="button" onClick={logout} className="ul" style={{ background: 'none', border: 'none', color: 'var(--muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', marginLeft: 6 }}>Abmelden</button>
-            </div>
-          </div>
           {tab === 'konto' ? (
             <div style={{ padding: 'clamp(28px, 4vw, 48px) 0 24px' }}>
-              <button type="button" onClick={() => setTab('overview')} className="ul" style={{ background: 'none', border: 'none', padding: 0, color: 'var(--electric)', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 18 }}>← Zurück zum Kundenbereich</button>
-              <Eyebrow>Ihr Konto</Eyebrow>
+              <nav aria-label="Brotkrümel" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, marginBottom: 14, color: 'var(--muted)' }}>
+                <button type="button" onClick={() => setTab('overview')} className="ul" style={{ background: 'none', border: 'none', padding: 0, color: 'var(--ink)', fontWeight: 600, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit' }}>Kundenbereich</button>
+                <span aria-hidden>›</span>
+                <span aria-current="page">Konto & Einstellungen</span>
+              </nav>
               <h1 className="display" style={{ fontSize: 'clamp(28px, 4vw, 50px)', margin: 0 }}>{accent('Konto & Einstellungen')}</h1>
             </div>
           ) : (<>
@@ -425,6 +438,7 @@ export default function CabinetPage() {
         </div>
       </header>
 
+      {contactTopic && <ContactModal phone={contact.phone} booking={book} onClose={() => setContactTopic(null)} onCallback={callback} onWrite={write} />}
       <main id="inhalt" style={{ maxWidth: 1280, margin: '0 auto', padding: 'clamp(24px, 4vw, 44px) var(--rx-edge) 96px' }}>
         {notice === 'neu' && (
           <div style={{ marginBottom: 18, padding: '14px 18px', borderRadius: 16, backgroundColor: '#E6F6EC', color: '#0B5E30', fontSize: 14.5, lineHeight: 1.55 }}>
@@ -542,7 +556,7 @@ export default function CabinetPage() {
                 </p>
               </div>
             )}
-            {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} phone={contact.phone} requested={requested} onRequest={requestFromReport} />}
+            {scored && hasReportV2(check.report) && <ReportV2 report={check.report!} booking={book} onWrite={write} phone={contact.phone} requested={requested} onRequest={requestFromReport} onContact={setContactTopic} />}
             {!scored ? <PendingCard assigned={assigned} /> : hasReportV2(check.report) ? null : (
               <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
                 {[...chans].sort((a, b) => (a.score ?? 101) - (b.score ?? 101)).map(c => { const i = chans.indexOf(c); return (
@@ -626,11 +640,13 @@ export default function CabinetPage() {
                   </div>
                 )}
               </div>
-              <div style={{ ...card, borderColor: '#F3C7C9' }}>
-                <div style={cardHead}><Eyebrow color="#A21C22">Firma entfernen</Eyebrow></div>
-                <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 16px' }}>Entfernt diese Firma mit Check und Bericht aus Ihrem Kundenbereich. Nachrichten, Termine und Ihr Konto bleiben erhalten.</p>
-                <button type="button" className="btn btn-md btn-outline-danger" onClick={() => setRemoving(true)}>Firma entfernen…</button>
+            </div>
+            <div style={{ ...card, borderColor: '#F3C7C9', gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+              <div style={{ maxWidth: 680 }}>
+                <Eyebrow color="#A21C22">Firma entfernen</Eyebrow>
+                <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>Entfernt diese Firma mit Check und Bericht aus Ihrem Kundenbereich. Nachrichten, Termine und Ihr Konto bleiben erhalten.</p>
               </div>
+              <button type="button" className="btn btn-md btn-outline-danger" onClick={() => setRemoving(true)}>Firma entfernen…</button>
             </div>
             {removing && (
               <ConfirmDialog title="Firma entfernen?" confirmLabel="Entfernen" busyLabel="Wird entfernt…"
