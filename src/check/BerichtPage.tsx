@@ -14,7 +14,7 @@ import {
 
 const VALID = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/
 const deDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
-const card: React.CSSProperties = { position: 'relative', width: '100%', maxWidth: 520, backgroundColor: '#fff', borderRadius: 26, padding: 'clamp(24px, 3.4vw, 36px)', boxShadow: '0 30px 80px rgba(16,17,20,0.18)' }
+const card: React.CSSProperties = { position: 'relative', width: '100%', maxWidth: 460, backgroundColor: '#fff', borderRadius: 24, padding: 'clamp(20px, 2.6vw, 28px)', boxShadow: '0 30px 80px rgba(16,17,20,0.22)' }
 
 type State = { kind: 'enter' } | { kind: 'loading' } | { kind: 'unknown' } | { kind: 'error' } | { kind: 'ready'; lead: LeadPreview }
 
@@ -75,7 +75,7 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
   const name = lead?.name || place?.name || ''
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', backgroundColor: 'var(--bone)', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', backgroundColor: 'var(--bone)', overflowX: 'hidden' }}>
       <header style={{ position: 'relative', zIndex: 3, borderBottom: '1px solid var(--line)', backgroundColor: 'rgba(247,246,244,0.92)' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 var(--rx-edge)', height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
           <Logo />
@@ -87,13 +87,13 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
       </header>
 
       {/* Vorschau: das Bericht-Layout unscharf im Hintergrund */}
-      <div aria-hidden style={{ position: 'absolute', inset: '66px 0 0', zIndex: 1, pointerEvents: 'none', userSelect: 'none', filter: 'blur(7px)', opacity: 0.75 }}>
+      <div aria-hidden style={{ position: 'absolute', inset: '66px 0 0', zIndex: 1, pointerEvents: 'none', userSelect: 'none', filter: 'blur(2.5px)', overflow: 'hidden' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '40px var(--rx-edge)' }}>
-          <ReportSkeleton text="" />
+          <ReportSkeleton text="Stand: heute" />
         </div>
       </div>
 
-      <main id="inhalt" style={{ position: 'relative', zIndex: 2, minHeight: 'calc(100vh - 66px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(40px, 9vh, 110px) 16px 60px', background: 'linear-gradient(rgba(247,246,244,0.35), rgba(247,246,244,0.6))' }}>
+      <main id="inhalt" style={{ position: 'relative', zIndex: 2, minHeight: 'calc(100vh - 66px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(16px, 4vh, 48px) 16px 40px', background: 'rgba(247,246,244,0.25)' }}>
         <section style={card} aria-live="polite">
           {(state.kind === 'enter' || state.kind === 'unknown') && (
             <form onSubmit={open}>
@@ -131,9 +131,9 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
 
           {lead && (
             <>
-              <p className="eyebrow" style={{ color: 'var(--muted)', margin: '0 0 12px' }}><span>Check-Code</span> <span style={{ fontFamily: 'var(--mono, ui-monospace, monospace)' }}>KA-{code}</span></p>
-              <h1 className="display" style={{ fontSize: 'clamp(26px, 3vw, 34px)', lineHeight: 1.1, margin: '0 0 10px' }}>{lead.found ? 'Ihr Bericht ist fertig' : 'Ihr Bericht wird erstellt'}</h1>
-              <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--muted)', margin: '0 0 18px' }}>
+              <p className="eyebrow" style={{ color: 'var(--muted)', margin: '0 0 8px' }}><span>Check-Code</span> <span style={{ fontFamily: 'var(--mono, ui-monospace, monospace)' }}>KA-{code}</span></p>
+              <h1 className="display" style={{ fontSize: 'clamp(24px, 2.6vw, 30px)', lineHeight: 1.1, margin: '0 0 8px' }}>{lead.found ? 'Ihr Bericht ist fertig' : 'Ihr Bericht wird erstellt'}</h1>
+              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--muted)', margin: '0 0 16px' }}>
                 {name && <><strong style={{ color: 'var(--ink)' }}>{name}</strong>{lead.found && lead.date ? <> <span>· Stand</span> <span>{deDate(lead.date)}</span></> : null}<br /></>}
                 {lead.found
                   ? <span>Melden Sie sich kostenlos an – Ihr vollständiger Bericht mit allen Prüfpunkten und Ihrem persönlichen Plan öffnet sich sofort.</span>
@@ -158,7 +158,6 @@ export default function BerichtPage({ code: rawCode }: { code?: string }) {
                   ) : <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}><span>Wir konnten Ihr Google-Profil nicht finden.</span> <a href={`/check?${new URLSearchParams({ q: lead.q || name, ref: code })}`} className="ul" style={{ color: 'var(--ink)', fontWeight: 600 }}>Unternehmen suchen →</a></p>}
                 </div>
               )}
-              {place && !choices && <p style={{ fontSize: 13.5, color: 'var(--muted)', margin: '-6px 0 16px' }}>{place.address}</p>}
               {!choices && <AccountStep compact submitLabel="Bericht öffnen" loggedInLabel="Bericht öffnen" onAuthed={createAndGo}
                 googleNext={`/bericht/KA-${code}`} ready={!!place && !placeBusy} />}
             </>

@@ -167,18 +167,18 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
           {notice && <div role="status" style={{ marginBottom: 16, padding: '11px 14px', borderRadius: 12, backgroundColor: '#F7F6F4', border: '1px solid #E4E1DB', fontSize: 14, lineHeight: 1.55 }}>{notice}</div>}
 
           {/* Reihenfolge: E-Mail, Telefon (nur Registrierung, optional), Passwort. Der Platz bleibt beim Anmelden erhalten, damit nichts springt. */}
-          <div className="ck-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div className="ck-form-grid" style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1fr 1fr', gap: compact ? 12 : 16 }}>
             <div>
               <label style={labelSt} htmlFor="acc-email">E-Mail</label>
               <input id="acc-email" type="email" style={field} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@firma.de" />
             </div>
-            {compact ? <div /> : <div style={{ visibility: mode === 'register' ? 'visible' : 'hidden' }}>
+            {compact ? null : <div style={{ visibility: mode === 'register' ? 'visible' : 'hidden' }}>
               <label style={labelSt} htmlFor="acc-phone">Telefon (optional)</label>
               <input id="acc-phone" type="tel" style={field} value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" placeholder="+49 …" tabIndex={mode === 'register' ? 0 : -1} />
               <p style={{ fontSize: 12.5, margin: '6px 2px 0', color: 'var(--muted)' }}>Für Rückfragen zu Ihrem Bericht</p>
             </div>}
           </div>
-          <div className="ck-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+          <div className="ck-form-grid" style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1fr 1fr', gap: 12, marginTop: 12 }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
                 <label style={labelSt} htmlFor="acc-password">Passwort</label>
@@ -191,7 +191,7 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
                 {mode === 'register' ? (password.length >= 8 ? '✓ Passwort ist lang genug' : 'Mindestens 8 Zeichen') : ''}
               </p>
             </div>
-            <div />
+            {!compact && <div />}
           </div>
 
           <button type="button" onClick={() => switchTo(mode === 'register' ? 'login' : 'register')} className="ul"
@@ -205,10 +205,10 @@ export default function AccountStep({ submitLabel, loggedInLabel, onAuthed, onBa
                 <input type="checkbox" checked={privacyOk} onChange={() => setPrivacyOk(v => !v)} style={{ width: 18, height: 18, marginTop: 1, accentColor: '#101114', flexShrink: 0 }} />
                 <span>Ich habe die Datenschutzerklärung gelesen und stimme ihr zu.</span>
               </label>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, lineHeight: 1.5, cursor: 'pointer' }}>
+              {!compact && <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, lineHeight: 1.5, cursor: 'pointer' }}>
                 <input type="checkbox" checked={okTips} onChange={() => setOkTips(v => !v)} style={{ width: 18, height: 18, marginTop: 1, accentColor: '#101114', flexShrink: 0 }} />
                 <span>Ich möchte gelegentlich Tipps zur lokalen Sichtbarkeit per E-Mail und Telefon erhalten. Abmeldung jederzeit möglich.</span>
-              </label>
+              </label>}
             </div>
           )}
         </>
