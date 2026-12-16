@@ -208,7 +208,7 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
       {/* 2 — alle Prüfpunkte */}
       <h2 className="display" style={{ ...h2, margin: '12px 4px 0' }}>2. Alle Prüfpunkte</h2>
       <p style={{ ...sub, margin: '0 4px' }}>Was wir geprüft haben, was wir gefunden haben und warum es wichtig ist. Die Punkte je Bereich ergeben sich aus den wichtigsten Prüfpunkten, die übrigen ergänzen das Bild.</p>
-      <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18, alignItems: 'start' }}>
+      <div className="cab-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18, alignItems: 'stretch' }}>
         {(Object.keys(AREA) as (keyof typeof AREA)[]).map(key => {
           const rows = v.checklist[key] ?? [], open = rows.filter(r => r.mark === 'open'), ch = scores[CHAN[key]]
           return (
@@ -292,7 +292,6 @@ function CompetitorCta({ comps, you, state, onPick }: { comps: { name: string; r
   return (
     <div style={{ ...card, backgroundColor: '#F7F5F1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(18px, 3vw, 36px)', alignItems: 'center' }}>
       <div>
-        <p style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--muted)', margin: '0 0 8px' }}>WETTBEWERBER-ANALYSE · KOSTENLOS</p>
         <p className="display" style={{ fontSize: 'clamp(20px, 2.2vw, 26px)', lineHeight: 1.2, margin: '0 0 10px' }}>Warum rufen Kunden bei Ihren Wettbewerbern an – und nicht bei Ihnen?</p>
         <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: '0 0 16px' }}>Wir sehen uns die ersten drei in Google Maps genau an: Profil, Bewertungen, Fotos, Website und Nennungen in der KI-Suche. Im Gespräch zeigen wir Ihnen, was sie anders machen und was Sie davon sofort übernehmen können.</p>
         {state === 'sent' ? <p style={{ fontSize: 14.5, fontWeight: 700, color: '#0B5E30', margin: 0 }}>✓ Angefragt – wir rufen Sie an</p>
