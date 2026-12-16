@@ -90,7 +90,9 @@ export default function CompanySearch({ variant = 'hero', initial = '', autoFocu
           {!error && results && results.length === 0 && (
             <p style={{ fontSize: 14, lineHeight: 1.6, margin: 0, padding: '14px 18px 4px', color: 'var(--muted)' }}>Dazu haben wir bei Google nichts gefunden.</p>
           )}
-          {!error && results && results.map((r, i) => (
+          {/* Höchstens ~2,5 Treffer sichtbar, der Rest scrollt — sonst springt der Kopfbereich bei langen Listen. */}
+          {!error && results && results.length > 0 && <div className="ck-results-scroll" style={{ maxHeight: 236, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+          {results.map((r, i) => (
             <button key={r.id} type="button" onClick={() => goToCheck({ place: r.id, from: sourcePage })} className="ck-result"
               style={{ display: 'flex', gap: 16, alignItems: 'center', width: '100%', padding: '24px 20px', border: 'none', borderTop: i ? '1px solid var(--line-soft)' : 'none', backgroundColor: '#fff', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink)' }}>
               <span style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#F0EEEA', color: 'var(--electric)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><PinIcon /></span>
@@ -101,6 +103,7 @@ export default function CompanySearch({ variant = 'hero', initial = '', autoFocu
               <span className="ck-hide-sm" style={{ fontSize: 13, fontWeight: 600, color: 'var(--electric)', whiteSpace: 'nowrap' }}>Auswählen →</span>
             </button>
           ))}
+          </div>}
           {!error && results && (
             <div style={{ padding: '12px 16px 14px', borderTop: results.length ? '1px solid var(--line-soft)' : 'none', backgroundColor: results.length ? '#F7F6F4' : '#fff' }}>
               <button type="button" onClick={notListed} className="ul" style={linkBtn}>Mein Unternehmen ist nicht in der Liste</button>

@@ -6738,6 +6738,27 @@ function LandingPage() {
     }, delay))
     return () => timers.forEach(clearTimeout)
   }, [])
+  // Knöpfe «Sichtbarkeitsindex prüfen» (Kopfzeile, Hero, Fußzeile) → Abschnitt mit der Firmensuche.
+  // Weiches Scrollen durch die Scroll-Szenen endet zu früh (das Layout verschiebt sich unterwegs),
+  // deshalb direkt springen und kurz danach nachfassen; danach das Suchfeld fokussieren.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      const href = a?.getAttribute('href') ?? ''
+      if (!/^\/?#(unternehmen|audit-quiz)$/.test(href)) return
+      const el = document.getElementById('unternehmen')
+      if (!el) return
+      e.preventDefault()
+      history.replaceState(null, '', '#unternehmen')
+      const jump = () => { const top = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top, behavior: 'instant' as ScrollBehavior }) }
+      jump()
+      ;[120, 400, 900].forEach(d => setTimeout(jump, d))
+      setTimeout(() => (el.querySelector('input') as HTMLInputElement | null)?.focus({ preventScroll: true }), 950)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
   usePageMeta(
     'OrtsFuchs – Werden Sie zur ersten Wahl in Ihrer Region',
     'Google Maps, Website, Bewertungen und KI-Suche: Wir machen Ihren lokalen Betrieb sichtbar. Starten Sie Ihren kostenlosen Sichtbarkeits-Check.',
