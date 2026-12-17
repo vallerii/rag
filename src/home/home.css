@@ -1965,6 +1965,10 @@
 /* Unterseiten: Kopfzeile liegt wie früher über dem Seitenanfang (die Seiten haben oben bereits Abstand). */
 .rx.rx-chrome{position:absolute;top:0;left:0;right:0;z-index:90;min-height:0;background:transparent;isolation:auto;overflow:visible;font-family:"Recto Geist","RAG Cyrillic Sans",system-ui,sans-serif}
 .rx.rx-chrome .rx-header.is-menu-pinned{z-index:100}
+/* Brotkrümel auf Unterseiten: 20 px unter der (absolut liegenden) Kopfzeile — Höhe wie .approved-block[data-approved-block=header]. */
+.rx-page-crumbs{padding-top:116px}
+@media(max-width:880px){.rx-page-crumbs{padding-top:144px}}
+@media(max-width:640px){.rx-page-crumbs{padding-top:141px}}
 .rx-header .rx-lang{display:inline-flex;align-items:center;margin-right:2px}
 .rx-header .rx-lang [role=group]{border:0!important;padding:0!important}
 .rx-header .rx-lang button{font-size:11px!important;font-weight:500!important;padding:7px 8px!important}

@@ -4893,11 +4893,12 @@ const ratgeberArticles: RatgeberArticle[] = [
 
 type Crumb = { label: string; href?: string }
 
-/** Brotkrümel überall an derselben Stelle: eigener Streifen direkt unter der Kopfzeile, 20 px Abstand,
+/** Brotkrümel überall an derselben Stelle: eigener Streifen direkt unter der Kopfzeile, 20 px Abstand
+ *  (die Kopfzeile liegt auf Unterseiten absolut über der Seite → Abstand oben in home.css, .rx-page-crumbs),
  *  links bündig mit Logo und Inhalt (SHELL). Danach folgt der Seitenkopf der jeweiligen Seite. */
 function PageCrumbs({ items }: { items: Crumb[] }) {
   return (
-    <div className="rx-page-crumbs" style={{ position: 'relative', zIndex: 2, padding: '20px var(--rx-edge) 0', backgroundColor: 'var(--bone)' }}>
+    <div className="rx-page-crumbs" style={{ position: 'relative', zIndex: 2, paddingInline: 'var(--rx-edge)', backgroundColor: 'var(--bone)' }}>
       <div style={SHELL}><Breadcrumbs items={items} tone="light" flush /></div>
     </div>
   )
