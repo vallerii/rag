@@ -3,6 +3,38 @@
 // Eingaben sind nur die Spalten der Analyse (Befund …, Platz …, KI-Antworten, Mitbewerber Maps, Verzeichnisse, Belege).
 // Nichts wird erfunden: was die Analyse nicht enthält, steht im Kundenbereich als «auf Anfrage».
 
+// ── Regeln für jede Zeile der Analyse (CRM data.js und RAG grade.ts lesen damit gleich) ──────
+/** «… nicht erfasst», «… nicht geprüft»: eine Notiz über unsere Prüfung, kein Mangel der Firma → Zeile entfällt. */
+export const isUnchecked = text => /\bnicht (?:erfasst|geprüft|überprüft|prüfbar|überprüfbar|ermittelbar|feststellbar|einsehbar)\b|manuell (?:zu )?prüfen/i.test(String(text))
+/** PageSpeed nach den Stufen von Google: ab 90 gut, 50–89 mittel, darunter schwach — egal, welches Zeichen in der Tabelle steht. */
+export function markOf(mark, text) {
+  const m = /pagespeed\D{0,20}(\d{1,3})(?!\d)/i.exec(String(text))
+  if (!m || Number(m[1]) > 100) return mark
+  return Number(m[1]) >= 90 ? 'ok' : Number(m[1]) >= 50 ? 'partial' : 'bad'
+}
+/** Bewertungen und Note der Firma aus der Analyse selbst (Zeilen «Befund Google-Profil», sonst Belege G2) — damit beide Seiten dieselbe Zahl zeigen. */
+export function ownNumbers(findings, belege = '') {
+  const out = { reviews: null, rating: null }
+  for (const f of findings || []) {
+    const n = /^(?:Nur )?(\d[\d.]*) Google-Bewertung/i.exec(f.text), r = /Durchschnittliche Bewertung (\d(?:[.,]\d)?) von 5/i.exec(f.text)
+    if (n) out.reviews = Number(n[1].replace(/\./g, ''))
+    if (r) out.rating = Number(r[1].replace(',', '.'))
+  }
+  const g = /(?:^|\n)\s*G2\)([^\n]*)/.exec(String(belege ?? ''))
+  const own = g && /(\d(?:,\d)?) ★, (\d[\d.]*) Bewertung/.exec(g[1])
+  if (own) { out.rating ??= Number(own[1].replace(',', '.')); out.reviews ??= Number(own[2].replace(/\./g, '')) }
+  return out
+}
+/** Jüngstes Datum (TT.MM.JJJJ) in den Belegen: Prüfdatum, wenn die Spalte «Datum der Prüfung» leer ist. */
+export function dateFromBelege(text) {
+  const all = [...String(text ?? '').matchAll(/\b(\d{2})\.(\d{2})\.(20\d{2})\b/g)].filter(m => +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12)
+  return all.sort((a, b) => (a[3] + a[2] + a[1]).localeCompare(b[3] + b[2] + b[1])).at(-1)?.[0] ?? ''
+}
+/** « – rund 4-mal so viele wie Sie», erst ab etwa dem Doppelten. */
+export const timesText = (most, own) => (own && most / own >= 1.95 ? ` – rund ${Math.round(most / own)}-mal so viele wie Sie` : '')
+/** Echter Platz unter den ersten n (null und fehlende Plätze zählen nicht). */
+export const inTop = (r, n) => !!r?.rank && r.rank <= n
+
 // ── Belege: nur zwei öffentliche Angaben werden daraus gelesen ────────────────────────────
 // K1) … F1 «Frage» genannt A, B (3), C; F2 «…» genannt …  → [{question, names}]
 export function aiNamesFromBelege(text) {
@@ -30,9 +62,10 @@ export function searchTopFromBelege(text) {
   const o = /Organisch\s+([\s\S]*?)(?:\(|—|https?:|$)/i.exec(w[1])
   if (!o) return []
   const out = []
-  const re = /\b\d{1,2}\s+((?:[a-z0-9-]+\.)+[a-z]{2,})/gi
+  const re = /\b(\d{1,2})\s+((?:[a-z0-9-]+\.)+[a-z]{2,})/gi
   let m
-  while ((m = re.exec(o[1])) && out.length < 3) out.push(m[1].toLowerCase())
+  // Nur lückenlos ab Platz 1: fehlt eine Domain, stünde sonst ein falscher Platz im Bericht.
+  while ((m = re.exec(o[1])) && out.length < 3 && Number(m[1]) === out.length + 1) out.push(m[2].toLowerCase())
   return out
 }
 /** Öffentliche Zusatzspalten aus den Belegen (für den Kundenbereich, ohne Links und Notizen des Teams). */
@@ -135,7 +168,7 @@ function whyFor(id, mark, ctx) {
     g_photos: 'Profile mit Fotos bekommen mehr Anrufe und Klicks.',
     g_link: 'Ohne Link kommen Kunden aus Google nicht auf Ihre Website.',
     g_cat: 'Mit der falschen Kategorie zeigt Google Sie bei den passenden Suchen nicht.',
-    g_cnt: most ? `${most.name} hat ${bew(most.reviews)}. Die Anzahl ist eines der wichtigsten Signale für Google und für Kunden.` : 'Die Anzahl der Bewertungen ist eines der wichtigsten Signale für Google und für Kunden.',
+    g_cnt: most ? `${most.name} hat ${bew(most.reviews)}. Kunden vergleichen diese Zahl, bevor sie anrufen.` : 'Kunden vergleichen die Zahl der Bewertungen, bevor sie anrufen.',
     g_fresh: 'Neue Bewertungen zeigen Kunden und Google, dass der Betrieb aktiv ist.',
     g_reply: 'Antworten zeigen Kunden und Google, dass Ihnen Ihre Kunden wichtig sind.',
     g_rank: 'Die ersten drei Einträge in der Karte bekommen die meisten Anrufe.',
@@ -312,8 +345,8 @@ export function headline(ctx) {
   if (ctx.noProfile || (m && !m.rank)) return `Wer ${q} sucht, findet andere Betriebe – aber nicht Sie.`
   if (m?.rank > 3) return `Wer ${q} sucht, sieht zuerst ${NUM[m.rank - 1] ?? m.rank - 1} andere Betriebe.`
   const s = ctx.ranks?.search, ai = ctx.ranks?.ai
-  if (m?.rank && (ctx.noSite || (s && !(s.rank <= 10)))) return 'In Google Maps finden Kunden Sie – in der Google-Suche nicht.'
-  if (ai && ai.named < ai.total) return 'Bei Google gut sichtbar – ChatGPT nennt Sie kaum.'
+  if (m?.rank && (ctx.noSite || (s && !inTop(s, 10)))) return 'In Google Maps finden Kunden Sie – in der Google-Suche nicht.'
+  if (ai && ai.named * 2 < ai.total) return 'Bei Google gut sichtbar – ChatGPT nennt Sie kaum.'
   return 'Sie sind gut sichtbar – mit einigen Lücken.'
 }
 export function leadText(ctx) {
@@ -324,7 +357,7 @@ export function leadText(ctx) {
   if (ctx.noSite) out.push('Eine eigene Website haben wir nicht gefunden.')
   else if (s?.rank) out.push(`Ihre Website steht in der Google-Suche auf Platz ${s.rank}.`)
   else if (s) out.push('Ihre Website ist in der Google-Suche nicht unter den ersten 10.')
-  if (ai) out.push(ai.named ? `ChatGPT nennt Sie nur in ${ai.named} von ${ai.total} Antworten.` : `ChatGPT nennt Sie in keiner von ${ai.total} Antworten.`)
+  if (ai) out.push(!ai.named ? `ChatGPT nennt Sie in keiner von ${ai.total} Antworten.` : ai.named === ai.total ? `ChatGPT nennt Sie in allen ${ai.total} Antworten.` : `ChatGPT nennt Sie ${ai.named * 2 < ai.total ? 'nur ' : ''}in ${ai.named} von ${ai.total} Antworten.`)
   return out.join(' ')
 }
 export const intro = date => `Am ${date} haben wir geprüft, wie Kunden Ihr Unternehmen finden: in Google Maps, in der Google-Suche, bei KI-Assistenten und in Social Media. Grundlage sind nur öffentlich sichtbare Angaben – das, was jeder Ihrer Kunden sieht.`

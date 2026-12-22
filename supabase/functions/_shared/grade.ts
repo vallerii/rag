@@ -3,6 +3,8 @@
 // (ожидаемые значения сгенерированы самой CRM: scripts/grade-fixtures.mjs).
 // Чистый TypeScript: Edge Functions и тесты под Node.
 
+import { isUnchecked, markOf } from './report-v2.js'
+
 export type Mark = 'ok' | 'partial' | 'bad'
 export type Finding = { mark: Mark; text: string }
 export type SectionKey = 'maps' | 'website' | 'social' | 'ai'
@@ -35,9 +37,9 @@ export function parseFindings(text: unknown): Finding[] {
   const out: Finding[] = []
   for (const raw of String(text ?? '').split(/\r?\n/)) {
     const m = /^\s*([+~\-–—−✓✗])\s*(.+)$/.exec(raw)
-    if (!m || m[2].trim().length < 3) continue
+    if (!m || m[2].trim().length < 3 || isUnchecked(m[2])) continue
     const mark: Mark = m[1] === '+' || m[1] === '✓' ? 'ok' : m[1] === '~' ? 'partial' : 'bad'
-    out.push({ mark, text: m[2].trim() })
+    out.push({ mark: markOf(mark, m[2]) as Mark, text: m[2].trim() })
   }
   return out
 }
@@ -73,8 +75,10 @@ function rankFromFindings(lines: Finding[], re: RegExp): Rank | null {
 }
 function ranksOf(p: Payload, findings: Record<SectionKey, Finding[]>): Ranks {
   const value = (re: RegExp) => { const name = findColumn(p, re); return name ? p[name] : '' }
-  const maps = parseRank(value(rankHeaders.mapsRank)) || rankFromFindings(findings.maps, /Platz (\d+) bei «[^»]*» in Google Maps|nicht unter den ersten (\d+) in Google Maps/i)
-  const search = parseRank(value(rankHeaders.searchRank)) || rankFromFindings(findings.website, /Platz (\d+) in der Google-Suche|in der Google-Suche nicht unter den ersten (\d+)/i)
+  // «–» = не проверено: места нет и баллы за него не снимаются.
+  const place = (re: RegExp) => (/^\s*[-–—]\s*$/.test(value(re)) ? null : parseRank(value(re)))
+  const maps = place(rankHeaders.mapsRank) || rankFromFindings(findings.maps, /Platz (\d+) bei «[^»]*» in Google Maps|nicht unter den ersten (\d+) in Google Maps/i)
+  const search = place(rankHeaders.searchRank) || rankFromFindings(findings.website, /Platz (\d+) in der Google-Suche|in der Google-Suche nicht unter den ersten (\d+)/i)
   const answers = parseAiAnswers(value(rankHeaders.aiAnswers))
   let ai: Ranks['ai'] = null
   if (answers.length) ai = { answers, named: answers.filter(a => a.named).length, total: answers.length }

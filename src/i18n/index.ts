@@ -146,6 +146,8 @@ const RU_LEAD: [RegExp, string][] = [
   [/Ihre Website steht in der Google-Suche auf Platz (\d+)\./g, 'Ваш сайт — на $1-м месте в поиске Google.'],
   [/Ihre Website ist in der Google-Suche nicht unter den ersten 10\./g, 'Вашего сайта нет в первой десятке поиска Google.'],
   [/ChatGPT nennt Sie nur in (\d+) von (\d+) Antworten\./g, 'ChatGPT называет вас только в $1 из $2 ответов.'],
+  [/ChatGPT nennt Sie in (\d+) von (\d+) Antworten\./g, 'ChatGPT называет вас в $1 из $2 ответов.'],
+  [/ChatGPT nennt Sie in allen (\d+) Antworten\./g, 'ChatGPT называет вас во всех $1 ответах.'],
   [/ChatGPT nennt Sie in keiner von (\d+) Antworten\./g, 'ChatGPT не называет вас ни в одном из $1 ответов.'],
 ]
 const ruLead = (s: string) => RU_LEAD.reduce((t, [re, to]) => t.replace(re, to), s)
@@ -161,9 +163,10 @@ const patterns: [RegExp, (m: RegExpMatchArray) => string | undefined][] = [
   [/^Ihr Unternehmen – Platz (\d+)$/, m => `Ваша фирма — место ${m[1]}`],
   [/^Ihre Website – Platz (\d+)$/, m => `Ваш сайт — место ${m[1]}`],
   [/^([\d.]+) Bewertung(?:en)?$/, m => ruReviews(m[1])],
-  [/^Der Betrieb mit den meisten Bewertungen hat ([\d.]+)(?: – (\d+)-mal so viele wie Sie)?\.$/, m => `У лидера по отзывам — ${ruReviews(m[1])}${m[2] ? ` — в ${m[2]} раз${['2', '3', '4'].includes(m[2]) ? 'а' : ''} больше, чем у вас` : ''}.`],
+  [/^Der Betrieb mit den meisten Bewertungen hat ([\d.]+)(?: – (?:rund )?(\d+)-mal so viele wie Sie)?\.$/, m => `У лидера по отзывам — ${ruReviews(m[1])}${m[2] ? ` — в ${m[2]} раз${['2', '3', '4'].includes(m[2]) ? 'а' : ''} больше, чем у вас` : ''}.`],
   [/^Statt zu Ihnen gehen Kunden hierhin: (.+)\.$/, m => `Вместо вас клиенты попадают сюда: ${m[1].replace('Verzeichnis / Portal', 'справочники / порталы').replace('andere Websites', 'другие сайты')}.`],
   [/^in dieser Frage; genannt nur in (\d+) von (\d+)$/, m => `в этом вопросе; названа лишь в ${m[1]} из ${m[2]}`],
+  [/^in dieser Frage; genannt in (\d+) von (\d+)$/, m => `в этом вопросе; названа в ${m[1]} из ${m[2]}`],
   [/^in keiner von (\d+) Fragen$/, m => `ни в одном из ${m[1]} вопросов`],
   [/^Ihr Unternehmen: in (\d+) von (\d+) Antworten$/, m => `Ваша фирма: в ${m[1]} из ${m[2]} ответов`],
   [/^(\d+) von (\d+)$/, m => `${m[1]} из ${m[2]}`],
@@ -179,6 +182,7 @@ const patterns: [RegExp, (m: RegExpMatchArray) => string | undefined][] = [
   [/^Abweichend(?:: (.+))?\.$/, m => `Расхождение${m[1] ? `: ${m[1]}` : ''}.`],
   [/^([\d.]+) Bewertungen? gegenüber ([\d.]+) bei (.+) \(Platz (\d+)\)\.$/, m => `${ruReviews(m[1])} против ${m[2]} у ${m[3]} (место ${m[4]}).`],
   [/^(.+) hat ([\d.]+) Bewertungen?\. Die Anzahl ist eines der wichtigsten Signale für Google und für Kunden\.$/, m => `У ${m[1]} — ${ruReviews(m[2])}. Число отзывов — один из главных сигналов для Google и для клиентов.`],
+  [/^(.+) hat ([\d.]+) Bewertungen?\. Kunden vergleichen diese Zahl, bevor sie anrufen\.$/, m => `У ${m[1]} — ${ruReviews(m[2])}. Клиенты сравнивают это число до звонка.`],
   [/^(.+) hat ([\d.]+) Bewertungen?\. Kunden vergleichen auch diese Zahl\.$/, m => `У ${m[1]} — ${ruReviews(m[2])}. Клиенты сравнивают и это число.`],
   [/^Stattdessen zeigt Google (.+)\.$/, m => `Вместо вас Google показывает ${m[1]}.`],
   [/^In den Antworten werden zuerst (.+) genannt\.$/, m => `В ответах первыми называют ${m[1]}.`],

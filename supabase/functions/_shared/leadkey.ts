@@ -9,7 +9,7 @@
 //   name:<имя>|<PLZ>  — название без формы (GmbH …) + индекс из адреса, только точное совпадение
 
 import { hasFindings } from './grade.ts'
-import { publicFromBelege, queryFromBelege } from './report-v2.js'
+import { dateFromBelege, publicFromBelege, queryFromBelege } from './report-v2.js'
 
 export type Row = Record<string, string>
 export type KeyKind = 'place' | 'cid' | 'web' | 'tel' | 'name'
@@ -101,8 +101,9 @@ export function hasAnalysis(row: Row): boolean {
 
 /** Дата проверки строки: «Datum der Prüfung», иначе «Checked On». 19.11.2026 · 2026-11-19 · 11/19/2026 (формат Google Sheets en-US). */
 export function rowDate(row: Row, headers: string[]): string | null {
-  const c = column(headers, 'date') ?? column(headers, 'dateFallback')
-  const s = c ? (row[c] ?? '').trim() : ''
+  const cell = (key: 'date' | 'dateFallback') => { const c = column(headers, key); return c ? (row[c] ?? '').trim() : '' }
+  // «Checked On» — дата поиска лида, а не анализа: берём её последней, после дат в Belege.
+  const s = cell('date') || dateFromBelege(row['Belege']) || cell('dateFallback')
   let m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(s)
   if (m) return iso(+m[3], +m[2], +m[1])
   m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s)

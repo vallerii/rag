@@ -4210,6 +4210,8 @@ type RatgeberSection = {
   ordered?: boolean
   /** Optional: Absätze nach der Liste. */
   after?: string[]
+  /** Optional: Tabelle nach den Absätzen (vor der Liste). */
+  table?: { head: string[]; rows: string[][] }
   /** Optional: Bild am Ende des Abschnitts (Datei in public/ratgeber/<slug>/). */
   image?: RatgeberImage
 }
@@ -4258,6 +4260,132 @@ const SRC_GOOGLE_GUIDELINES: RatgeberSource = { label: 'Google: Richtlinien für
 const SRC_GOOGLE_REVIEWS: RatgeberSource = { label: 'Google Maps: Verbotene und eingeschränkt zulässige Inhalte', url: 'https://support.google.com/contributionpolicy/answer/7400114?hl=de', stand: 'November 2026' }
 
 const ratgeberArticles: RatgeberArticle[] = [
+  {
+    slug: 'google-profil-pflegen',
+    title: 'Google-Profil pflegen in 15 Minuten pro Woche: ein Plan für Handwerker mit wenig Zeit',
+    metaTitle: 'Google-Profil pflegen in nur 15 Minuten pro Woche: der Plan',
+    metaDescription: 'Google-Profil pflegen in 15 Minuten pro Woche: Was Ihr Betrieb bei Bewertungen, Fotos, Öffnungszeiten, Beiträgen und Zahlen tun sollte.',
+    keyword: 'Google-Profil pflegen',
+    teaser: 'Bewertungen, Fotos, Öffnungszeiten und eine Wochenaufgabe: Was Sie im Google-Profil schnell erledigen können, damit Kunden Sie finden.',
+    minutes: 5,
+    kurz: 'Für die Pflege des Google-Profils reichen einem kleinen Betrieb 15 Minuten pro Woche: 5 Minuten für Bewertungen, 3 für ein neues Foto, 2 für Öffnungszeiten und Telefonnummer und 5 für eine Wochenaufgabe. Im Lauf eines Monats sind das Feiertage, die Zahlen, ein Beitrag und die Leistungen.',
+    intro: 'Um das Google-Profil zu pflegen, reichen einem kleinen Betrieb 15 Minuten pro Woche: etwa 5 Minuten für Bewertungen, 3 Minuten für ein neues Foto, 2 Minuten für den Blick auf Öffnungszeiten und Telefonnummer und noch einmal 5 Minuten für eine Wochenaufgabe aus dem Monatsplan weiter unten. Mit unserem Plan halten Sie Ihr Profil bei Google Maps aktuell und brauchen dafür so wenig Zeit wie möglich.',
+    introImage: { src: '/ratgeber/google-profil-pflegen/google-profil-pflegen-15-minuten.webp', alt: 'Zifferblatt, auf dem eine Viertelstunde orange markiert ist. Daneben der OrtsFuchs mit einer Kaffeetasse.', width: 1200, height: 900 },
+    sections: [
+      {
+        h: 'Was gehört jede Woche zur Pflege des Google-Profils?',
+        p: [
+          'Drei einfache Handgriffe aus dieser Tabelle genügen. Die vierte Aufgabe ist jede Woche eine andere.',
+        ],
+        table: {
+          head: ['Minuten', 'Aufgabe', 'Erledigt, wenn …'],
+          rows: [
+            ['5', 'Neue Bewertungen beantworten, die kritischen zuerst', 'unter jeder kritischen Bewertung eine Antwort steht'],
+            ['3', 'Ein Foto von der Baustelle hochladen', 'die fertige Arbeit zu sehen ist, aber keine Adresse und niemand ohne sein Einverständnis'],
+            ['2', 'Öffnungszeiten und Telefonnummer prüfen', 'im Profil steht, was nächste Woche wirklich gilt'],
+            ['5', 'Wochenaufgabe erledigen', 'die Aufgabe aus dem Monatsplan unten abgehakt ist'],
+          ],
+        },
+        after: [
+          'Prüfen Sie Öffnungszeiten und Telefonnummer am besten auch dann, wenn Sie nichts geändert haben. Google aktualisiert Angaben manchmal von sich aus, zum Beispiel nach Hinweisen von Nutzern. Worauf Kunden im Profil sonst noch achten und wie Sie auf Bewertungen antworten, lesen Sie im Artikel [Google Unternehmensprofil aktualisieren: Was prüfen Kunden vor dem Anruf?](/ratgeber/google-unternehmensprofil-aktualisieren)',
+        ],
+        image: { src: '/ratgeber/google-profil-pflegen/google-profil-wochenplan.webp', alt: 'Zeitleiste über 15 Minuten: 5 für Bewertungen, 3 für ein Foto, 2 für Öffnungszeiten und Telefon, 5 für die Wochenaufgabe.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Welche Aufgabe ist in welcher Woche dran?',
+        p: [
+          'Jede Woche wartet eine Aufgabe von 5 Minuten auf Sie. So bringen Sie innerhalb eines Monats das ganze Profil auf den neuesten Stand.',
+        ],
+        table: {
+          head: ['Woche', 'Aufgabe für 5 Minuten', 'Worauf Sie achten'],
+          rows: [
+            ['1', 'Feiertage und Urlaub', 'Sind die Sonderöffnungszeiten bis Ende des nächsten Monats eingetragen?'],
+            ['2', 'Zahlen des Vormonats', 'Anrufe, Klicks auf die Website, Suchanfragen'],
+            ['3', 'Ein Beitrag', 'Ein erledigter Auftrag oder eine Ankündigung'],
+            ['4', 'Leistungen', 'Neues ergänzen und streichen, was Sie nicht mehr anbieten'],
+          ],
+        },
+        after: [
+          'Dabei haben wir berücksichtigt, dass Google die Suchanfragen [am Monatsanfang aktualisiert](https://support.google.com/business/answer/9918094?hl=de) und sie bis zu 5 Tage später erscheinen können. Hat der Monat fünf Wochen, suchen Sie Ihren Betrieb in der fünften einfach auf einem fremden Handy bei Google und sehen sich Ihr Profil mit den Augen eines Kunden an.',
+        ],
+        image: { src: '/ratgeber/google-profil-pflegen/google-profil-monatsplan.webp', alt: 'Monatsplan für das Google-Profil: Woche 1 Feiertage und Urlaub, Woche 2 Zahlen, Woche 3 Beitrag, Woche 4 Leistungen.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Was sollen Handwerker im Google-Profil posten?',
+        p: [
+          'Zum Beispiel einen Auftrag aus dieser Woche. Ein Foto und zwei bis drei Sätze reichen: was los war, was Sie gemacht haben, in welcher Stadt oder welchem Ortsteil.',
+          'Bei einem Elektriker könnte das so klingen: „In Siegen haben wir in einem Einfamilienhaus den alten Sicherungskasten ersetzt. Küche und Werkstatt haben jetzt eigene Stromkreise, und der Platz für eine Wallbox ist schon eingeplant.“',
+          'So veröffentlichen Sie einen Beitrag:',
+        ],
+        list: [
+          'Öffnen Sie Ihr Profil und wählen Sie „Beiträge“, dann „Beitrag hinzufügen“.',
+          'Wählen Sie die Art: „Aktuelles“, „Angebot“ oder „Veranstaltung“.',
+          'Fügen Sie Text und Foto hinzu.',
+          'Tippen Sie auf „Veröffentlichen“ oder aktivieren Sie „Diesen Beitrag planen“ und legen Sie ein Datum fest.',
+        ],
+        ordered: true,
+        after: [
+          'Schreiben Sie keine Telefonnummer in den Text: [Google kann solche Beiträge ablehnen](https://support.google.com/business/answer/7342169?hl=de). Beiträge, die älter als sechs Monate sind, wandern ins Archiv.',
+          'Beiträge sind aus unserer Sicht der unwichtigste Teil der Profilpflege. Wenn die Zeit knapp ist und Sie zwischen einem Beitrag und der Antwort auf eine kritische Bewertung wählen müssen, beantworten Sie die Bewertung.',
+        ],
+        image: { src: '/ratgeber/google-profil-pflegen/google-profil-beitrag-aufbau.webp', alt: 'Schema eines Google-Beitrags mit Foto und drei Angaben: Anlass, erledigte Arbeit und Ort. Eine Telefonnummer gehört nicht in den Text.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Welche Zahlen sollten Sie einmal im Monat ansehen?',
+        p: [
+          'Wir empfehlen Anrufe, Klicks auf die Website und Suchanfragen. Sie finden alle drei im Profil unter „Leistung“.',
+        ],
+        table: {
+          head: ['Zahl', 'Was sie bedeutet', 'Was Sie damit tun'],
+          rows: [
+            ['Anrufe', 'So oft wurde im Profil auf „Anrufen“ getippt. Ob ein Gespräch zustande kam, sehen Sie hier nicht', 'Oft getippt, aber selten gesprochen: Prüfen Sie, wer wann ans Telefon geht'],
+            ['Klicks auf die Website', 'So oft wurde Ihre Website aus dem Profil heraus geöffnet', 'Sehen Sie nach, ob auf der verlinkten Seite Telefonnummer, Leistungen und Region stehen'],
+            ['Suchanfragen', 'Mit diesen Wörtern wurden Sie gefunden', 'Eine Leistung wird gesucht, fehlt aber im Profil: In Woche 4 ergänzen'],
+          ],
+        },
+        after: [
+          'Vergleichen Sie diese Zahlen unbedingt mit dem Vormonat. Bedenken Sie dabei, dass sie bei saisonabhängigen Arbeiten stark schwanken können.',
+          'Kommen Besucher aus dem Profil auf Ihre Website, rufen dann aber nicht an, liegt es an der Website. Was in diesem Fall zu tun ist, steht auf der Seite [Website & Google-Suche](/leistungen/website-google-suche).',
+        ],
+        image: { src: '/ratgeber/google-profil-pflegen/google-profil-klicks-anrufe.webp', alt: 'Schema mit zwei Wegen vom Google-Profil zum Kundenkontakt, über das Telefon und über die Website, jeweils mit einer Prüffrage.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Wer kann das Google-Profil im Betrieb pflegen?',
+        p: [
+          'Jeder, dem Sie auch das Firmentelefon anvertrauen würden. Oft ist es praktisch, sich die Arbeit zu teilen: Wer auf der Baustelle war, schickt das Foto. Um Bewertungen und Öffnungszeiten kümmert sich das Büro.',
+          'Ihr Passwort müssen Sie dafür nicht weitergeben. Öffnen Sie im Menü des Profils „Einstellungen für das Unternehmensprofil“, dann „Personen und Zugriff“, und laden Sie den Mitarbeiter [als Administrator](https://support.google.com/business/answer/3403100?hl=de) ein. Er kann dann Beiträge veröffentlichen und Bewertungen beantworten, aber weder das Profil löschen noch weitere Personen hinzufügen. Auf negative Bewertungen antwortet am besten der Inhaber selbst.',
+        ],
+        image: { src: '/ratgeber/google-profil-pflegen/google-profil-administrator-rechte.webp', alt: 'Übersicht der Administratorrechte: Beiträge veröffentlichen und Bewertungen beantworten ja, Profil löschen und Personen hinzufügen nein.', width: 1200, height: 900 },
+      },
+      {
+        h: 'Was können 15 Minuten pro Woche nicht leisten?',
+        p: [
+          'Noch ein Wort zu überzogenen Erwartungen. Mit einer Viertelstunde Profilpflege pro Woche kommen Sie bei Google nicht auf Platz 1. Kaufen lässt sich dieser Platz auch nicht. Garantieren kann ihn ohnehin niemand. [Laut Google](https://support.google.com/business/answer/7091?hl=de) werden Betriebe mit vollständigen und korrekten Angaben mit größerer Wahrscheinlichkeit in den lokalen Ergebnissen angezeigt. Außerdem zählen die Entfernung zum Kunden und die Bekanntheit des Betriebs. Worauf Sie sonst noch Einfluss haben, lesen Sie im Artikel [Google Maps Ranking verbessern](/ratgeber/google-maps-ranking-verbessern).',
+          'Wenn selbst 15 Minuten schwer zu finden sind, übergeben Sie uns die Pflege Ihres Profils. Was im Paket AI Plus enthalten ist und was es kostet, steht auf der Seite [Preise](/preise).',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Was mache ich, wenn ich ein paar Wochen ausgelassen habe?', a: 'Holen Sie nicht alles auf einmal nach. Prüfen Sie Öffnungszeiten und Telefonnummer, beantworten Sie die kritischen Bewertungen und machen Sie mit der Woche weiter, die laut Plan gerade dran ist. Verpasste Beiträge vermisst im Nachhinein niemand.' },
+      { q: 'Kann ich Google-Beiträge im Voraus planen?', a: 'Ja. Beim Erstellen können Sie Datum und Uhrzeit wählen und den Beitrag auch wiederholen lassen, zum Beispiel einmal im Monat. Das ist vor dem Urlaub praktisch. Jahrelang denselben Text zu wiederholen, empfehlen wir nicht.' },
+      { q: 'Brauche ich ein eigenes Programm, um das Google-Profil zu pflegen?', a: 'Ein Betrieb mit einem Profil in der Regel nicht, alles aus diesem Plan erledigen Sie direkt bei Google. Über einen kostenpflichtigen Dienst können Sie nachdenken, wenn Sie mehrere Standorte haben.' },
+      { q: 'Wie bekomme ich ohne viel Aufwand neue Google-Bewertungen?', a: 'Erstellen Sie im Profil einen [QR-Code für Bewertungen](https://support.google.com/business/answer/16816815?hl=de) (das geht nur am Computer) und zeigen Sie ihn dem Kunden persönlich, wenn Sie die Arbeit übergeben. Bitten Sie alle Kunden gleichermaßen, nicht nur die zufriedenen. Rabatte und Geschenke für Bewertungen verbietet Google.' },
+      { q: 'Sieht ChatGPT, was ich im Google-Profil ändere?', a: 'Verlassen Sie sich nicht darauf: KI-Antworten entstehen aus verschiedenen Quellen und fallen von Frage zu Frage anders aus. Wenn Name, Adresse und Telefonnummer im Profil, auf der Website und in Verzeichnissen gleich sind, hilft das in jedem Fall, Verwechslungen zu vermeiden. Mehr dazu auf der Seite [KI-Suche](/leistungen/ki-sichtbarkeit).' },
+    ],
+    sources: [
+      { ...SRC_GOOGLE_RANKING, stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Leistungsstatistiken des Unternehmensprofils', url: 'https://support.google.com/business/answer/9918094?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Beiträge im Unternehmensprofil erstellen', url: 'https://support.google.com/business/answer/7342169?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Nutzer des Unternehmensprofils verwalten', url: 'https://support.google.com/business/answer/3403100?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: QR-Code für Rezensionen', url: 'https://support.google.com/business/answer/16816815?hl=de', stand: 'Dezember 2026' },
+      { label: 'Google Unternehmensprofil-Hilfe: Google-Updates für Ihr Unternehmensprofil', url: 'https://support.google.com/business/answer/3480441?hl=de', stand: 'Dezember 2026' },
+    ],
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    terms: ['Google-Unternehmensprofil', 'Bewertungen', 'NAP-Konsistenz', 'KI-Suche & AI Overviews'],
+    serviceSlug: 'google-unternehmensprofil',
+    serviceNote: 'Wir übernehmen die laufende Pflege Ihres Google-Profils: Antworten auf Bewertungen, neue Fotos, Öffnungszeiten, Beiträge und den Blick auf die Zahlen. Ihr Teil sind ein paar Baustellenfotos.',
+  },
   {
     slug: 'google-unternehmensprofil-aktualisieren',
     title: 'Google Unternehmensprofil aktualisieren: Was prüfen Kunden vor dem Anruf?',
@@ -5128,6 +5256,37 @@ function RatgeberToc({ items }: { items: { id: string; label: string }[] }) {
   )
 }
 
+/** Ratgeber-Text mit Links im Format [Text](/pfad) oder [Text](https://…). */
+function RatgeberText({ t }: { t: string }) {
+  const parts = t.split(/(\[[^\]]+\]\([^)\s]+\))/g)
+  return <>{parts.map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)
+    if (!m) return part
+    const ext = /^https?:/.test(m[2])
+    return <a key={i} href={m[2]} className="ul" style={{ color: 'var(--electric)' }} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{m[1]}</a>
+  })}</>
+}
+
+/** Für JSON-LD: Links zu reinem Text. */
+const ratgeberPlain = (t: string) => t.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+
+function RatgeberTable({ table }: { table: { head: string[]; rows: string[][] } }) {
+  return (
+    <div style={{ overflowX: 'auto', margin: '4px 0 18px', border: '1px solid var(--line)', borderRadius: 14 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14.5, lineHeight: 1.6 }}>
+        <thead>
+          <tr>{table.head.map(h => <th key={h} style={{ textAlign: 'left', padding: '12px 14px', fontWeight: 600, color: 'var(--ink)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map((r, ri) => (
+            <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ padding: '12px 14px', verticalAlign: 'top', color: ci === 0 ? 'var(--ink)' : 'var(--muted)', borderTop: ri ? '1px solid var(--line)' : undefined }}><RatgeberText t={c} /></td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function RatgeberFigure({ img }: { img: RatgeberImage }) {
   return (
     <figure style={{ margin: '6px 0 clamp(30px, 4vw, 48px)' }}>
@@ -5196,7 +5355,7 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
         <JsonLd data={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          mainEntity: a.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          mainEntity: a.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: ratgeberPlain(f.a) } })),
         }} />
       )}
       <ContentHero
@@ -5221,15 +5380,16 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
               <section key={sec.h} id={`abschnitt-${si + 1}`} style={{ marginBottom: 'clamp(30px, 4vw, 48px)', scrollMarginTop: 110 }}>
                 <h2 className="display" style={{ fontSize: 'clamp(20px, 2vw, 27px)', lineHeight: 1.22, margin: '0 0 14px' }}>{sec.h}</h2>
                 {sec.p.map((t, i) => (
-                  <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: i === 0 ? 'var(--ink)' : 'var(--muted)', margin: '0 0 14px' }}>{t}</p>
+                  <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: i === 0 ? 'var(--ink)' : 'var(--muted)', margin: '0 0 14px' }}><RatgeberText t={t} /></p>
                 ))}
+                {sec.table && <RatgeberTable table={sec.table} />}
                 {sec.list && (
                   <List style={{ fontSize: 15.5, lineHeight: 1.75, color: 'var(--muted)', margin: '0 0 14px', paddingLeft: 22, listStyle: sec.ordered ? 'decimal' : 'disc' }}>
-                    {sec.list.map(li => <li key={li} style={{ marginBottom: 8 }}>{li}</li>)}
+                    {sec.list.map(li => <li key={li} style={{ marginBottom: 8 }}><RatgeberText t={li} /></li>)}
                   </List>
                 )}
                 {sec.after?.map((t, i) => (
-                  <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: 'var(--muted)', margin: '0 0 14px' }}>{t}</p>
+                  <p key={i} style={{ fontSize: 15.5, lineHeight: 1.85, color: 'var(--muted)', margin: '0 0 14px' }}><RatgeberText t={t} /></p>
                 ))}
                 {sec.image && <div style={{ marginTop: 22 }}><RatgeberFigure img={sec.image} /></div>}
               </section>
@@ -5246,7 +5406,7 @@ function RatgeberArticlePage({ slug }: { slug: string }) {
                       <h3 className="display" style={{ fontSize: 16.5, lineHeight: 1.4, margin: 0 }}>{f.q}</h3>
                       <span className="gl-plus" aria-hidden style={{ fontSize: 22, lineHeight: 1, color: 'var(--electric)', flexShrink: 0 }}>+</span>
                     </summary>
-                    <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--muted)', margin: '0 0 20px', maxWidth: 680 }}>{f.a}</p>
+                    <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--muted)', margin: '0 0 20px', maxWidth: 680 }}><RatgeberText t={f.a} /></p>
                   </details>
                 ))}
               </div>

@@ -56,13 +56,13 @@ test('unvollständige Daten: nur vorhandene Blöcke, nichts Leeres', () => {
   assert.ok(r.recommendations.length > 0)
 })
 
-test('Platz «–» (nicht prüfbar) bleibt «missing», Konkurrenten ohne Platz-Angabe des eigenen Betriebs', () => {
+test('Platz «–» (nicht prüfbar) ergibt keinen Platz, Konkurrenten ohne Platz-Angabe des eigenen Betriebs', () => {
   const r = analysisReport({
     'Befund Google-Profil': '+ 30 Google-Bewertungen.\n+ Durchschnittliche Bewertung 4,8 von 5.',
     'Platz Google Maps': '–', 'Platz Google-Suche': '7', Suchbegriff: 'Elektriker Hürth',
     'Mitbewerber Maps': 'Elektro A — Platz 1 — 4,9 ★ — 50 Bewertungen',
   }, at, now, { name: 'Elektro B', rating: 4.8, reviews: 30 })
-  assert.deepEqual(r.positions, { query: 'Elektriker Hürth', maps: { rank: null, missing: true }, search: { rank: 7 } })
+  assert.deepEqual(r.positions, { query: 'Elektriker Hürth', maps: null, search: { rank: 7 } })
   assert.equal(r.competitors?.rank, null)
   assert.equal(r.competitors?.noProfile, undefined)
   assert.deepEqual(r.competitors?.you, { name: 'Elektro B', rating: 4.8, reviews: 30, rank: null })

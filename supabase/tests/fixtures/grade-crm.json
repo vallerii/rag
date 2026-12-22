@@ -548,17 +548,11 @@
    "Platz Google Maps": "–"
   },
   "expected": {
-   "total": 70,
-   "totalGrade": "befriedigend",
+   "total": 100,
+   "totalGrade": "sehr gut",
    "ranks": {
-    "maps": {
-     "rank": null,
-     "missing": true
-    },
-    "search": {
-     "rank": null,
-     "missing": true
-    },
+    "maps": null,
+    "search": null,
     "ai": null
    },
    "sections": [
@@ -570,8 +564,8 @@
     },
     {
      "key": "website",
-     "score": 70,
-     "grade": "befriedigend",
+     "score": 100,
+     "grade": "sehr gut",
      "findings": [
       {
        "mark": "ok",

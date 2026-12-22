@@ -171,11 +171,11 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
   // 1) Google Maps
   const most = comps.length ? comps.reduce((a, b) => (b.reviews > a.reviews ? b : a)) : null
   const yr = you?.reviews ?? null
-  const mapsYou: You = v.noProfile ? { pin: '?', title: 'Ihr Unternehmen: nicht sichtbar', sub: 'kein Google-Profil gefunden' }
+  const mapsYou: You | undefined = v.noProfile ? { pin: '?', title: 'Ihr Unternehmen: nicht sichtbar', sub: 'kein Google-Profil gefunden' }
     : maps?.rank ? { pin: String(maps.rank), title: `Ihr Unternehmen – Platz ${maps.rank}`, rating: you?.rating, sub: yr != null ? bew(yr) : '' }
-    : { pin: '?', title: 'Ihr Unternehmen: nicht sichtbar', sub: 'nicht unter den ersten 10' }
-  const x = most && yr ? Math.round(most.reviews / yr) : 0
-  const mapsNote = most && yr != null && most.reviews > yr && !v.noProfile ? `Der Betrieb mit den meisten Bewertungen hat ${most.reviews.toLocaleString(dateLocale())}${x >= 2 ? ` – ${x}-mal so viele wie Sie` : ''}.` : undefined
+    : maps || pending ? { pin: '?', title: 'Ihr Unternehmen: nicht sichtbar', sub: 'nicht unter den ersten 10' } : undefined
+  const times = most && yr && most.reviews / yr >= 1.95 ? ` – rund ${Math.round(most.reviews / yr)}-mal so viele wie Sie` : ''
+  const mapsNote = most && yr != null && most.reviews > yr && !v.noProfile ? `Der Betrieb mit den meisten Bewertungen hat ${most.reviews.toLocaleString(dateLocale())}${times}.` : undefined
   // Google-Suche
   const searchYou: You | undefined = v.noSite ? { pin: '?', title: 'Ihre Website: nicht gefunden', sub: 'keine eigene Website' }
     : search?.rank && search.rank <= 10 ? { pin: String(search.rank), title: `Ihre Website – Platz ${search.rank}` }
@@ -186,8 +186,10 @@ export function ReportV2({ report, booking, onWrite, phone = '', requested = [],
   v.aiNames.forEach((a, i) => { const named = !!answers[i]?.named; if (!pick || (!named && (pick.named || a.names.length > v.aiNames[pick.i].names.length))) pick = { i, named } })
   const p = pick as { i: number; named: boolean } | null
   const named = answers.filter(a => a.named).length, asked = report.ai?.asked ?? answers.length
-  const aiYou: You | undefined = report.ai ? (named
-    ? { pin: '✗', title: p && !p.named ? 'Ihr Unternehmen: nicht genannt' : `Ihr Unternehmen: in ${named} von ${asked} Antworten`, sub: p && !p.named ? `in dieser Frage; genannt nur in ${named} von ${asked}` : 'genannt' }
+  const aiYou: You | undefined = report.ai ? (named && named === asked
+    ? { pin: '✓', title: `Ihr Unternehmen: in ${named} von ${asked} Antworten`, sub: 'genannt', ok: true }
+    : named
+    ? { pin: '✗', title: p && !p.named ? 'Ihr Unternehmen: nicht genannt' : `Ihr Unternehmen: in ${named} von ${asked} Antworten`, sub: p && !p.named ? `in dieser Frage; genannt ${named * 2 < asked ? 'nur ' : ''}in ${named} von ${asked}` : 'genannt' }
     : { pin: '✗', title: 'Ihr Unternehmen: nicht genannt', sub: `in keiner von ${asked} Fragen` }) : undefined
   // Social Media
   const sp = report.channels?.social?.points ?? []
