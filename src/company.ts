@@ -12,15 +12,15 @@ export const COMPANY = {
   legalName: '',
   /** TODO: Bei GmbH/UG: Geschäftsführer. Bei Einzelunternehmen: Inhaber. */
   representative: '',
-  /** TODO: ladungsfähige Anschrift (kein Postfach). */
-  street: '',
-  zip: '',
-  city: '',
+  /** Anschrift wie im Briefkopf des Sichtbarkeits-Checks (übernommen am 23.12.2026). */
+  street: 'Sandstraße 31',
+  zip: '57072',
+  city: 'Siegen',
   country: 'Deutschland',
   countryCode: 'DE',
-  /** TODO: Telefon im internationalen Format, z. B. +49 30 1234567 (für tel:-Links ohne Leerzeichen). */
-  phone: '',
-  /** Vorläufig (27.11.2026): Gmail-Postfach. Sobald info@ortsfuchs.de eingerichtet ist, hier ersetzen. */
+  /** Telefon im internationalen Format (für tel:-Links ohne Leerzeichen); im Brief: 0271 31393517. */
+  phone: '+49 271 31393517',
+  /** Aktuelles Postfach (bestätigt am 23.12.2026). Sobald info@ortsfuchs.de eingerichtet ist, hier ersetzen. */
   email: 'ortsfuchs.team@gmail.com',
   /** TODO bei GmbH/UG: z. B. «Amtsgericht Berlin-Charlottenburg» und «HRB 123456 B». Sonst leer lassen. */
   registerCourt: '',
