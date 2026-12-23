@@ -3620,7 +3620,7 @@ const servicePages: ServicePageData[] = [
       { title: 'Einrichtung', body: 'Wir erstellen Ihr Profil oder übernehmen und überarbeiten ein bestehendes.' },
       { title: 'Hauptkategorie und Leistungen', body: 'Die Hauptkategorie entscheidet, bei welchen Suchen Google Sie überhaupt zeigt. Wir wählen sie sorgfältig und beschreiben Ihre Leistungen klar.' },
       { title: 'Angaben, die überall stimmen', body: 'Kontaktdaten, Öffnungszeiten, Servicegebiet und die Verbindung zur Website, einheitlich mit Ihren anderen Einträgen im Netz.' },
-      { title: 'Bewertungen', body: 'Sie bekommen einen Link und eine Vorlage, mit der Sie zufriedene Kunden einfach um eine Bewertung bitten.' },
+      { title: 'Bewertungen', body: 'Sie bekommen einen Link und eine Vorlage, mit der Sie alle Ihre Kunden einfach um eine Bewertung bitten.' },
     ],
     receiveTitle: 'Was Sie erhalten',
     receiveItems: [
@@ -4042,7 +4042,7 @@ const glossarEntries: GlossarEntry[] = [
         "Bewertungen wirken doppelt: Sie beeinflussen, ob ein Interessent anruft, und sie gehören zu den Signalen, die Google für die Einordnung lokaler Ergebnisse heranzieht. Entscheidend ist nicht nur die Sternebewertung, sondern Aktualität, Anzahl, Inhalt und ob auf Bewertungen geantwortet wird.",
       ] },
       { h: "Wie Sie mehr echte Bewertungen erhalten", p: [
-        "Der wirksamste Weg ist, zufriedene Kunden direkt nach dem Auftrag zu fragen, mit einem kurzen Link oder QR-Code, der ohne Umwege zur Bewertungsseite führt.",
+        "Der wirksamste Weg ist, alle Kunden direkt nach dem Auftrag zu fragen, mit einem kurzen Link oder QR-Code, der ohne Umwege zur Bewertungsseite führt.",
         "Gekaufte oder selbst geschriebene Bewertungen sind verboten. Google löscht sie und kann das Profil einschränken; in Deutschland drohen zusätzlich Abmahnungen.",
       ] },
       { h: "Richtig auf Bewertungen antworten", p: [

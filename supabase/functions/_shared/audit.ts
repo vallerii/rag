@@ -280,7 +280,7 @@ export const RECS: Record<string, [string, string]> = {
   noprofile: ['Google-Unternehmensprofil anlegen', 'Ohne Profil erscheinen Sie weder bei Google Maps noch in lokalen Suchen. Wir richten es schlüsselfertig ein.'],
   reviews: ['Mehr Bewertungen sammeln', 'Ein fester Ablauf, um nach jedem Auftrag um eine Bewertung zu bitten, per Link oder QR-Code.'],
   fresh: ['Bewertungen regelmäßig halten', 'Neue Bewertungen jeden Monat zeigen Google und Kunden, dass Sie aktiv sind.'],
-  rating: ['Bewertung verbessern', 'Auf jede Bewertung antworten, Kritik ernst nehmen und zufriedene Kunden aktiv um Feedback bitten.'],
+  rating: ['Bewertung verbessern', 'Auf jede Bewertung antworten, Kritik ernst nehmen und alle Kunden aktiv um Feedback bitten.'],
   rank: ['In den Top 3 bei Google Maps landen', 'Profil vollständig ausfüllen, Leistungen und Kategorien ergänzen, regelmäßig Fotos und Beiträge.'],
   photos: ['Echte Fotos ins Profil', 'Team, Fahrzeuge, Werkstatt und Projekte: mindestens 10 aktuelle Fotos.'],
   hours: ['Öffnungszeiten eintragen', 'Ohne Öffnungszeiten zeigt Google Ihr Profil seltener und Kunden rufen woanders an.'],
